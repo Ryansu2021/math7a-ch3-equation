@@ -140,6 +140,15 @@ table.rem th{color:var(--sub);font-size:15px}
 #vwrap video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0f172a}
 #vwrap #vmsg{position:absolute;inset:0;display:grid;place-content:center}
 #vmsg{color:#fff;font-size:20px;padding:30px;text-align:center;line-height:1.6}
+.cls{position:absolute;right:64px;top:48px;display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 10px 8px 14px;font-size:16px;font-weight:700;color:var(--ink);max-width:460px}
+.cls .st{font-weight:400;color:var(--sub);font-size:14px}
+.cls .dot{width:10px;height:10px;border-radius:50%;background:#94A3B8;flex:none}
+.cls .dot.on{background:#15803D}
+.cls .dot.err{background:#B91C1C}
+#joinf{display:flex;flex-direction:column;gap:16px;padding:28px 34px;background:#fff;flex:1;font-size:20px}
+#joinf label{display:flex;flex-direction:column;gap:6px;font-weight:700}
+#joinf input{font-size:26px;padding:10px 14px;border:2px solid var(--line);border-radius:10px;max-width:320px;text-transform:uppercase}
+#joinf .msg{min-height:28px;color:#B91C1C;font-size:18px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
@@ -152,6 +161,7 @@ table.rem th{color:var(--sub);font-size:15px}
   <h1>一元一次方程式</h1>
   <p class="lead">從章首開始，三個小節各分三關，最後到章末統整。</p>
  </header>
+ <div class="cls" id="cls" aria-live="polite"></div>
  <div class="path" aria-hidden="true">每一關：<span class="s">① 看觀念</span>→<span class="s">② 步驟練習</span>→<span class="s">③ 小檢核</span>→<span class="s">④ 依迷思補救</span></div>
  <nav id="cards" aria-label="選擇小節"></nav>
  <footer>
@@ -3166,7 +3176,7 @@ function renderNav(){
    S.levels.map((L,k)=>{const d=L.probs.filter(id=>DONE[id]).length;return `<button class="tab" role="tab" type="button" data-tab="${k+1}"><b>${k+1}</b><span>第 ${k+1} 關　${esc(L.name)}<small>${d?`步驟練習 ${d}／${L.probs.length} 題完成`:`步驟練習 ${L.probs.length} 題`}</small></span></button>`}).join('');
 }
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=+b.dataset.tab;localStorage.setItem('eq7-lv-'+cur.id,tab);renderTab()}});
-$('#back').addEventListener('click',()=>{cur=null;$('#sec').classList.remove('on');$('#home').classList.add('on');history.replaceState(null,'',location.pathname);renderCards()});
+$('#back').addEventListener('click',()=>{cur=null;setTimeout(()=>TRK.where(),0);$('#sec').classList.remove('on');$('#home').classList.add('on');history.replaceState(null,'',location.pathname);renderCards()});
 function vbtn(id,cls){
   const v=VID[id],r=vid(v);
   if(v.pending)return `<span class="chip" style="border-style:dashed;color:var(--sub);border-color:var(--line)">${esc(v.t)}：製作中</span>`;
@@ -3184,7 +3194,7 @@ function probRows(S,L){
   return L.probs.map((id,n)=>{const it=ITEMS[id];return `<div class="prob" id="p-${id}"><div class="q"><span class="num">${n+1}.</span>${rich(it.q)}</div>${DONE[id]?'<span class="done">✓ 完成</span>':''}<button class="btn" type="button" data-prac="${id}">步驟練習</button><button class="btn ghost" type="button" data-sol="${id}">詳解</button></div>`}).join('');
 }
 function renderTab(){
-  const P=$('#panel');P.scrollTop=0;
+  const P=$('#panel');P.scrollTop=0;TRK.where();
   if(cur.special){
     const X=D[cur.special];
     P.innerHTML=`<h2>${esc(X.title)}</h2><p class="tip">${esc(X.tip)}</p>`+
@@ -3223,7 +3233,7 @@ $('#panel').addEventListener('click',e=>{
 /* ---------- 對話框 ---------- */
 let lastFocus=null;
 function openDlg(title){lastFocus=document.activeElement;$('#dtitle').textContent=title;$('#dlg').classList.add('on');setTimeout(()=>$('#dclose').focus(),0)}
-function closeDlg(){const v=$('#dbody video');if(v){v.pause();v.removeAttribute('src');v.load()}$('#dlg').classList.remove('on');$('#dbody').innerHTML='';if(cur&&!cur.special&&tab>0){const st=$('#panel').scrollTop;renderNav();renderTab();$('#panel').scrollTop=st}lastFocus&&lastFocus.focus&&lastFocus.focus()}
+function closeDlg(){setTimeout(()=>TRK.where(),0);const v=$('#dbody video');if(v){v.pause();v.removeAttribute('src');v.load()}$('#dlg').classList.remove('on');$('#dbody').innerHTML='';if(cur&&!cur.special&&tab>0){const st=$('#panel').scrollTop;renderNav();renderTab();$('#panel').scrollTop=st}lastFocus&&lastFocus.focus&&lastFocus.focus()}
 $('#dclose').addEventListener('click',closeDlg);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#dlg').classList.contains('on'))closeDlg()});
 /* 站內課程／評量在框內開啟，關掉就回到原本的關卡 */
@@ -3250,7 +3260,7 @@ function playVideo(url,title,kind){
 let P=null;
 function openPractice(id,full){
   const {it,S,g}=ALL[id];
-  P={it,k:0,wrong:0,full};
+  P={it,k:0,wrong:0,full};TRK.where(id,full?'詳解':'步驟練習');
   openDlg(`${S.id}　${g.label}｜${it.name}｜${full?'詳解':'步驟練習'}`);
   $('#dbody').innerHTML=`<div id="dq"><span class="lab">題目</span>${rich(it.q)}${it.set?`<span class="set">${rich(it.set)}</span>`:''}</div><div id="dsteps" aria-live="polite"></div><div id="dpad"></div>`;
   if(full){P.k=it.steps.length}
@@ -3278,28 +3288,104 @@ function drawSteps(fb){
   }else{
     h+=`<div class="fin">${it.answer?'答：'+esc(it.answer):'完成！'}${P.full?'':'　全部步驟都做完了。'}</div>`;
     pad.innerHTML=`<div class="left"><div class="acts"><button class="btn ghost" type="button" id="again">再做一次</button><button class="btn" type="button" id="next">下一題 ›</button></div></div>`;
-    if(!P.full){DONE[it.id]=1;saveDone()}
+    if(!P.full){DONE[it.id]=1;saveDone();TRK.done(it.id)}
   }
   const box=$('#dsteps');box.innerHTML=h;box.scrollTop=P.full?0:box.scrollHeight;
 }
 function check(){
   const s=P.it.steps[P.k];const r=judge(s,$('#ans').value);
-  if(r.ok){P.k++;P.wrong=0;drawSteps();}
-  else{P.wrong++;const v=$('#ans').value;drawSteps({ok:false,msg:r.msg});$('#ans').value=v;}
+  if(r.ok){TRK.step(1);P.k++;P.wrong=0;drawSteps();}
+  else{TRK.step(0);P.wrong++;const v=$('#ans').value;drawSteps({ok:false,msg:r.msg});$('#ans').value=v;}
 }
 $('#dbody').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!P)return;
   if(b.id==='chk')return check();
-  if(b.id==='reveal'){P.k++;P.wrong=0;return drawSteps()}
+  if(b.id==='reveal'){TRK.reveal();P.k++;P.wrong=0;return drawSteps()}
   if(b.id==='again'){P.k=0;P.wrong=0;P.full=false;$('#dtitle').textContent=$('#dtitle').textContent.replace('詳解','步驟練習');return drawSteps()}
   if(b.id==='next'){const ids=Object.keys(ALL),i=ids.indexOf(P.it.id),nx=ids[i+1];if(nx&&ALL[nx].L===ALL[P.it.id].L){openPractice(nx,false)}else closeDlg();return}
-  if(b.dataset.ch!==undefined){const s=P.it.steps[P.k];if(b.dataset.ch===s.ans){P.k++;P.wrong=0;drawSteps()}else{P.wrong++;drawSteps({ok:false,msg:s.hint})}return}
+  if(b.dataset.ch!==undefined){const s=P.it.steps[P.k];if(b.dataset.ch===s.ans){TRK.step(1);P.k++;P.wrong=0;drawSteps()}else{TRK.step(0);P.wrong++;drawSteps({ok:false,msg:s.hint})}return}
   if(b.dataset.k){const inp=$('#ans'),k=b.dataset.k;
     if(k==='⌫'){const a=inp.selectionStart??inp.value.length,z=inp.selectionEnd??a;if(a===z&&a>0){inp.value=inp.value.slice(0,a-1)+inp.value.slice(z);inp.setSelectionRange(a-1,a-1)}else{inp.value=inp.value.slice(0,a)+inp.value.slice(z);inp.setSelectionRange(a,a)}}
     else if(k==='清除'){inp.value=''}
     else{const a=inp.selectionStart??inp.value.length,z=inp.selectionEnd??a;inp.value=inp.value.slice(0,a)+k+inp.value.slice(z);inp.setSelectionRange(a+k.length,a+k.length)}
     inp.focus();}
 });
+
+/* ---------- 班級進度回傳（老師看板用；只在加入班級後、連得上網路時才傳） ---------- */
+const FB_CFG={apiKey:"AIzaSyD23OUzbSu2Je_ljhuzZHPnF8sKNw8Elow",authDomain:"prime-challenge-9dafb.firebaseapp.com",projectId:"prime-challenge-9dafb",storageBucket:"prime-challenge-9dafb.firebasestorage.app",messagingSenderId:"1046327881501",appId:"1:1046327881501:web:e33a3f1c08334fb796fbf4"};
+const FB_V='10.12.2',EQ_COL='eq_classes';
+const TRK=(()=>{
+  let C=JSON.parse(localStorage.getItem('eq7-class')||'null'); // {code,seat}
+  let st=JSON.parse(localStorage.getItem('eq7-stat')||'{"ok":0,"wrong":0,"reveal":0}');
+  let W={s:'home',lv:0,v:'首頁',it:'',t:''},fb=null,timer=null,state=C?'wait':'off',hb=null;
+  const saveSt=()=>localStorage.setItem('eq7-stat',JSON.stringify(st));
+  async function core(){
+    if(fb)return fb;
+    const [A,Au,F]=await Promise.all([import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-app.js`),import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-auth.js`),import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-firestore-lite.js`)]);
+    const app=A.getApps().find(a=>a.name==='eq7')||A.initializeApp(FB_CFG,'eq7');
+    const auth=Au.getAuth(app);await auth.authStateReady?.();if(!auth.currentUser)await Au.signInAnonymously(auth);
+    fb={F,db:F.getFirestore(app),uid:auth.currentUser.uid};return fb;
+  }
+  function ui(msg){
+    const el=document.getElementById('cls');if(!el)return;
+    if(!C){el.innerHTML=`<span>老師給了班級代碼？</span><button class="btn" type="button" id="cls-join">加入班級</button>`;return}
+    const dot=state==='on'?'on':state==='err'?'err':'';
+    const txt=msg||(state==='on'?'進度會自動傳給老師':state==='err'?'暫時連不上，進度先存在這台裝置':'連線中…');
+    el.innerHTML=`<span class="dot ${dot}" aria-hidden="true"></span><span>班級 ${esc(C.code)}・${esc(C.seat)} 號<br><span class="st">${esc(txt)}</span></span><button class="btn ghost" type="button" id="cls-join">更換</button>`;
+  }
+  function payload(){
+    const done={};Object.keys(DONE).forEach(id=>{if(ITEMS[id])done[id]=1});
+    return {seat:+C.seat,where:W,done,doneN:Object.keys(done).length,total:Object.keys(ITEMS).length,ok:st.ok,wrong:st.wrong,reveal:st.reveal,wrongBy:st.by||{}};
+  }
+  async function push(){
+    timer=null;if(!C)return;
+    try{const {F,db,uid}=await core();
+      await F.setDoc(F.doc(db,EQ_COL,C.code,'students',String(C.seat)),{...payload(),uid,last:F.serverTimestamp()},{merge:true});
+      state='on';ui();
+    }catch(e){state='err';ui();console.warn('進度回傳失敗',e&&e.code||e)}
+  }
+  function soon(ms=1500){if(!C)return;clearTimeout(timer);timer=setTimeout(push,ms)}
+  function where(it,v){
+    if(it){const a=ALL[it];W={s:a.S.id,lv:D.sections.find(S=>S.id===a.S.id).levels.indexOf(a.L)+1,v,it,t:ITEMS[it].name}}
+    else if(!$('#sec').classList.contains('on')||!cur)W={s:'home',lv:0,v:'首頁',it:'',t:''};
+    else if(cur.special)W={s:cur.special,lv:0,v:cur.special==='opening'?'章首':'章末',it:'',t:''};
+    else W={s:cur.id,lv:tab,v:tab?'關卡':'開頭',it:'',t:''};
+    soon();
+  }
+  async function join(code,seat){
+    const {F,db,uid}=await core();
+    const cs=await F.getDoc(F.doc(db,EQ_COL,code));
+    if(!cs.exists())throw new Error('找不到這個班級代碼，請再確認一次。');
+    if(cs.data().active===false)throw new Error('這個班級已經關閉，請問老師。');
+    const ref=F.doc(db,EQ_COL,code,'students',String(seat));
+    try{const ss=await F.getDoc(ref);if(ss.exists()&&ss.data().uid!==uid)throw 0}catch(e){throw new Error('這個座號已經有人用了。坐錯號碼就改一下；是自己換了平板，請老師在看板上「重設座號」。')}
+    if(!C||C.code!==code||+C.seat!==+seat){st={ok:0,wrong:0,reveal:0};saveSt()}
+    C={code,seat:+seat};localStorage.setItem('eq7-class',JSON.stringify(C));state='wait';
+    await F.setDoc(ref,{...payload(),uid,joined:F.serverTimestamp(),last:F.serverTimestamp()},{merge:true});
+    state='on';ui();startHB();
+  }
+  function startHB(){clearInterval(hb);hb=setInterval(()=>{if(C&&document.visibilityState==='visible')push()},60000)}
+  function openJoin(){
+    openDlg('加入班級');
+    const pre=new URLSearchParams(location.search).get('c')||C?.code||'';
+    $('#dbody').innerHTML=`<form id="joinf" autocomplete="off"><p style="margin:0;color:var(--sub)">輸入老師給的班級代碼和你的座號。加入後，你練習到哪裡會自動傳給老師（只傳座號和進度，不傳姓名）。</p>
+      <label>班級代碼<input id="j-code" maxlength="8" value="${esc(pre)}" autocapitalize="characters" placeholder="例如 AB12CD"></label>
+      <label>座號<input id="j-seat" inputmode="numeric" maxlength="2" value="${C?esc(C.seat):''}" placeholder="1～99"></label>
+      <div class="msg" id="j-msg" role="alert"></div>
+      <div class="acts" style="justify-content:flex-start">${C?'<button class="btn ghost" type="button" id="j-leave">離開班級</button>':''}<button class="btn" type="submit" id="j-go">加入</button></div></form>`;
+    $('#joinf').addEventListener('submit',async e=>{e.preventDefault();
+      const code=$('#j-code').value.trim().toUpperCase(),seat=$('#j-seat').value.trim();
+      if(!/^[A-Z0-9]{4,8}$/.test(code))return $('#j-msg').textContent='代碼是 4～8 個英文字母或數字。';
+      if(!/^[1-9][0-9]?$/.test(seat))return $('#j-msg').textContent='座號請填 1～99。';
+      $('#j-msg').style.color='var(--sub)';$('#j-msg').textContent='連線中…';$('#j-go').disabled=true;
+      try{await join(code,seat);closeDlg()}catch(err){$('#j-msg').style.color='';$('#j-msg').textContent=err.message||'連不上網路，請稍後再試。';$('#j-go').disabled=false}});
+    $('#j-leave')?.addEventListener('click',()=>{C=null;localStorage.removeItem('eq7-class');clearInterval(hb);state='off';closeDlg();ui()});
+  }
+  document.addEventListener('click',e=>{if(e.target.closest('#cls-join'))openJoin()});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')soon(300)});
+  ui();if(C){startHB();soon(500)}else if(new URLSearchParams(location.search).get('c'))setTimeout(openJoin,300);
+  return {where,step(ok){if(ok)st.ok++;else{st.wrong++;const id=P&&P.it&&P.it.id;if(id){st.by=st.by||{};st.by[id]=(st.by[id]||0)+1}}saveSt();soon()},reveal(){st.reveal++;saveSt();soon()},done(){soon(300)},_state:()=>({C,W,st,state})};
+})();
 
 setSrc(SRC);
 const h=decodeURIComponent(location.hash.slice(1));const si=D.sections.findIndex(S=>S.id===h);if(si>=0)openSec(si);else if(h==='opening'||h==='closing')openSpecial(h);

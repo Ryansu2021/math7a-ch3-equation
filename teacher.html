@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>七上第三章｜老師進度看板</title>
+<style>
+:root{--bg:#FBFCFE;--grid:#E3E9F2;--line:#CBD5E1;--ink:#1F2937;--sub:#475569;--pri:#1D4ED8;--acc:#C2410C;--ok:#15803D;--bad:#B91C1C}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#E2E8F0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;overflow:hidden}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--pri);color:#fff;border:2px solid var(--pri);border-radius:10px;padding:8px 16px;font-weight:700;min-height:44px}
+.btn.ghost{background:#fff;color:var(--pri)}
+.btn.warn{background:#fff;color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.bar{position:absolute;left:0;right:0;top:0;height:64px;background:#fff;border-bottom:2px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 20px}
+.bar h1{font-size:22px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .who{color:var(--sub);font-size:14px}
+.view{position:absolute;left:0;right:0;top:64px;bottom:0;display:none}
+.view.on{display:block}
+.panel{background:#fff;border:2px solid var(--line);border-radius:16px;padding:20px 24px}
+/* 登入／班級列表 */
+#v-login .panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:560px;text-align:center}
+#v-login p{color:var(--sub);line-height:1.7}
+#v-list .panel{position:absolute;left:40px;right:40px;top:24px;bottom:24px;display:flex;flex-direction:column;gap:14px}
+#v-list .new{display:flex;gap:10px;align-items:center}
+#v-list input{font-size:18px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;width:240px}
+#clist{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.crow{display:flex;align-items:center;gap:14px;border:2px solid var(--line);border-radius:12px;padding:10px 14px}
+.crow .code{font:700 26px/1 Arial,sans-serif;letter-spacing:.08em;color:var(--pri);width:150px}
+.crow .nm{flex:1;font-size:18px}
+.crow .meta{color:var(--sub);font-size:14px}
+/* 看板 */
+#v-board .kpis{position:absolute;left:20px;right:20px;top:14px;height:96px;display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr 1.6fr;gap:12px}
+.kpi{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.kpi .k{font-size:14px;color:var(--sub);font-weight:700}
+.kpi .v{font:700 32px/1.15 Arial,"Noto Sans TC",sans-serif}
+.kpi .v small{font-size:16px;color:var(--sub);font-weight:700}
+.kpi .s{font-size:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v-board .tools{position:absolute;left:20px;right:20px;top:120px;height:44px;display:flex;gap:10px;align-items:center;font-size:13px;color:var(--sub);white-space:nowrap}
+#v-board .tools .btn{white-space:nowrap;padding:6px 12px}
+#v-board .tools .sp{flex:1}
+#v-board .tools .lg{display:flex;gap:14px;align-items:center}
+.lg i{display:inline-block;width:22px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px;background:#fff}
+#cards{position:absolute;left:20px;right:20px;top:172px;bottom:14px;overflow:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-content:start;padding:2px}
+.card{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.card.att{border:4px solid var(--acc);padding:6px 8px}
+.card.idle{border-style:dashed}
+.card .hd{display:flex;align-items:baseline;gap:8px}
+.card .seat{font:700 22px/1 Arial,sans-serif}
+.card .tag{font-size:12px;font-weight:700;border-radius:6px;padding:2px 6px;white-space:nowrap}
+.tag.att{background:#FFF7ED;color:#9A3412;border:1px solid #FDBA74}
+.tag.idle{background:#F1F5F9;color:#334155;border:1px dashed #64748B}
+.tag.on{background:#F0FDF4;color:#166534;border:1px solid #86EFAC}
+.card .hd .t{margin-left:auto;color:var(--sub);font-size:13px;white-space:nowrap}
+.card .loc{font-size:14px;line-height:1.35;min-height:38px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.tl{border:1px solid var(--line);border-radius:8px;padding:2px 4px;text-align:center;line-height:1.15}
+.tl .a{font-size:11px;color:var(--sub);font-weight:700}
+.tl .b{font:700 17px/1.1 Arial,sans-serif}
+.tl .b small{font-size:11px;color:var(--sub)}
+.tl.full{border:2px solid var(--ok);background:#F0FDF4}
+.tl.cur{border:2px solid var(--pri)}
+.card .nums{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);gap:4px;white-space:nowrap}
+.card .nums b{color:var(--ink)}
+.card .ft{display:flex;align-items:center;gap:6px}.card .mis{flex:1;min-width:0;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .rs{flex:none;font-size:12px;padding:2px 8px;min-height:30px;border-width:1px;border-radius:8px}
+.empty{grid-column:1/-1;text-align:center;color:var(--sub);padding:60px 20px;font-size:18px;line-height:1.8}
+#share{position:absolute;inset:0;background:#0f172a8c;display:none;z-index:5}
+#share.on{display:block}
+#share .panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:760px;text-align:center}
+#share .big{font:700 96px/1.1 Arial,sans-serif;letter-spacing:.12em;color:var(--pri);margin:10px 0}
+#share .url{font-size:20px;word-break:break-all;background:#F8FAFC;border:2px solid var(--line);border-radius:10px;padding:10px}
+.note{font-size:14px;color:var(--sub)}
+.err{color:var(--bad)}
+</style>
+</head>
+<body>
+<div id="stage">
+ <div class="bar"><h1 id="title">七上第三章｜老師進度看板</h1><span class="who" id="who"></span><span id="barbtn"></span></div>
+
+ <section class="view" id="v-login"><div class="panel">
+  <h2 style="margin-top:0">老師登入</h2>
+  <p>用 Google 帳號登入後，建立班級代碼給學生。學生在單元入口按「加入班級」、輸入代碼和座號，你就能在這裡即時看到每位學生練習到哪一節、哪一關。</p>
+  <button class="btn" id="login" type="button">以 Google 帳號登入</button>
+  <p class="note" id="lmsg" role="alert"></p>
+ </div></section>
+
+ <section class="view" id="v-list"><div class="panel">
+  <h2 style="margin:0">我的班級</h2>
+  <div class="new"><input id="cname" maxlength="20" placeholder="班級名稱，例如 701"><button class="btn" id="cnew" type="button">建立新班級代碼</button><span class="note" id="nmsg" role="alert"></span></div>
+  <div id="clist"></div>
+ </div></section>
+
+ <section class="view" id="v-board">
+  <div class="kpis" id="kpis"></div>
+  <div class="tools">
+   <button class="btn ghost" id="back" type="button">‹ 班級列表</button>
+   <button class="btn ghost" id="shareb" type="button">給學生的代碼</button>
+   <button class="btn ghost" id="csv" type="button">匯出 CSV</button>
+   <span class="sp"></span>
+   <span class="lg"><span><i style="border:3px solid var(--acc)"></i>需關注（錯≥3 且答對率&lt;60%）</span><span><i style="border:2px dashed #64748B"></i>久未作答（&gt;5 分鐘）</span><span><i style="border:2px solid var(--pri)"></i>目前小節</span><span>看＝直接看這一步</span></span>
+  </div>
+  <div id="cards" aria-live="polite"></div>
+ </section>
+
+ <div id="share" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="panel">
+  <h2 id="sh-t" style="margin:0">請學生加入班級</h2>
+  <p style="margin:6px 0;color:var(--sub)">在單元入口首頁右上角按「加入班級」，輸入這個代碼和自己的座號。</p>
+  <div class="big" id="sh-code"></div>
+  <div class="url" id="sh-url"></div>
+  <p class="note">或直接開這個網址，代碼會自動帶入。</p>
+  <button class="btn" id="sh-close" type="button">關閉</button>
+ </div></div>
+</div>
+
+<script type="application/json" id="meta">{"sections": [{"id": "3-1", "title": "代數式的化簡", "levels": ["用字母表示數、簡記與代入", "同類項合併", "去括號、分配律與分式化簡"], "probs": [["3-1-9", "3-1-10", "3-1-11"], ["3-1-1", "3-1-2", "3-1-3", "3-1-8"], ["3-1-4", "3-1-5", "3-1-6", "3-1-7"]]}, {"id": "3-2", "title": "一元一次方程式", "levels": ["方程式與解", "等量公理與移項", "含括號與分數的方程式"], "probs": [["3-2-11", "3-2-1", "3-2-2", "3-2-3", "3-2-4", "3-2-5"], ["3-2-6", "3-2-7", "3-2-12", "3-2-8"], ["3-2-9", "3-2-10", "3-2-13"]]}, {"id": "3-3", "title": "應用問題", "levels": ["找出相等關係", "年齡、折扣與盈虧", "速率與解的合理性"], "probs": [["3-3-9", "3-3-2", "3-3-3", "3-3-7"], ["3-3-1", "3-3-5", "3-3-6"], ["3-3-4", "3-3-10", "3-3-8"]]}], "items": {"3-1-9": "除法的簡記", "3-1-10": "列式再代入", "3-1-11": "代入負數", "3-1-1": "三個同類項", "3-1-2": "x 項和常數項分開合併", "3-1-3": "負係數的同類項", "3-1-4": "正數乘括號", "3-1-5": "負數乘括號", "3-1-6": "括號前面是負號", "3-1-7": "整個式子除以 3", "3-1-8": "分數係數的同類項", "3-2-11": "哪一個是一元一次方程式", "3-2-1": "買雞蛋和醬油", "3-2-2": "長方形周長", "3-2-3": "兄弟的年齡", "3-2-4": "檢驗 x＝−2", "3-2-5": "檢驗 x＝3", "3-2-6": "兩邊同減", "3-2-7": "先加再除", "3-2-12": "同除以負數", "3-2-8": "兩邊都有 x", "3-2-9": "有括號的方程式", "3-2-10": "有分數的方程式", "3-2-13": "分子要加括號", "3-3-9": "數字問題", "3-3-1": "年齡的倍數", "3-3-2": "筆記本與原子筆", "3-3-3": "雞兔同籠", "3-3-4": "騎車去、走路回", "3-3-10": "面對面相遇", "3-3-5": "發鉛筆", "3-3-6": "打折再降價", "3-3-7": "三個連續整數", "3-3-8": "這個解合理嗎"}}</script>
+<script type="module">
+const M=JSON.parse(document.getElementById('meta').textContent);
+const TOTAL=Object.keys(M.items).length;
+const UNIT_URL='https://ryansu2021.github.io/math7a-ch3-equation/';
+const FB_CFG={apiKey:"AIzaSyD23OUzbSu2Je_ljhuzZHPnF8sKNw8Elow",authDomain:"prime-challenge-9dafb.firebaseapp.com",projectId:"prime-challenge-9dafb",storageBucket:"prime-challenge-9dafb.firebasestorage.app",messagingSenderId:"1046327881501",appId:"1:1046327881501:web:e33a3f1c08334fb796fbf4"};
+const FB_V='10.12.2',COL='eq_classes';
+const IDLE_MS=5*60*1000,ON_MS=2*60*1000;
+const DEMO=new URLSearchParams(location.search).has('demo');
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);$('#stage').style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v))}
+
+/* ---------- 計算（看板與測試共用的純函式） ---------- */
+const SEC=Object.fromEntries(M.sections.map(S=>[S.id,S]));
+function locText(w){
+  if(!w||!w.s||w.s==='home')return '首頁';
+  if(w.s==='opening')return '章首：等號與文字符號';
+  if(w.s==='closing')return '章末：統整與延伸';
+  const S=SEC[w.s];if(!S)return w.s;
+  if(!w.lv)return `${S.id} 開頭（整節課程）`;
+  let t=`${S.id} 第 ${w.lv} 關　${S.levels[w.lv-1]||''}`;
+  if(w.it)t+=`｜${w.v||'步驟練習'}：${M.items[w.it]||w.it}`;
+  return t;
+}
+function locKey(w){if(!w||!w.s||w.s==='home')return '首頁';if(!SEC[w.s])return w.s==='opening'?'章首':w.s==='closing'?'章末':w.s;return w.lv?`${w.s} 第 ${w.lv} 關`:`${w.s} 開頭`}
+function rate(s){const n=(s.ok||0)+(s.wrong||0);return n?Math.round((s.ok||0)*100/n):null}
+function flags(s,now){
+  const ms=s.lastMs?now-s.lastMs:Infinity, r=rate(s);
+  return {idle:ms>IDLE_MS,on:ms<=ON_MS,att:(s.wrong||0)>=3&&r!==null&&r<60};
+}
+function topWrong(by){let k=null,n=0;for(const [id,c] of Object.entries(by||{}))if(c>n){n=c;k=id}return k?{id:k,n}:null}
+function kpis(list,now){
+  const n=list.length,on=list.filter(s=>flags(s,now).on).length;
+  const avg=n?list.reduce((a,s)=>a+(s.doneN||0),0)/n:0;
+  const ok=list.reduce((a,s)=>a+(s.ok||0),0),wr=list.reduce((a,s)=>a+(s.wrong||0),0);
+  const loc={};list.forEach(s=>{const k=locKey(s.where);loc[k]=(loc[k]||0)+1});
+  const topLoc=Object.entries(loc).sort((a,b)=>b[1]-a[1])[0];
+  const by={};list.forEach(s=>Object.entries(s.wrongBy||{}).forEach(([id,c])=>{by[id]=(by[id]||0)+c}));
+  const tw=topWrong(by);
+  const att=list.filter(s=>flags(s,now).att).length,idle=list.filter(s=>flags(s,now).idle).length;
+  return {n,on,avg,avgPct:Math.round(avg*100/TOTAL),rate:ok+wr?Math.round(ok*100/(ok+wr)):null,topLoc,tw,att,idle};
+}
+window.__calc={locText,kpis,flags,rate,TOTAL,list:()=>LIST};
+function ago(ms,now){if(!ms)return '—';const s=Math.round((now-ms)/1000);if(s<60)return '剛剛';const m=Math.round(s/60);if(m<60)return m+' 分鐘前';const h=Math.round(m/60);return h<24?h+' 小時前':Math.round(h/24)+' 天前'}
+
+/* ---------- 畫面 ---------- */
+let LIST=[],CLS=null,unsub=null,armed=null;
+function render(){
+  const now=Date.now(),K=kpis(LIST,now);
+  $('#kpis').innerHTML=`
+   <div class="kpi"><span class="k">作答中／已加入</span><span class="v">${K.on}<small> ／ ${K.n} 人</small></span><span class="s">2 分鐘內有動作算作答中</span></div>
+   <div class="kpi"><span class="k">平均進度</span><span class="v">${K.avgPct}<small>%</small></span><span class="s">平均完成 ${K.avg.toFixed(1)}／${TOTAL} 題</span></div>
+   <div class="kpi"><span class="k">全班答對率</span><span class="v">${K.rate===null?'—':K.rate+'<small>%</small>'}</span><span class="s">步驟練習每一步的作答</span></div>
+   <div class="kpi"><span class="k">需關注／久未作答</span><span class="v">${K.att}<small> ／ ${K.idle} 人</small></span><span class="s">看下方粗框與虛線框</span></div>
+   <div class="kpi"><span class="k">最多人在／最常答錯</span><span class="v" style="font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${K.topLoc?esc(K.topLoc[0])+'<small>（'+K.topLoc[1]+' 人）</small>':'—'}</span><span class="s">${K.tw?'最常答錯：'+esc(M.items[K.tw.id]||K.tw.id)+'（'+K.tw.n+' 次）':'還沒有答錯紀錄'}</span></div>`;
+  const cs=[...LIST].sort((a,b)=>a.seat-b.seat);
+  $('#cards').innerHTML=cs.length?cs.map(s=>{const f=flags(s,now),r=rate(s),tw=topWrong(s.wrongBy),pct=Math.round((s.doneN||0)*100/TOTAL);
+    const tags=(f.att?'<span class="tag att">需關注</span>':'')+(f.idle?'<span class="tag idle">久未作答</span>':f.on?'<span class="tag on">作答中</span>':'');
+    return `<div class="card${f.att?' att':''}${f.idle?' idle':''}"><div class="hd"><span class="seat">${s.seat}</span>${tags}<span class="t">${ago(s.lastMs,now)}</span></div>
+     <div class="loc">${esc(locText(s.where))}</div>
+     <div class="tiles">${M.sections.map(S=>{const all=S.probs.flat(),d=all.filter(id=>(s.done||{})[id]).length;return `<div class="tl${d===all.length?' full':''}${s.where&&s.where.s===S.id?' cur':''}"><div class="a">${S.id}${d===all.length?' ✓':''}</div><div class="b">${d}<small>/${all.length}</small></div></div>`}).join('')}</div>
+     <div class="nums"><span>共 <b>${s.doneN||0}</b>/${TOTAL} 題</span><span>答對 <b>${r===null?'—':r+'%'}</b></span><span>錯 <b>${s.wrong||0}</b>・看 <b>${s.reveal||0}</b></span></div>
+     <div class="ft"><span class="mis" title="${tw?esc(M.items[tw.id]||tw.id):''}">${tw?'最常錯：'+esc(M.items[tw.id]||tw.id)+'（'+tw.n+'）':'　'}</span><button class="btn warn rs" type="button" data-reset="${s.seat}">${armed===s.seat?'確認重設':'重設'}</button></div></div>`}).join('')
+   :`<div class="empty">還沒有學生加入。<br>按上方「給學生的代碼」，請學生在單元入口按「加入班級」。</div>`;
+}
+setInterval(()=>{if($('#v-board').classList.contains('on'))render()},20000);
+
+/* ---------- Firebase ---------- */
+let FB=null;
+async function core(){
+  if(FB)return FB;
+  const [A,Au,F]=await Promise.all([import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-app.js`),import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-auth.js`),import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-firestore.js`)]);
+  const app=A.initializeApp(FB_CFG,'eq7t');const auth=Au.getAuth(app);
+  FB={A,Au,F,app,auth,db:F.getFirestore(app)};return FB;
+}
+async function login(){
+  $('#lmsg').textContent='';
+  try{const {Au,auth}=await core();
+    try{await Au.signInWithPopup(auth,new Au.GoogleAuthProvider())}
+    catch(e){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code))return Au.signInWithRedirect(auth,new Au.GoogleAuthProvider());throw e}
+  }catch(e){$('#lmsg').textContent='登入失敗：'+(e.code||e.message)}
+}
+async function listClasses(){
+  const {F,db,auth}=FB;
+  const q=F.query(F.collection(db,COL),F.where('ownerUid','==',auth.currentUser.uid));
+  const snap=await F.getDocs(q);
+  const rows=snap.docs.map(d=>({code:d.id,...d.data()})).sort((a,b)=>(b.created?.seconds||0)-(a.created?.seconds||0));
+  $('#clist').innerHTML=rows.length?rows.map(c=>`<div class="crow"><span class="code">${esc(c.code)}</span><span class="nm">${esc(c.name||'（未命名）')}<br><span class="meta">${c.active===false?'已關閉，學生不能加入':'開放中'}</span></span>
+    <button class="btn ghost" type="button" data-tog="${esc(c.code)}">${c.active===false?'重新開放':'關閉加入'}</button><button class="btn" type="button" data-open="${esc(c.code)}">打開看板 ›</button></div>`).join('')
+    :'<p class="note">還沒有班級。輸入班級名稱，按「建立新班級代碼」。</p>';
+  $('#clist').dataset.rows=JSON.stringify(rows);
+}
+function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const r=crypto.getRandomValues(new Uint32Array(6));for(const x of r)s+=A[x%A.length];return s}
+async function createClass(){
+  const name=$('#cname').value.trim();$('#nmsg').textContent='建立中…';
+  const {F,db,auth}=FB;
+  for(let i=0;i<5;i++){const code=newCode();
+    try{const ref=F.doc(db,COL,code);if((await F.getDoc(ref)).exists())continue;
+      await F.setDoc(ref,{ownerUid:auth.currentUser.uid,name,active:true,created:F.serverTimestamp()});$('#nmsg').textContent='';$('#cname').value='';await listClasses();return openBoard(code,name)}
+    catch(e){$('#nmsg').textContent='建立失敗：'+(e.code||e.message);return}}
+  $('#nmsg').textContent='建立失敗，請再按一次。';
+}
+function openBoard(code,name){
+  CLS={code,name};$('#title').textContent=`七上第三章｜${name||'班級'}（代碼 ${code}）`;show('v-board');if(!DEMO)LIST=[];render();
+  if(DEMO)return;
+  const {F,db}=FB;unsub&&unsub();
+  unsub=F.onSnapshot(F.collection(db,COL,code,'students'),snap=>{LIST=snap.docs.map(d=>{const x=d.data();return {...x,seat:+d.id,lastMs:x.last?.toMillis?.()||0}});render()},
+    e=>{$('#cards').innerHTML=`<div class="empty err">讀不到學生資料：${esc(e.code||e.message)}</div>`});
+}
+function csv(){
+  const now=Date.now(),head=['座號','目前位置','完成題數','總題數','答對步驟','答錯步驟','看步驟次數','答對率%','需關注','久未作答','最常答錯','最後活動'];
+  const rows=[...LIST].sort((a,b)=>a.seat-b.seat).map(s=>{const f=flags(s,now),tw=topWrong(s.wrongBy);return [s.seat,locText(s.where),s.doneN||0,TOTAL,s.ok||0,s.wrong||0,s.reveal||0,rate(s)??'',f.att?'是':'',f.idle?'是':'',tw?(M.items[tw.id]||tw.id)+'（'+tw.n+'）':'',s.lastMs?new Date(s.lastMs).toLocaleString('zh-TW'):'']});
+  const t='\ufeff'+[head,...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=`七上第三章進度_${CLS.code}_${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='login')return login();
+  if(b.id==='cnew')return createClass();
+  if(b.dataset.open){const r=JSON.parse($('#clist').dataset.rows||'[]').find(c=>c.code===b.dataset.open);return openBoard(b.dataset.open,r?.name)}
+  if(b.dataset.tog){const r=JSON.parse($('#clist').dataset.rows||'[]').find(c=>c.code===b.dataset.tog);const {F,db}=FB;await F.updateDoc(F.doc(db,COL,b.dataset.tog),{active:r?.active===false});return listClasses()}
+  if(b.id==='back'){unsub&&unsub();unsub=null;$('#title').textContent='七上第三章｜老師進度看板';show('v-list');if(!DEMO)listClasses();return}
+  if(b.id==='shareb'){$('#sh-code').textContent=CLS.code;$('#sh-url').textContent=UNIT_URL+'?c='+CLS.code;$('#share').classList.add('on');return}
+  if(b.id==='sh-close')return $('#share').classList.remove('on');
+  if(b.id==='csv')return csv();
+  if(b.id==='logout'){await FB.Au.signOut(FB.auth);return}
+  if(b.dataset.reset){const seat=+b.dataset.reset;if(armed!==seat){armed=seat;render();setTimeout(()=>{if(armed===seat){armed=null;render()}},4000);return}
+    armed=null;if(DEMO){LIST=LIST.filter(s=>s.seat!==seat);return render()}
+    const {F,db}=FB;try{await F.deleteDoc(F.doc(db,COL,CLS.code,'students',String(seat)))}catch(err){alert}}
+});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#share').classList.remove('on')});
+
+/* ---------- 啟動 ---------- */
+if(DEMO){
+  // 示範資料：一班 30 人，用來看版面
+  const ids=Object.keys(M.items),now=Date.now();let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  LIST=Array.from({length:30},(_,i)=>{const n=Math.floor(rnd()*35),done={};ids.slice(0,n).forEach(id=>done[id]=1);const S=M.sections[Math.floor(rnd()*3)],lv=1+Math.floor(rnd()*3),pr=S.probs[lv-1],it=rnd()<.6?pr[Math.floor(rnd()*pr.length)]:'';
+    const ok=Math.floor(rnd()*60),wrong=Math.floor(rnd()*(i%7===0?40:12)),by={};if(wrong){by[ids[Math.floor(rnd()*ids.length)]]=Math.ceil(wrong/2)}
+    return {seat:i+1,where:{s:S.id,lv,v:'步驟練習',it},done,doneN:n,ok,wrong,reveal:Math.floor(rnd()*5),wrongBy:by,lastMs:now-Math.floor(rnd()*(i%9===0?900:200))*1000}});
+  $('#who').textContent='示範模式（假資料）';openBoard('DEMO01','示範班');
+}else{
+  show('v-login');
+  core().then(({Au,auth})=>{Au.getRedirectResult(auth).catch(()=>{});Au.onAuthStateChanged(auth,u=>{
+    if(!u||u.isAnonymous){show('v-login');$('#who').textContent='';$('#barbtn').innerHTML='';return}
+    $('#who').textContent=u.email||'';$('#barbtn').innerHTML='<button class="btn ghost" id="logout" type="button">登出</button>';show('v-list');listClasses().catch(e=>{$('#clist').innerHTML=`<p class="err">讀不到班級：${esc(e.code||e.message)}（若是 permission-denied，代表 Firebase 規則還沒發布）</p>`})})})
+  .catch(e=>{$('#lmsg').textContent='連不上 Firebase，請確認網路。'});
+}
+</script>
+</body>
+</html>
