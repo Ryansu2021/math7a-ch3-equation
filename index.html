@@ -3226,11 +3226,19 @@ function openDlg(title){lastFocus=document.activeElement;$('#dtitle').textConten
 function closeDlg(){const v=$('#dbody video');if(v){v.pause();v.removeAttribute('src');v.load()}$('#dlg').classList.remove('on');$('#dbody').innerHTML='';if(cur&&!cur.special&&tab>0){const st=$('#panel').scrollTop;renderNav();renderTab();$('#panel').scrollTop=st}lastFocus&&lastFocus.focus&&lastFocus.focus()}
 $('#dclose').addEventListener('click',closeDlg);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#dlg').classList.contains('on'))closeDlg()});
+/* 站內課程／評量在框內開啟，關掉就回到原本的關卡 */
+function openFrame(url,title){
+  openDlg(title);
+  $('#dbody').innerHTML=`<div id="vwrap" style="background:#fff"><iframe src="${esc(url)}" title="${esc(title)}" allow="autoplay; fullscreen; clipboard-write" style="background:#fff"></iframe></div><div style="padding:6px 12px;color:var(--sub);font-size:15px;background:#fff;border-top:2px solid var(--line)">看完按右上角 × 回到單元入口。框內顯示不完整時，可以<a data-ext href="${esc(url)}" target="_blank" rel="noopener">在新分頁開啟</a>。</div>`;
+}
+document.addEventListener('click',e=>{const a=e.target.closest('a[target=_blank]');if(!a||a.hasAttribute('data-ext'))return;
+  if(!/^https:\/\/ryansu2021\.github\.io\//.test(a.href))return;
+  e.preventDefault();const t=(a.closest('.blk,.box')?.querySelector('h3')?.textContent||'').replace(/^[\d①-⑨\s]+/,'')+(a.textContent.replace('▶','').trim()?'｜'+a.textContent.replace('▶','').trim():'');openFrame(a.href,t||'課程');},true);
 
 function playVideo(url,title,kind){
   openDlg(title+'｜影片');
   if(kind==='yt'){
-    $('#dbody').innerHTML=`<div id="vwrap"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(url)}?rel=0&playsinline=1&autoplay=1" title="${esc(title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div style="padding:8px 4px 0;color:var(--sub);font-size:15px">影片播不出來時，可以<a href="https://youtu.be/${encodeURIComponent(url)}" target="_blank" rel="noopener">改在 YouTube 開啟</a>。</div>`;
+    $('#dbody').innerHTML=`<div id="vwrap"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(url)}?rel=0&playsinline=1&autoplay=1" title="${esc(title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div style="padding:8px 4px 0;color:var(--sub);font-size:15px">影片播不出來時，可以<a data-ext href="https://youtu.be/${encodeURIComponent(url)}" target="_blank" rel="noopener">改在 YouTube 開啟</a>。</div>`;
     return;}
   $('#dbody').innerHTML=`<div id="vwrap"><video controls playsinline preload="metadata"></video></div>`;
   const v=$('#dbody video');
