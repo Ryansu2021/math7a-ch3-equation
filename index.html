@@ -3207,7 +3207,7 @@ function renderTab(){
    <div class="blk"><h3><b>2</b>步驟練習</h3><p class="note">每一步先想一想、自己填答案，答對才看到下一步。</p>${probRows(S,L)}</div>
    <div class="blk"><h3><b>3</b>小檢核</h3><p class="note">用形成性檢核系統「${S.unit}」裡的這一段：<b>${esc(segName)}</b>。需要網路。</p>
     <div class="two"><div class="box"><h3>學生：自主練習</h3><p>選「${S.unit}」，在「想練哪些概念？」只勾「${esc(segName)}」，做 5 題。</p><a class="btn" href="${CONFIG.formativePractice}" target="_blank" rel="noopener">開啟自主練習</a></div>
-    <div class="box"><h3>老師：開課堂場次</h3><p>已帶入單元；在題目清單只勾「${esc(segName)}」的題目，再建立場次。</p><a class="btn" href="${CONFIG.formativeTeacher}route-a.html?unit=${encodeURIComponent(S.unit)}&n=5" target="_blank" rel="noopener">開啟並帶入 ${S.unit}</a></div></div></div>
+    <div class="box"><h3>老師：開課堂場次</h3><p>已帶入單元；在題目清單只勾「${esc(segName)}」的題目，再建立場次。</p><a data-ext class="btn" href="${CONFIG.formativeTeacher}route-a.html?unit=${encodeURIComponent(S.unit)}&n=5" target="_blank" rel="noopener">在新分頁開啟並帶入 ${S.unit}</a></div></div></div>
    <div class="blk"><h3><b>4</b>依迷思補救</h3><p class="note">小檢核的結果會列出迷思代碼，找到對應的那一列。</p>
     <table class="rem"><thead><tr><th style="width:240px">迷思</th><th style="width:250px">常見寫法</th><th>補救</th></tr></thead><tbody>`+
     L.remedy.map(r=>`<tr><td><span class="code">${r.code}</span> ${esc(r.name)}</td><td>${esc(r.q||'')}</td><td>${r.shorts.map(id=>vbtn(id,'chip v')).join('')}${r.probs.map(id=>`<button class="chip" type="button" data-prac="${id}">練習：${esc(ITEMS[id].name)}</button>`).join('')}</td></tr>`).join('')+`</tbody></table></div>`;
@@ -3229,7 +3229,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#dlg').classList.contains
 /* 站內課程／評量在框內開啟，關掉就回到原本的關卡 */
 function openFrame(url,title){
   openDlg(title);
-  $('#dbody').innerHTML=`<div id="vwrap" style="background:#fff"><iframe src="${esc(url)}" title="${esc(title)}" allow="autoplay; fullscreen; clipboard-write" style="background:#fff"></iframe></div><div style="padding:6px 12px;color:var(--sub);font-size:15px;background:#fff;border-top:2px solid var(--line)">看完按右上角 × 回到單元入口。框內顯示不完整時，可以<a data-ext href="${esc(url)}" target="_blank" rel="noopener">在新分頁開啟</a>。</div>`;
+  $('#dbody').innerHTML=`<div id="vwrap" style="background:#fff"><iframe src="${esc(url)}" title="${esc(title)}" allow="autoplay; fullscreen; clipboard-write" style="background:#fff"></iframe></div><div style="padding:6px 12px;color:var(--sub);font-size:15px;background:#fff;border-top:2px solid var(--line)">${/math7a-lessons/.test(url)?'畫面空白時，按左下角 ▶ 開始播放。':''}看完按右上角 × 回到單元入口。框內顯示不完整時，可以<a data-ext href="${esc(url)}" target="_blank" rel="noopener">在新分頁開啟</a>。</div>`;
 }
 document.addEventListener('click',e=>{const a=e.target.closest('a[target=_blank]');if(!a||a.hasAttribute('data-ext'))return;
   if(!/^https:\/\/ryansu2021\.github\.io\//.test(a.href))return;
