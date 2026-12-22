@@ -72,6 +72,7 @@ body.board #navcls{display:flex}
 .tl.cur{border:2px solid var(--pri)}
 .card .nums{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);gap:4px;white-space:nowrap}
 .card .nums b{color:var(--ink)}
+.card .xp{flex:none;font-size:13px;font-weight:700;color:#065F46;background:#ECFDF5;border:1.5px solid #6EE7B7;border-radius:999px;padding:1px 8px;white-space:nowrap}
 .card .ft{display:flex;align-items:center;gap:6px}.card .mis{flex:1;min-width:0;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .rs{flex:none;font-size:12px;padding:2px 8px;min-height:30px;border-width:1px;border-radius:8px}
 .empty{grid-column:1/-1;text-align:center;color:var(--sub);padding:60px 20px;font-size:18px;line-height:1.8}
@@ -176,6 +177,7 @@ function locText(w){
   return t;
 }
 function locKey(w){if(!w||!w.s||w.s==='home')return '首頁';if(!SEC[w.s])return w.s==='opening'?'章首':w.s==='closing'?'章末':w.s;return w.lv?`${w.s} 第 ${w.lv} 關`:`${w.s} 開頭`}
+const xn=s=>(s.where&&s.where.x&&+s.where.x.n)||0;
 function rate(s){const n=(s.ok||0)+(s.wrong||0);return n?Math.round((s.ok||0)*100/n):null}
 function flags(s,now){
   const ms=s.lastMs?now-s.lastMs:Infinity, r=rate(s);
@@ -190,10 +192,11 @@ function kpis(list,now){
   const topLoc=Object.entries(loc).sort((a,b)=>b[1]-a[1])[0];
   const by={};list.forEach(s=>Object.entries(s.wrongBy||{}).forEach(([id,c])=>{by[id]=(by[id]||0)+c}));
   const tw=topWrong(by);
+  const xt=list.reduce((a,s)=>a+xn(s),0),xs=list.filter(s=>xn(s)>0).length;
   const att=list.filter(s=>flags(s,now).att).length,idle=list.filter(s=>flags(s,now).idle).length;
-  return {n,on,avg,avgPct:Math.round(avg*100/TOTAL),rate:ok+wr?Math.round(ok*100/(ok+wr)):null,topLoc,tw,att,idle};
+  return {xt,xs,n,on,avg,avgPct:Math.round(avg*100/TOTAL),rate:ok+wr?Math.round(ok*100/(ok+wr)):null,topLoc,tw,att,idle};
 }
-window.__calc={locText,kpis,flags,rate,TOTAL,list:()=>LIST};
+window.__calc={xn,locText,kpis,flags,rate,TOTAL,list:()=>LIST};
 function ago(ms,now){if(!ms)return '—';const s=Math.round((now-ms)/1000);if(s<60)return '剛剛';const m=Math.round(s/60);if(m<60)return m+' 分鐘前';const h=Math.round(m/60);return h<24?h+' 小時前':Math.round(h/24)+' 天前'}
 
 /* ---------- 畫面 ---------- */
@@ -205,7 +208,7 @@ function render(){
   const now=Date.now(),K=kpis(LIST,now);
   $('#kpis').innerHTML=`
    <div class="kpi"><span class="k">作答中／已加入</span><span class="v">${K.on}<small> ／ ${K.n} 人</small></span><span class="s">2 分鐘內有動作算作答中</span></div>
-   <div class="kpi"><span class="k">平均進度</span><span class="v">${K.avgPct}<small>%</small></span><span class="s">平均完成 ${K.avg.toFixed(1)}／${TOTAL} 題</span></div>
+   <div class="kpi"><span class="k">平均進度</span><span class="v">${K.avgPct}<small>%</small></span><span class="s">${K.xt?`平均 ${K.avg.toFixed(1)} 題・多練共 ${K.xt} 題`:`平均完成 ${K.avg.toFixed(1)}／${TOTAL} 題`}</span></div>
    <div class="kpi"><span class="k">全班答對率</span><span class="v">${K.rate===null?'—':K.rate+'<small>%</small>'}</span><span class="s">步驟練習每一步的作答</span></div>
    <div class="kpi"><span class="k">需關注／久未作答</span><span class="v">${K.att}<small> ／ ${K.idle} 人</small></span><span class="s">看下方粗框與虛線框</span></div>
    <div class="kpi"><span class="k">最多人在／最常答錯</span><span class="v" style="font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${K.topLoc?esc(K.topLoc[0])+'<small>（'+K.topLoc[1]+' 人）</small>':'—'}</span><span class="s">${K.tw?'最常答錯：'+esc(M.items[K.tw.id]||K.tw.id)+'（'+K.tw.n+' 次）':'還沒有答錯紀錄'}</span></div>`;
@@ -216,7 +219,7 @@ function render(){
      <div class="loc">${esc(locText(s.where))}</div>
      <div class="tiles">${M.sections.map(S=>{const all=S.probs.flat(),d=all.filter(id=>(s.done||{})[id]).length;return `<div class="tl${d===all.length?' full':''}${s.where&&s.where.s===S.id?' cur':''}"><div class="a">${S.id}${d===all.length?' ✓':''}</div><div class="b">${d}<small>/${all.length}</small></div></div>`}).join('')}</div>
      <div class="nums"><span>共 <b>${s.doneN||0}</b>/${TOTAL} 題</span><span>答對 <b>${r===null?'—':r+'%'}</b></span><span>錯 <b>${s.wrong||0}</b>・看 <b>${s.reveal||0}</b></span></div>
-     <div class="ft"><span class="mis" title="${tw?esc(M.items[tw.id]||tw.id):''}">${tw?'最常錯：'+esc(M.items[tw.id]||tw.id)+'（'+tw.n+'）':'　'}</span><button class="btn warn rs" type="button" data-reset="${s.seat}">${armed===s.seat?'確認重設':'重設'}</button></div></div>`}).join('')
+     <div class="ft"><span class="mis" title="${tw?esc(M.items[tw.id]||tw.id):''}">${tw?'最常錯：'+esc(M.items[tw.id]||tw.id)+'（'+tw.n+'）':'　'}</span>${xn(s)?`<span class="xp" title="多練幾題（另外計，不算進 ${TOTAL} 題）">多練 ${xn(s)}</span>`:''}<button class="btn warn rs" type="button" data-reset="${s.seat}">${armed===s.seat?'確認重設':'重設'}</button></div></div>`}).join('')
    :`<div class="empty">還沒有學生加入。<br>按上方「給學生的代碼」，請學生在單元入口按「加入班級」。</div>`;
 }
 setInterval(()=>{if($('#v-board').classList.contains('on'))render()},20000);
@@ -264,8 +267,8 @@ function openBoard(code,name){
     e=>{$('#cards').innerHTML=`<div class="empty err">讀不到學生資料：${esc(e.code||e.message)}</div>`});
 }
 function csv(){
-  const now=Date.now(),head=['座號','目前位置','完成題數','總題數','答對步驟','答錯步驟','看步驟次數','答對率%','需關注','久未作答','最常答錯','最後活動'];
-  const rows=[...LIST].sort((a,b)=>a.seat-b.seat).map(s=>{const f=flags(s,now),tw=topWrong(s.wrongBy);return [s.seat,locText(s.where),s.doneN||0,TOTAL,s.ok||0,s.wrong||0,s.reveal||0,rate(s)??'',f.att?'是':'',f.idle?'是':'',tw?(M.items[tw.id]||tw.id)+'（'+tw.n+'）':'',s.lastMs?new Date(s.lastMs).toLocaleString('zh-TW'):'']});
+  const now=Date.now(),head=['座號','目前位置','完成題數','總題數','答對步驟','答錯步驟','看步驟次數','答對率%','需關注','久未作答','最常答錯','多練題數','最後活動'];
+  const rows=[...LIST].sort((a,b)=>a.seat-b.seat).map(s=>{const f=flags(s,now),tw=topWrong(s.wrongBy);return [s.seat,locText(s.where),s.doneN||0,TOTAL,s.ok||0,s.wrong||0,s.reveal||0,rate(s)??'',f.att?'是':'',f.idle?'是':'',tw?(M.items[tw.id]||tw.id)+'（'+tw.n+'）':'',xn(s),s.lastMs?new Date(s.lastMs).toLocaleString('zh-TW'):'']});
   const t='\ufeff'+[head,...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=`七上第三章進度_${CLS.code}_${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
@@ -293,7 +296,8 @@ if(DEMO){
   const ids=Object.keys(M.items),now=Date.now();let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
   LIST=Array.from({length:30},(_,i)=>{const n=Math.floor(rnd()*35),done={};ids.slice(0,n).forEach(id=>done[id]=1);const S=M.sections[Math.floor(rnd()*3)],lv=1+Math.floor(rnd()*3),pr=S.probs[lv-1],it=rnd()<.6?pr[Math.floor(rnd()*pr.length)]:'';
     const ok=Math.floor(rnd()*60),wrong=Math.floor(rnd()*(i%7===0?40:12)),by={};if(wrong){by[ids[Math.floor(rnd()*ids.length)]]=Math.ceil(wrong/2)}
-    return {seat:i+1,where:{s:S.id,lv,v:'步驟練習',it},done,doneN:n,ok,wrong,reveal:Math.floor(rnd()*5),wrongBy:by,lastMs:now-Math.floor(rnd()*(i%9===0?900:200))*1000}});
+    const xm=rnd()<.4?Math.floor(rnd()*9)+1:0;
+    return {seat:i+1,where:{s:S.id,lv,v:'步驟練習',it,x:{n:xm,b:{}}},done,doneN:n,ok,wrong,reveal:Math.floor(rnd()*5),wrongBy:by,lastMs:now-Math.floor(rnd()*(i%9===0?900:200))*1000}});
   $('#who').textContent='示範模式（假資料）';openBoard('DEMO01','示範班');
 }else{
   if(gateOK())start();else{show('v-gate');setTimeout(()=>$('#gpw').focus(),50)}

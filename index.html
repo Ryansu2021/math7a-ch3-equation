@@ -935,7 +935,7 @@ function drawSteps(fb){
     h+=`<div class="fin">${it.answer?'答：'+esc(it.answer):'完成！'}${P.full?'':'　全部步驟都做完了。'}</div>`;
     const more=GEN.has(it.base||it.id)?`<button class="btn${it.extra?'':' ghost'}" type="button" id="more">${it.extra?'再練一題 ›':'＋ 同類型多練一題'}</button>`:'';
     pad.innerHTML=`<div class="left"><div class="acts"><button class="btn ghost" type="button" id="again">再做一次</button>${it.extra?more+'<button class="btn ghost" type="button" id="back2">回到題目列表</button>':more+'<button class="btn" type="button" id="next">下一題 ›</button>'}</div></div>`;
-    if(it.extra){if(!P.full&&!P.counted){P.counted=1;const x=XTR[it.base]||(XTR[it.base]={n:0,i:0});x.n++;x.i=Math.max(x.i,it.xi+1);saveX()}}
+    if(it.extra){if(!P.full&&!P.counted){P.counted=1;const x=XTR[it.base]||(XTR[it.base]={n:0,i:0});x.n++;x.i=Math.max(x.i,it.xi+1);saveX();TRK.done()}}
     else if(!P.full){DONE[it.id]=1;saveDone();TRK.done(it.id)}
   }
   const box=$('#dsteps');box.innerHTML=h;box.scrollTop=P.full?0:box.scrollHeight;
@@ -988,7 +988,8 @@ const TRK=(()=>{
   }
   function payload(){
     const done={};Object.keys(DONE).forEach(id=>{if(ITEMS[id])done[id]=1});
-    return {seat:+C.seat,where:W,done,doneN:Object.keys(done).length,total:Object.keys(ITEMS).length,ok:st.ok,wrong:st.wrong,reveal:st.reveal,wrongBy:st.by||{}};
+    const xb={};let xn=0;Object.entries(XTR).forEach(([id,x])=>{if(ITEMS[id]&&x.n>0){xb[id]=x.n;xn+=x.n}});
+    return {seat:+C.seat,where:{...W,x:{n:xn,b:xb}},done,doneN:Object.keys(done).length,total:Object.keys(ITEMS).length,ok:st.ok,wrong:st.wrong,reveal:st.reveal,wrongBy:st.by||{}};
   }
   async function push(){
     timer=null;if(!C)return;
