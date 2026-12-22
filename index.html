@@ -133,10 +133,10 @@ table.rem th{color:var(--sub);font-size:15px}
 #mi.tall{min-height:84px}
 #mi:focus-within{outline:3px solid var(--pri);outline-offset:0;border-color:var(--pri)}
 #mi input{border:0;outline:0;background:transparent;font:26px "Times New Roman",serif;color:var(--ink);padding:0 1px;min-width:0;height:40px}
-#mi input.seg{width:calc(var(--n,1) * 0.62em + 6px)}
-#mi input.seg.last{flex:1;min-width:30px}
-#mi .fr{display:inline-flex;flex-direction:column;align-items:center;margin:0 3px;flex:none}
-#mi .fr input{font-size:22px;height:32px;text-align:center;width:calc(var(--n,1) * 0.6em + 14px);min-width:28px;border:1.5px dashed transparent;border-radius:5px}
+#mi input.seg{padding:0}
+#mi input.seg.last{flex:1 1 auto;min-width:30px}
+#mi .fr{display:inline-flex;flex-direction:column;align-items:center;margin:0 2px;flex:none}
+#mi .fr input{font-size:22px;height:32px;text-align:center;min-width:28px;padding:0;border:1.5px dashed transparent;border-radius:5px}
 #mi .fr input:placeholder-shown{border-color:#94A3B8;background:#F8FAFC}
 #mi .fr input:focus{border-color:var(--pri);background:#EFF6FF}
 #mi .fr .bar{align-self:stretch;height:2px;background:var(--ink);margin:1px 0}
@@ -3290,7 +3290,12 @@ const MI=(()=>{
   const signInside=()=>M.some(m=>typeof m!=='string'&&(/^[+-]/.test(norm(m.n))||/^[+-]/.test(norm(m.d))))||M.some(m=>typeof m==='string'&&/\/\(?[-−－]/.test(m));
   const incomplete=()=>M.some(m=>typeof m!=='string'&&(!m.n.trim()||!m.d.trim()));
   function fields(){return [...box.querySelectorAll('input')]}
-  function size(el){el.style.setProperty('--n',Math.max(1,[...el.value].length))}
+  const cv=document.createElement('canvas').getContext('2d');
+  function size(el){ // 依實際文字寬度設定格子寬，負號才會緊貼分數
+    if(/-/.test(el.value)){const a=el.selectionStart;el.value=el.value.replace(/-/g,'−');try{el.setSelectionRange(a,a)}catch(_){}}
+    const cs=getComputedStyle(el);cv.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+    const w=Math.ceil(cv.measureText(el.value||'').width);
+    el.style.width=(el.dataset.p==='t'?Math.max(w+3,el.value?0:6):Math.max(w+12,28))+'px'}
   function render(focusIdx,pos){
     const ph=box.dataset.ph||'';box.innerHTML='';let k=0;
     M.forEach((m,i)=>{
@@ -3303,7 +3308,7 @@ const MI=(()=>{
     box.classList.toggle('tall',M.length>1);
     fields().forEach(el=>{el.autocomplete='off';el.spellcheck=false;el.inputMode='none';size(el)});
     const F=fields(),t=F[Math.min(focusIdx??F.length-1,F.length-1)];
-    if(t){setTimeout(()=>{t.focus();const q=pos??t.value.length;try{t.setSelectionRange(q,q)}catch(_){}},0)}
+    if(t){t.focus();const q=pos??t.value.length;try{t.setSelectionRange(q,q)}catch(_){}}
   }
   function sync(el){const i=+el.dataset.i,p=el.dataset.p;if(p==='t')M[i]=el.value;else M[i][p]=el.value;size(el)}
   function active(){const a=document.activeElement;if(a&&box&&box.contains(a)&&a.tagName==='INPUT')return a;
