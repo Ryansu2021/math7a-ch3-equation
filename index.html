@@ -3241,7 +3241,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#dlg').classList.contains
 /* 站內課程／評量在框內開啟，關掉就回到原本的關卡 */
 function openTeacher(){
   openDlg('老師進度看板');$('#dlg').classList.add('full');
-  $('#dbody').innerHTML=`<div id="vwrap" style="background:#fff"><iframe src="teacher.html" title="老師進度看板" allow="clipboard-write" style="background:#fff"></iframe></div><div style="padding:6px 12px;color:var(--sub);font-size:15px;background:#fff;border-top:2px solid var(--line)">老師用完請按右上角 × 關閉，再把平板交給學生。登入視窗跳不出來時，可以<a data-ext href="teacher.html" target="_blank" rel="noopener">在新分頁開啟看板</a>。</div>`;
+  $('#dbody').innerHTML=`<div id="vwrap" style="background:#fff"><iframe src="teacher.html" title="老師進度看板" allow="clipboard-write" style="background:#fff"></iframe></div><div style="padding:6px 12px;color:var(--sub);font-size:15px;background:#fff;border-top:2px solid var(--line)">老師離開前請在看板右上角按「🔒 鎖上」再關閉；沒鎖上時，30 分鐘沒操作也會自動鎖上。登入視窗跳不出來時，可以<a data-ext href="teacher.html" target="_blank" rel="noopener">在新分頁開啟看板</a>。</div>`;
 }
 document.addEventListener('click',e=>{if(e.target.closest('#tch'))openTeacher()});
 function openFrame(url,title){

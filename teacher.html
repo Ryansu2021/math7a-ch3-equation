@@ -45,6 +45,10 @@ button{font:inherit;cursor:pointer}
 #v-board .tools{position:absolute;left:20px;right:20px;top:120px;height:44px;display:flex;gap:10px;align-items:center;font-size:13px;color:var(--sub);white-space:nowrap}
 #v-board .tools .btn{white-space:nowrap;padding:6px 12px}
 #v-board .tools .sp{flex:1}
+#navcls{display:none;align-items:center;gap:12px;padding-right:14px;margin-right:2px;border-right:2px solid var(--line)}
+body.board #navcls{display:flex}
+.clsel{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;color:var(--ink)}
+.clsel select{font-size:17px;font-weight:700;font-family:inherit;min-height:44px;padding:4px 10px;border:2px solid var(--pri);border-radius:10px;color:var(--pri);background:#fff;max-width:220px}
 #v-board .tools .lg{display:flex;gap:14px;align-items:center}
 .lg i{display:inline-block;width:22px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px;background:#fff}
 #cards{position:absolute;left:20px;right:20px;top:172px;bottom:14px;overflow:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-content:start;padding:2px}
@@ -82,12 +86,12 @@ button{font:inherit;cursor:pointer}
 </head>
 <body>
 <div id="stage">
- <div class="bar"><h1 id="title">七上第三章｜老師進度看板</h1><span class="who" id="who"></span><span id="barbtn"></span></div>
+ <div class="bar"><span id="navcls"><button class="btn ghost" id="back" type="button">‹ 所有班級</button><label class="clsel">切換班級 <select id="clsel" aria-label="切換班級"></select></label></span><h1 id="title">七上第三章｜老師進度看板</h1><span class="who" id="who"></span><span id="barbtn"></span></div>
 
  <section class="view" id="v-gate"><div class="panel">
   <h2 style="margin:4px 0 6px">老師專用</h2>
   <p>請輸入老師密碼才能進入進度看板。</p>
-  <form id="gatef" autocomplete="off"><input id="gpw" type="password" aria-label="老師密碼" placeholder="老師密碼"><button class="btn" type="submit">進入</button></form>
+  <form id="gatef" autocomplete="off"><input id="gpw" type="password" autocomplete="new-password" aria-label="老師密碼" placeholder="老師密碼"><button class="btn" type="submit">進入</button></form>
   <p class="note err" id="gmsg" role="alert" style="min-height:22px"></p>
  </div></section>
  <section class="view" id="v-login"><div class="panel">
@@ -106,11 +110,10 @@ button{font:inherit;cursor:pointer}
  <section class="view" id="v-board">
   <div class="kpis" id="kpis"></div>
   <div class="tools">
-   <button class="btn ghost" id="back" type="button">‹ 班級列表</button>
    <button class="btn ghost" id="shareb" type="button">給學生的代碼</button>
    <button class="btn ghost" id="csv" type="button">匯出 CSV</button>
    <span class="sp"></span>
-   <span class="lg"><span><i style="border:3px solid var(--acc)"></i>需關注（錯≥3 且答對率&lt;60%）</span><span><i style="border:2px dashed #64748B"></i>久未作答（&gt;5 分鐘）</span><span><i style="border:2px solid var(--pri)"></i>目前小節</span><span>看＝直接看這一步</span></span>
+   <span class="lg"><span><i style="border:3px solid var(--acc)"></i>需關注（錯≥3 且答對率&lt;60%）</span><span><i style="border:2px dashed #64748B"></i>久未作答（&gt;5 分鐘）</span><span><i style="border:2px solid var(--pri)"></i>目前小節</span></span>
   </div>
   <div id="cards" aria-live="polite"></div>
  </section>
@@ -150,11 +153,15 @@ function sha256(str){const b=new TextEncoder().encode(str),K=[],H=[1779033703,31
     for(let i=0;i<64;i++){const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+W[i])|0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&b2)^(a&c)^(b2&c)))|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b2;b2=a;a=(t1+t2)|0}
     H[0]=(H[0]+a)|0;H[1]=(H[1]+b2)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0}
   return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
-function gateOK(){return false} /* 每次打開看板都要輸入密碼，避免老師離開後學生直接進入 */
+const GATE_MS=30*60*1000; /* 輸入密碼後 30 分鐘內（有操作就延長）不用重輸；按「鎖上」立即失效 */
+function gateOK(){try{const g=JSON.parse(sessionStorage.getItem('eq7-gate')||'null');return !!g&&g.h===GATE_HASH&&Date.now()-g.t<GATE_MS}catch(e){return false}}
+function gateTouch(){try{if(gateOK())sessionStorage.setItem('eq7-gate',JSON.stringify({h:GATE_HASH,t:Date.now()}))}catch(_){}}
+function gateLock(){try{sessionStorage.removeItem('eq7-gate')}catch(_){}location.reload()}
+document.addEventListener('pointerdown',gateTouch,true);
 document.addEventListener('submit',e=>{if(e.target.id!=='gatef')return;e.preventDefault();
-  const pw=$('#gpw').value;if(sha256(GATE_SALT+pw)===GATE_HASH){$('#gmsg').textContent='';$('#gpw').value='';start()}
+  const pw=$('#gpw').value;if(sha256(GATE_SALT+pw)===GATE_HASH){try{sessionStorage.setItem('eq7-gate',JSON.stringify({h:GATE_HASH,t:Date.now()}))}catch(_){}$('#gmsg').textContent='';$('#gpw').value='';start()}
   else{$('#gmsg').textContent='密碼不對，請再試一次。';$('#gpw').select()}});
-function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v))}
+function show(v){document.body.classList.toggle('board',v==='v-board');document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v))}
 
 /* ---------- 計算（看板與測試共用的純函式） ---------- */
 const SEC=Object.fromEntries(M.sections.map(S=>[S.id,S]));
@@ -190,7 +197,10 @@ window.__calc={locText,kpis,flags,rate,TOTAL,list:()=>LIST};
 function ago(ms,now){if(!ms)return '—';const s=Math.round((now-ms)/1000);if(s<60)return '剛剛';const m=Math.round(s/60);if(m<60)return m+' 分鐘前';const h=Math.round(m/60);return h<24?h+' 小時前':Math.round(h/24)+' 天前'}
 
 /* ---------- 畫面 ---------- */
-let LIST=[],CLS=null,unsub=null,armed=null;
+let LIST=[],CLS=null,unsub=null,armed=null,CLASSES=[];
+function fillSel(){const sel=$('#clsel');const rows=CLASSES.length?CLASSES:(CLS?[{code:CLS.code,name:CLS.name}]:[]);
+  sel.innerHTML=rows.map(c=>`<option value="${esc(c.code)}"${CLS&&c.code===CLS.code?' selected':''}>${esc(c.name||'（未命名）')}・${esc(c.code)}${c.active===false?'（已關閉）':''}</option>`).join('')}
+document.addEventListener('change',e=>{if(e.target.id!=='clsel')return;const r=CLASSES.find(c=>c.code===e.target.value);openBoard(e.target.value,r?.name)});
 function render(){
   const now=Date.now(),K=kpis(LIST,now);
   $('#kpis').innerHTML=`
@@ -234,7 +244,7 @@ async function listClasses(){
   $('#clist').innerHTML=rows.length?rows.map(c=>`<div class="crow"><span class="code">${esc(c.code)}</span><span class="nm">${esc(c.name||'（未命名）')}<br><span class="meta">${c.active===false?'已關閉，學生不能加入':'開放中'}</span></span>
     <button class="btn ghost" type="button" data-tog="${esc(c.code)}">${c.active===false?'重新開放':'關閉加入'}</button><button class="btn" type="button" data-open="${esc(c.code)}">打開看板 ›</button></div>`).join('')
     :'<p class="note">還沒有班級。輸入班級名稱，按「建立新班級代碼」。</p>';
-  $('#clist').dataset.rows=JSON.stringify(rows);
+  $('#clist').dataset.rows=JSON.stringify(rows);CLASSES=rows;fillSel();
 }
 function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const r=crypto.getRandomValues(new Uint32Array(6));for(const x of r)s+=A[x%A.length];return s}
 async function createClass(){
@@ -247,7 +257,7 @@ async function createClass(){
   $('#nmsg').textContent='建立失敗，請再按一次。';
 }
 function openBoard(code,name){
-  CLS={code,name};$('#title').textContent=`七上第三章｜${name||'班級'}（代碼 ${code}）`;show('v-board');if(!DEMO)LIST=[];render();
+  CLS={code,name};try{if(!DEMO)localStorage.setItem('eq7t-last',code)}catch(_){}fillSel();$('#title').textContent=`七上第三章｜${name||'班級'}（代碼 ${code}）`;show('v-board');if(!DEMO)LIST=[];render();
   if(DEMO)return;
   const {F,db}=FB;unsub&&unsub();
   unsub=F.onSnapshot(F.collection(db,COL,code,'students'),snap=>{LIST=snap.docs.map(d=>{const x=d.data();return {...x,seat:+d.id,lastMs:x.last?.toMillis?.()||0}});render()},
@@ -265,11 +275,12 @@ document.addEventListener('click',async e=>{
   if(b.id==='cnew')return createClass();
   if(b.dataset.open){const r=JSON.parse($('#clist').dataset.rows||'[]').find(c=>c.code===b.dataset.open);return openBoard(b.dataset.open,r?.name)}
   if(b.dataset.tog){const r=JSON.parse($('#clist').dataset.rows||'[]').find(c=>c.code===b.dataset.tog);const {F,db}=FB;await F.updateDoc(F.doc(db,COL,b.dataset.tog),{active:r?.active===false});return listClasses()}
-  if(b.id==='back'){unsub&&unsub();unsub=null;$('#title').textContent='七上第三章｜老師進度看板';show('v-list');if(!DEMO)listClasses();return}
+  if(b.id==='back'){unsub&&unsub();unsub=null;$('#title').textContent='七上第三章｜老師進度看板';show('v-list');if(!DEMO)listClasses().catch(e=>{$('#clist').innerHTML=`<p class="err">讀不到班級：${esc(e.code||e.message)}</p>`});return}
   if(b.id==='shareb'){$('#sh-code').textContent=CLS.code;$('#sh-url').textContent=UNIT_URL+'?c='+CLS.code;$('#share').classList.add('on');return}
   if(b.id==='sh-close')return $('#share').classList.remove('on');
   if(b.id==='csv')return csv();
-  if(b.id==='logout'){await FB.Au.signOut(FB.auth);location.reload();return}
+  if(b.id==='lock')return gateLock();
+  if(b.id==='logout'){try{sessionStorage.removeItem('eq7-gate')}catch(_){}await FB.Au.signOut(FB.auth);location.reload();return}
   if(b.dataset.reset){const seat=+b.dataset.reset;if(armed!==seat){armed=seat;render();setTimeout(()=>{if(armed===seat){armed=null;render()}},4000);return}
     armed=null;if(DEMO){LIST=LIST.filter(s=>s.seat!==seat);return render()}
     const {F,db}=FB;try{await F.deleteDoc(F.doc(db,COL,CLS.code,'students',String(seat)))}catch(err){$('#cards').insertAdjacentHTML('afterbegin',`<p class="err" style="grid-column:1/-1">重設失敗：${esc(err.code||err.message)}</p>`)}}
@@ -291,7 +302,7 @@ function start(){
   show('v-login');
   core().then(({Au,auth})=>{Au.getRedirectResult(auth).catch(()=>{});Au.onAuthStateChanged(auth,u=>{
     if(!u||u.isAnonymous){show('v-login');$('#who').textContent='';$('#barbtn').innerHTML='';return}
-    $('#who').textContent=u.email||'';$('#barbtn').innerHTML='<button class="btn ghost" id="logout" type="button">登出</button>';show('v-list');listClasses().catch(e=>{$('#clist').innerHTML=`<p class="err">讀不到班級：${esc(e.code||e.message)}（若是 permission-denied，代表 Firebase 規則還沒發布）</p>`})})})
+    $('#who').textContent=u.email||'';$('#barbtn').innerHTML='<button class="btn ghost" id="lock" type="button">🔒 鎖上</button> <button class="btn ghost" id="logout" type="button">登出</button>';show('v-list');listClasses().then(()=>{let last='';try{last=localStorage.getItem('eq7t-last')||''}catch(_){}const r=CLASSES.find(c=>c.code===last);if(r)openBoard(r.code,r.name)}).catch(e=>{$('#clist').innerHTML=`<p class="err">讀不到班級：${esc(e.code||e.message)}（若是 permission-denied，代表 Firebase 規則還沒發布）</p>`})})})
   .catch(e=>{$('#lmsg').textContent='連不上 Firebase，請確認網路。'});
 }
 </script>
