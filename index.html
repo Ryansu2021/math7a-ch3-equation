@@ -508,7 +508,7 @@ function renderTab(){
   }
   if(step===3){
     P.innerHTML=head+`<p class="tip">用形成性檢核系統「${S.unit}」裡的這一段：<b>${esc(segName)}</b>。需要網路。</p>
-    <div class="two"><div class="box"><h3>學生：自主練習</h3><p>選「${S.unit}」，在「想練哪些概念？」只勾「${esc(segName)}」，做 5 題，做完按「交卷」再關掉視窗。</p><button class="btn" type="button" data-chk="${S.id}-L${tab}">開啟自主練習</button></div>
+    <div class="two"><div class="box"><h3>學生：自主練習</h3><p>已自動帶入「${S.unit}・${esc(segName)}」，選題數後開始，做完按「交卷」再關掉視窗。</p><button class="btn" type="button" data-chk="${S.id}-L${tab}">開啟自主練習</button></div>
     <div class="box"><h3>老師：開課堂場次</h3><p>已帶入單元；在題目清單只勾「${esc(segName)}」的題目，再建立場次。</p><a data-ext class="btn" href="${CONFIG.formativeTeacher}route-a.html?unit=${encodeURIComponent(S.unit)}&n=5" target="_blank" rel="noopener">在新分頁開啟並帶入 ${S.unit}</a></div></div>`;
     return;
   }
@@ -519,7 +519,7 @@ $('#panel').addEventListener('click',e=>{
   if(b.dataset.play)playVideo(b.dataset.play,b.dataset.title,b.dataset.kind);
   if(b.dataset.prac)openPractice(b.dataset.prac,false);
   if(b.dataset.chk){const key=b.dataset.chk,c=CHK[key]||{};CHK[key]={...c,u:cur.unit,n0:faHist(cur.unit).length,open:true,t:Date.now()};saveChk();chkOpened=1;
-    openFrame(CONFIG.formativePractice,cur.id+' 第 '+tab+' 關｜小檢核（自主練習）');return}
+    openFrame(CONFIG.formativePractice+'?unit='+encodeURIComponent(cur.unit)+'&seg='+encodeURIComponent(cur.levels[tab-1].seg),cur.id+' 第 '+tab+' 關｜小檢核（自主練習）');return}
   if(b.dataset.chkman){const c=CHK[b.dataset.chkman];if(c){c.done=true;c.open=false;c.manual=true;saveChk()}renderTab();return}
   if(b.dataset.sol)openPractice(b.dataset.sol,true);
   if(b.dataset.go){setTab(+b.dataset.go);return}
