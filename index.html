@@ -482,8 +482,8 @@ function renderTab(){
     return;
   }
   const L=S.levels[tab-1],segName=L.name,NM=['看觀念','步驟練習','小檢核','依迷思補救'];
-  const nxt=step<4?`<button class="btn ghost" type="button" data-step="${step+1}">下一步：${step+1} ${NM[step]} ›</button>`:(tab<S.levels.length?`<button class="btn ghost" type="button" data-go="${tab+1}">前往第 ${tab+1} 關 ›</button>`:'');
-  const head=`<div class="ph"><h2>第 ${tab} 關　${esc(L.name)}<span style="color:var(--sub);font-weight:400">｜${step} ${NM[step-1]}</span></h2>${nxt}</div>`;
+  const nxt=step<4?`<button class="btn ghost" type="button" data-step="${step+1}">下一步：${'①②③④'[step]} ${NM[step]} ›</button>`:(tab<S.levels.length?`<button class="btn ghost" type="button" data-go="${tab+1}">前往第 ${tab+1} 關 ›</button>`:'');
+  const head=`<div class="ph"><h2>第 ${tab} 關　${esc(L.name)}<span style="color:var(--sub);font-weight:400">｜${'①②③④'[step-1]} ${NM[step-1]}</span></h2>${nxt}</div>`;
   if(step===1){
     const v=vItems(S,L),nx=v.find(x=>!x.seen&&!x.opt);
     P.innerHTML=head+`<p class="tip">照編號從 1 開始看。「課程段落」是旁白課程裡的一段，看完這段按右上角 × 回來；「短片」約半分鐘；標「選看」的有空再看。</p>
