@@ -62,14 +62,42 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}
 #jump button{border:0;border-radius:9px;padding:6px 12px;min-height:40px;background:transparent;color:var(--pri);font-weight:700;font-size:16px;white-space:nowrap}
 #jump button[aria-current=true]{background:var(--pri);color:#fff}
 #sec .bar h1 small{color:var(--pri);font:700 22px Arial;margin-right:10px}
-#tabs{position:absolute;left:24px;top:80px;bottom:20px;width:250px;display:flex;flex-direction:column;gap:10px}
+#tabs{position:absolute;left:24px;right:24px;top:74px;height:56px;display:flex;align-items:center;gap:16px}
+.lvsel{display:flex;gap:4px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:3px;flex:none}
+.lvsel button{border:0;border-radius:9px;min-height:44px;padding:0 14px;font-weight:700;font-size:17px;color:var(--sub);background:transparent;white-space:nowrap}
+.lvsel button[aria-selected=true]{background:var(--pri);color:#fff}
+.lvsel .ck{color:var(--ok);margin-left:4px}.lvsel button[aria-selected=true] .ck{color:#fff}
+.stps{flex:1;display:flex;gap:8px;justify-content:flex-end;min-width:0}
+.stp{min-height:52px;padding:0 16px;border:2px solid var(--line);border-radius:12px;background:#fff;font-weight:700;font-size:19px;color:var(--ink);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.stp b{display:inline-grid;place-content:center;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--pri);font:700 15px Arial}
+.stp small{font-size:14px;font-weight:700;color:var(--sub)}
+.stp small.ok{color:var(--ok)}
+.stp[aria-selected=true]{border-color:var(--pri);background:var(--pri);color:#fff}
+.stp[aria-selected=true] b{background:#fff;color:var(--pri)}.stp[aria-selected=true] small{color:#fff}
+.ph{display:flex;align-items:center;gap:14px;margin:0 0 6px}.ph h2{flex:1;min-width:0}
+.ph .btn{min-height:44px;font-size:17px}
+.vlist{display:grid;gap:10px;margin-top:8px}.vlist.c2{grid-template-columns:1fr 1fr}
+.vi{display:flex;align-items:center;gap:12px;min-height:62px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:6px 14px;text-align:left;color:var(--ink);font-size:20px;line-height:1.35;width:100%}
+.vi .no{flex:none;display:inline-grid;place-content:center;width:36px;height:36px;border-radius:50%;background:var(--soft);color:var(--pri);font:700 18px Arial}
+.vi .ty{flex:none;font-size:14px;font-weight:700;border-radius:6px;padding:2px 8px;background:#EEF2FF;color:var(--pri)}
+.vi .ty.s{background:#FFF7ED;color:#9A3412}.vi .ty.o{background:#F1F5F9;color:var(--sub)}
+.vi .tt{flex:1;min-width:0}
+.vi .st{flex:none;font-size:16px;font-weight:700;color:var(--sub)}
+.vi.seen .no{background:var(--ok);color:#fff}.vi.seen .st{color:var(--ok)}
+.vi.next{border-color:var(--pri);background:var(--soft);box-shadow:0 0 0 2px var(--pri) inset}.vi.next .no{background:var(--pri);color:#fff}.vi.next .st{color:var(--pri)}
+.vi.off{opacity:.55;border-style:dashed}
+.plist{border-top:1.5px dashed var(--line)}
+.pager{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:10px;font-size:17px;color:var(--sub)}
+.pager .btn{min-height:44px}
+.xn{font-size:14px;color:var(--sub);white-space:nowrap}
 .tab{min-height:64px;border:2px solid var(--line);background:#fff;border-radius:12px;font-weight:700;font-size:17px;color:var(--sub);display:flex;align-items:center;gap:10px;padding:8px 12px;text-align:left;line-height:1.35}
 .tab small{display:block;font-weight:400;font-size:13px;color:var(--sub)}
 .tab b{flex:none;display:inline-grid;place-content:center;width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--pri);font:700 16px Arial}
 .tab[aria-selected=true]{border-color:var(--pri);color:var(--pri);background:var(--soft)}
 .tab[aria-selected=true] b{background:var(--pri);color:#fff}
-#panel{position:absolute;left:290px;right:24px;top:80px;bottom:20px;background:#fff;border:2px solid var(--line);border-radius:16px;overflow:auto;padding:22px 26px}
-#panel h2{margin:0 0 6px;font-size:24px}
+#panel{position:absolute;left:24px;right:24px;top:140px;bottom:16px;background:#fff;border:2px solid var(--line);border-radius:16px;overflow:auto;padding:22px 26px}
+#panel h2{margin:0 0 6px;font-size:26px}
+#panel.sp{top:80px}
 #panel .tip{margin:0 0 18px;color:var(--sub);font-size:17px}
 .rows{display:grid;gap:12px}
 .row .t small{display:block;color:var(--sub);font-size:14px}
@@ -87,7 +115,7 @@ a.chip{text-decoration:none}a.btn{text-decoration:none}
 .grp h3{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:19px}
 .grp h3 span.lb{background:var(--soft);color:var(--pri);border-radius:8px;padding:3px 10px;font-size:15px}
 .prob{display:flex;align-items:center;gap:14px;border-bottom:1.5px dashed var(--line);padding:12px 4px}
-.prob .q{flex:1;font-size:20px;line-height:1.6}
+.prob .q{flex:1;font-size:22px;line-height:1.55}
 .prob .q .num{font:700 20px Arial;margin-right:8px;color:var(--pri)}
 .done{color:var(--ok);font-weight:700;font-size:15px;white-space:nowrap}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
@@ -97,7 +125,8 @@ a.chip{text-decoration:none}a.btn{text-decoration:none}
 table.rem{width:100%;border-collapse:collapse;font-size:17px}
 table.rem th,table.rem td{border-bottom:1.5px solid var(--line);padding:10px 8px;text-align:left;vertical-align:middle}
 table.rem th{color:var(--sub);font-size:15px}
-.lock{background:#F8FAFC;border:2px dashed var(--line);border-radius:12px;padding:14px 16px;font-size:17px;line-height:1.7}
+.lock{background:#F8FAFC;border:2px dashed var(--line);border-radius:12px;padding:16px 20px;font-size:20px;line-height:1.8}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}.sgrid .blk:first-child{grid-row:span 2}.sgrid .blk{margin-bottom:10px;padding:12px 16px}.sgrid .row{padding:8px 14px}
 .lock ul{margin:6px 0 0;padding-left:0;list-style:none}
 .lock li b{display:inline-block;width:1.6em}
 .lock .ok{color:var(--ok)}
@@ -211,2842 +240,7 @@ details.allrem{margin-top:10px}details.allrem summary{cursor:pointer;color:var(-
 </div>
 
 </div>
-<script type="application/json" id="data">{
- "videos": {
-  "ov31": {
-   "t": "3-1 代數式的化簡（單元總覽）",
-   "local": "七上3-1_代數式化簡/out/七上3-1代數式化簡_投影版.mp4",
-   "online": "https://youtu.be/vvShvUpQMbs"
-  },
-  "ov32": {
-   "t": "3-2 一元一次方程式（單元總覽）",
-   "local": "七上3-2_一元一次方程式/out/七上3-2一元一次方程式_投影版.mp4",
-   "online": "https://youtu.be/QZiVA-yUsVc"
-  },
-  "ov33": {
-   "t": "3-3 應用問題（單元總覽）",
-   "local": "七上3-3_應用問題/out/七上3-3應用問題_投影版.mp4",
-   "online": "https://youtu.be/G4wt8oJnCF8"
-  },
-  "s107": {
-   "t": "等號：連等式哪裡錯（國小銜接）",
-   "local": "黑板火柴人短片/雙人篇/107_國小銜接_等號_連等式哪裡錯.mp4",
-   "online": "https://youtube.com/shorts/LI9CKquwJDU"
-  },
-  "s104": {
-   "t": "文字符號：讀心術，x 是任何數",
-   "local": "黑板火柴人短片/雙人篇/104_七年級_文字符號_讀心術x是任何數.mp4",
-   "online": "https://youtube.com/shorts/qB0JerUlJuc"
-  },
-  "s105": {
-   "t": "文字符號：走數線，2x 比 x 大嗎？",
-   "local": "黑板火柴人短片/雙人篇/105_七年級_文字符號_走數線2x比x大嗎.mp4",
-   "online": "https://youtube.com/shorts/sxToeZWIYMM"
-  },
-  "s106": {
-   "t": "文字符號：火柴棒，x 的兩種身分",
-   "local": "黑板火柴人短片/雙人篇/106_七年級_文字符號_火柴棒x的兩種身分.mp4",
-   "online": "https://youtube.com/shorts/5yyNeePPaT4"
-  },
-  "s02": {
-   "t": "合併同類項",
-   "local": "黑板火柴人短片/雙人篇/02_七年級_合併同類項.mp4",
-   "online": "https://youtube.com/shorts/cN-v-DHlWSY"
-  },
-  "sflip": {
-   "t": "去括號：每一塊都翻面",
-   "local": "黑板火柴人短片/雙人篇/145_七年級_去括號_每一塊都翻面.mp4",
-   "online": "https://youtube.com/shorts/VVDBLi2aFjk"
-  },
-  "s108": {
-   "t": "等號：8＝3＋x",
-   "local": "黑板火柴人短片/雙人篇/108_七年級_等號_8等於3加x.mp4",
-   "online": "https://youtube.com/shorts/KUlBTAxZogU"
-  },
-  "s01": {
-   "t": "天平與等量公理",
-   "local": "黑板火柴人短片/雙人篇/01_七年級_天平與等量公理.mp4",
-   "online": "https://youtube.com/shorts/Q_wtBMYLP9s"
-  },
-  "s109": {
-   "t": "移項為什麼要變號",
-   "local": "黑板火柴人短片/雙人篇/109_七年級_等號_移項為什麼要變號.mp4",
-   "online": "https://youtube.com/shorts/EWNGeEkRzsY"
-  },
-  "s87": {
-   "t": "移項要變號",
-   "local": "黑板火柴人短片/雙人篇/87_七年級_移項要變號.mp4",
-   "online": "https://youtube.com/shorts/EptZoD3kl-U"
-  },
-  "s88": {
-   "t": "x 的係數怎麼除",
-   "local": "黑板火柴人短片/雙人篇/88_七年級_x的係數怎麼除.mp4",
-   "online": "https://youtube.com/shorts/rcLKRzhcH94"
-  },
-  "h-alj": {
-   "t": "數學史：花拉子密，代數的名字（al-jabr 原意是「接骨」）",
-   "local": "數學史與數學知識/第11週-伊斯蘭數學/02_花拉子密_演算法與代數的名字/02_花拉子密・演算法與代數的名字.mp4",
-   "online": "https://youtu.be/e2koSRPUdUE"
-  },
-  "s41": {
-   "t": "一元一次方程式應用問題",
-   "local": "黑板火柴人短片/雙人篇/41_七年級_一元一次方程式應用問題.mp4",
-   "online": "https://youtube.com/shorts/n1fHh6Xl3-s"
-  },
-  "m01": {
-   "t": "一題多解 01｜停車場的輪子 解法擂台賽",
-   "local": "一題多解/一題多解01_停車場配音/01_七年級_停車場的輪子_解法擂台賽_配音版.mp4",
-   "online": "https://youtu.be/7hYY3tfY0Vs"
-  },
-  "m05": {
-   "t": "一題多解 05｜雞兔換成果汁杯 收銀機打單",
-   "local": "一題多解/一題多解05_果汁杯/05_七年級_雞兔換成果汁杯_收銀機打單_配音版.mp4",
-   "online": "https://youtu.be/ooJy60P7Ud4"
-  },
-  "s89": {
-   "t": "用距離解方程式（挑戰）",
-   "local": "黑板火柴人短片/雙人篇/89_七年級_用距離解方程式.mp4",
-   "online": "https://youtube.com/shorts/L0YbE4qr__0"
-  },
-  "h-jz": {
-   "t": "數學史：九章算術的「方程」（預告七下聯立方程式）",
-   "local": "數學史與數學知識/第8週-九章算術/07_方程_以少行減多行/07_方程・以少行減多行.mp4",
-   "online": "https://youtu.be/rvkIqjbsuYE"
-  },
-  "s86": {
-   "t": "括號前的負號（分數版）",
-   "local": "黑板火柴人短片/雙人篇/86_七年級_括號前的負號.mp4",
-   "online": "https://youtube.com/shorts/GybQuUcPtgY"
-  },
-  "s15": {
-   "t": "a −(b + c) 比較兩種減法",
-   "local": "黑板火柴人短片/雙人篇/15_七年級_a-(b+c).mp4",
-   "online": "https://youtube.com/shorts/M2oFj4vKgrE"
-  }
- },
- "opening": {
-  "title": "章首：等號與文字符號的意義",
-  "tip": "國小的等號是「算出答案」，國中的等號是「兩邊一樣多」；x 可以代表任何數。先把這兩件事想清楚，再進入第三章。",
-  "shorts": [
-   "s107",
-   "s104",
-   "s105"
-  ]
- },
- "closing": {
-  "title": "章末：統整與延伸",
-  "tip": "學完三個小節後，用單元總覽影片快速複習，再看看同一題的不同解法和方程式的歷史。",
-  "groups": [
-   [
-    "單元總覽（複習用）",
-    [
-     "ov31",
-     "ov32",
-     "ov33"
-    ]
-   ],
-   [
-    "一題多解",
-    [
-     "m01",
-     "m05"
-    ]
-   ],
-   [
-    "數學史與挑戰",
-    [
-     "h-jz",
-     "s89"
-    ]
-   ]
-  ]
- },
- "sections": [
-  {
-   "id": "3-1",
-   "title": "代數式的化簡",
-   "fig": "3x + 2x = 5x",
-   "tip": "同類項才能合併；去括號時，括號外的數要乘到括號裡每一項。",
-   "course": "ch09",
-   "unit": "七上3-1",
-   "levels": [
-    {
-     "name": "用字母表示數、簡記與代入",
-     "seg": "七上3-1-S1",
-     "beats": [
-      [
-       1,
-       "代數式的簡記"
-      ],
-      [
-       2,
-       "以文字符號列式"
-      ],
-      [
-       4,
-       "求代數式的值"
-      ]
-     ],
-     "shorts": [
-      "s106"
-     ],
-     "probs": [
-      "3-1-9",
-      "3-1-10",
-      "3-1-11"
-     ],
-     "remedy": [
-      {
-       "code": "AL19",
-       "name": "除號簡記成乘法",
-       "q": "x÷(−5) 寫成 −5x",
-       "shorts": [],
-       "probs": [
-        "3-1-9"
-       ]
-      },
-      {
-       "code": "AL04",
-       "name": "代入時數字並排",
-       "q": "4x 代 250 寫成 4250",
-       "shorts": [],
-       "probs": [
-        "3-1-10"
-       ]
-      },
-      {
-       "code": "AL11",
-       "name": "代入負數漏掉負號",
-       "q": "x＝−2 代入時忘了括號",
-       "shorts": [],
-       "probs": [
-        "3-1-11"
-       ]
-      }
-     ]
-    },
-    {
-     "name": "同類項合併",
-     "seg": "七上3-1-S2",
-     "beats": [
-      [
-       6,
-       "項與係數"
-      ],
-      [
-       7,
-       "同類項"
-      ],
-      [
-       9,
-       "合併同類項"
-      ]
-     ],
-     "shorts": [
-      "s02"
-     ],
-     "probs": [
-      "3-1-1",
-      "3-1-2",
-      "3-1-3",
-      "3-1-8"
-     ],
-     "remedy": [
-      {
-       "code": "AL05",
-       "name": "不同類項也合併",
-       "q": "把 3x＋9 合成 12x",
-       "shorts": [
-        "s02"
-       ],
-       "probs": [
-        "3-1-2",
-        "3-1-3"
-       ]
-      },
-      {
-       "code": "AL06",
-       "name": "合併時正負號錯",
-       "q": "−2x−7x 算成 5x",
-       "shorts": [
-        "s02"
-       ],
-       "probs": [
-        "3-1-1",
-        "3-1-3"
-       ]
-      },
-      {
-       "code": "AL18",
-       "name": "分子分母各自相加",
-       "q": "1/2＋1/3 算成 2/5",
-       "shorts": [],
-       "probs": [
-        "3-1-8"
-       ]
-      },
-      {
-       "code": "AL02",
-       "name": "看不到 x 的係數",
-       "q": "不知道 x 的係數是 1",
-       "shorts": [
-        "s106"
-       ],
-       "probs": [
-        "3-1-6"
-       ]
-      }
-     ]
-    },
-    {
-     "name": "去括號、分配律與分式化簡",
-     "seg": "七上3-1-S3",
-     "beats": [
-      [
-       8,
-       "與數的乘除"
-      ],
-      [
-       11,
-       "一元一次式的加減"
-      ],
-      [
-       12,
-       "去括號"
-      ],
-      [
-       13,
-       "綜合練習"
-      ]
-     ],
-     "shorts": [
-      "sflip",
-      "s15",
-      "s86"
-     ],
-     "probs": [
-      "3-1-4",
-      "3-1-5",
-      "3-1-6",
-      "3-1-7"
-     ],
-     "remedy": [
-      {
-       "code": "AL07",
-       "name": "去括號沒變號",
-       "q": "−(x−4) 寫成 −x−4",
-       "shorts": [
-        "sflip"
-       ],
-       "probs": [
-        "3-1-5",
-        "3-1-6"
-       ]
-      },
-      {
-       "code": "AL08",
-       "name": "分配律只乘第一項",
-       "q": "3(2x−5) 寫成 6x−5",
-       "shorts": [
-        "sflip"
-       ],
-       "probs": [
-        "3-1-4",
-        "3-1-6"
-       ]
-      },
-      {
-       "code": "AL13",
-       "name": "除以數只除第一項",
-       "q": "(6x−9)÷3 寫成 2x−9",
-       "shorts": [],
-       "probs": [
-        "3-1-7"
-       ]
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "3-2",
-   "title": "一元一次方程式",
-   "fig": "2x + 5 = 19",
-   "tip": "列式時找出相等的量；解方程式時，等號兩邊做同樣的事，等號仍然成立。",
-   "course": "ch10",
-   "unit": "七上3-2",
-   "levels": [
-    {
-     "name": "方程式與解",
-     "seg": "七上3-2-S1",
-     "beats": [
-      [
-       1,
-       "列出方程式"
-      ],
-      [
-       3,
-       "方程式的解"
-      ]
-     ],
-     "shorts": [
-      "s108"
-     ],
-     "probs": [
-      "3-2-11",
-      "3-2-1",
-      "3-2-2",
-      "3-2-3",
-      "3-2-4",
-      "3-2-5"
-     ],
-     "remedy": [
-      {
-       "code": "EQ01",
-       "name": "沒等號也當方程式",
-       "q": "把 3x＋5 當成方程式",
-       "shorts": [
-        "s108"
-       ],
-       "probs": [
-        "3-2-11"
-       ]
-      },
-      {
-       "code": "EQ02",
-       "name": "二元或二次當一元一次",
-       "q": "x＋y＝10、x²＝9 當成一元一次",
-       "shorts": [],
-       "probs": [
-        "3-2-11"
-       ]
-      },
-      {
-       "code": "EQ04",
-       "name": "倍數或多少關係寫反",
-       "q": "「比寬多 4」寫成 4x",
-       "shorts": [],
-       "probs": [
-        "3-2-2",
-        "3-2-3"
-       ]
-      },
-      {
-       "code": "EQ15",
-       "name": "代入負數漏了負號",
-       "q": "x＝−2 代入時忘了括號",
-       "shorts": [],
-       "probs": [
-        "3-2-4"
-       ]
-      },
-      {
-       "code": "EQ18",
-       "name": "代入時漏寫乘號",
-       "q": "5x 代 3 變成 53",
-       "shorts": [],
-       "probs": [
-        "3-2-5"
-       ]
-      }
-     ]
-    },
-    {
-     "name": "等量公理與移項",
-     "seg": "七上3-2-S2",
-     "beats": [
-      [
-       5,
-       "等量公理"
-      ],
-      [
-       6,
-       "同乘、同除"
-      ],
-      [
-       8,
-       "解方程式與驗算"
-      ],
-      [
-       9,
-       "移項法則"
-      ],
-      [
-       10,
-       "兩邊都有 x"
-      ]
-     ],
-     "shorts": [
-      "h-alj",
-      "s01",
-      "s109",
-      "s87",
-      "s88"
-     ],
-     "probs": [
-      "3-2-6",
-      "3-2-7",
-      "3-2-12",
-      "3-2-8"
-     ],
-     "remedy": [
-      {
-       "code": "EQ06",
-       "name": "加減移項沒變號",
-       "q": "x＋8＝3 解成 x＝11",
-       "shorts": [
-        "s01",
-        "s109",
-        "s87"
-       ],
-       "probs": [
-        "3-2-6",
-        "3-2-7"
-       ]
-      },
-      {
-       "code": "EQ07",
-       "name": "係數移項除式顛倒",
-       "q": "4x＝20 解成 x＝1/5",
-       "shorts": [
-        "s88"
-       ],
-       "probs": [
-        "3-2-7"
-       ]
-      },
-      {
-       "code": "EQ08",
-       "name": "乘除移項也變號",
-       "q": "−4x＝28 解成 x＝7",
-       "shorts": [
-        "s88"
-       ],
-       "probs": [
-        "3-2-12"
-       ]
-      },
-      {
-       "code": "EQ10",
-       "name": "x 項移項沒變號",
-       "q": "5x＋2＝2x−10 變成 7x＋2＝−10",
-       "shorts": [
-        "s109",
-        "s87"
-       ],
-       "probs": [
-        "3-2-8"
-       ]
-      },
-      {
-       "code": "EQ16",
-       "name": "係數用加減移項",
-       "q": "4x＝20 解成 x＝16",
-       "shorts": [
-        "s88"
-       ],
-       "probs": [
-        "3-2-7"
-       ]
-      }
-     ]
-    },
-    {
-     "name": "含括號與分數的方程式",
-     "seg": "七上3-2-S3",
-     "beats": [
-      [
-       12,
-       "有括號的方程式"
-      ],
-      [
-       13,
-       "有分數的方程式"
-      ]
-     ],
-     "shorts": [],
-     "probs": [
-      "3-2-9",
-      "3-2-10",
-      "3-2-13"
-     ],
-     "remedy": [
-      {
-       "code": "EQ11",
-       "name": "去括號漏乘第二項",
-       "q": "3(x−2) 寫成 3x−2",
-       "shorts": [],
-       "probs": [
-        "3-2-9"
-       ]
-      },
-      {
-       "code": "EQ13",
-       "name": "去分母常數項漏乘",
-       "q": "兩邊乘 6 時，1 沒乘",
-       "shorts": [],
-       "probs": [
-        "3-2-13",
-        "3-2-10"
-       ]
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "3-3",
-   "title": "應用問題",
-   "fig": "2x + 80 = 380",
-   "tip": "讀題、設未知數、找出相等的量、列式求解，最後回到題目檢查答案合不合理。",
-   "course": "ch11",
-   "unit": "七上3-3",
-   "levels": [
-    {
-     "name": "找出相等關係",
-     "seg": "七上3-3-S1",
-     "beats": [
-      [
-       1,
-       "解題四步驟"
-      ],
-      [
-       2,
-       "數字問題"
-      ],
-      [
-       4,
-       "購物問題"
-      ]
-     ],
-     "shorts": [
-      "s41"
-     ],
-     "probs": [
-      "3-3-9",
-      "3-3-2",
-      "3-3-3",
-      "3-3-7"
-     ],
-     "remedy": [
-      {
-       "code": "WP02",
-       "name": "另一量寫成 x－總數",
-       "q": "雞寫成 x−20",
-       "shorts": [
-        "s41",
-        "m05"
-       ],
-       "probs": [
-        "3-3-3"
-       ]
-      },
-      {
-       "code": "WP04",
-       "name": "「比…多／少」方向寫反",
-       "q": "筆記本寫成 x−15",
-       "shorts": [
-        "s41"
-       ],
-       "probs": [
-        "3-3-2"
-       ]
-      },
-      {
-       "code": "WP13",
-       "name": "答的不是所求的量",
-       "q": "問最小數卻答中間數",
-       "shorts": [],
-       "probs": [
-        "3-3-7",
-        "3-3-3"
-       ]
-      },
-      {
-       "code": "WP14",
-       "name": "等號兩邊不是同一量",
-       "q": "數字問題前後句列錯",
-       "shorts": [],
-       "probs": [
-        "3-3-9"
-       ]
-      }
-     ]
-    },
-    {
-     "name": "年齡、折扣與盈虧",
-     "seg": "七上3-3-S2",
-     "beats": [
-      [
-       6,
-       "分配問題"
-      ],
-      [
-       8,
-       "打折問題"
-      ],
-      [
-       9,
-       "年齡問題"
-      ]
-     ],
-     "shorts": [],
-     "probs": [
-      "3-3-1",
-      "3-3-5",
-      "3-3-6"
-     ],
-     "remedy": [
-      {
-       "code": "WP01",
-       "name": "年齡只加在一個人",
-       "q": "x 年後只有媽媽加 x",
-       "shorts": [
-        "s41"
-       ],
-       "probs": [
-        "3-3-1"
-       ]
-      },
-      {
-       "code": "WP05",
-       "name": "倍數關係寫反",
-       "q": "3(38＋x)＝10＋x",
-       "shorts": [],
-       "probs": [
-        "3-3-1"
-       ]
-      },
-      {
-       "code": "WP06",
-       "name": "盈餘與不足正負寫反",
-       "q": "多 8 枝寫成 3x−8",
-       "shorts": [],
-       "probs": [
-        "3-3-5"
-       ]
-      },
-      {
-       "code": "WP07",
-       "name": "八折當成打掉八成",
-       "q": "八折寫成 0.2x",
-       "shorts": [],
-       "probs": [
-        "3-3-6"
-       ]
-      }
-     ]
-    },
-    {
-     "name": "速率與解的合理性",
-     "seg": "七上3-3-S3",
-     "beats": [
-      [
-       11,
-       "行程問題"
-      ],
-      [
-       12,
-       "答案合不合理"
-      ]
-     ],
-     "shorts": [],
-     "probs": [
-      "3-3-4",
-      "3-3-10",
-      "3-3-8"
-     ],
-     "remedy": [
-      {
-       "code": "WP11",
-       "name": "速率關係用錯",
-       "q": "時間寫成 200x",
-       "shorts": [],
-       "probs": [
-        "3-3-4"
-       ]
-      },
-      {
-       "code": "WP12",
-       "name": "解出後不檢驗合理性",
-       "q": "13.5 人照樣作答",
-       "shorts": [],
-       "probs": [
-        "3-3-8"
-       ]
-      },
-      {
-       "code": "WP16",
-       "name": "相遇、追趕和差用反",
-       "q": "面對面走卻用相減",
-       "shorts": [],
-       "probs": [
-        "3-3-10"
-       ]
-      }
-     ]
-    }
-   ]
-  }
- ],
- "items": {
-  "3-1-9": {
-   "id": "3-1-9",
-   "name": "除法的簡記",
-   "q": "把 $x÷(-5)+2$ 用簡記的方式寫出來。",
-   "check": {
-    "kind": "expr",
-    "orig": "x/(-5)+2"
-   },
-   "steps": [
-    {
-     "title": "除法寫成分數",
-     "prompt": "除以一個數，可以寫成分數。x÷(−5) 要怎麼寫？",
-     "type": "expr",
-     "ans": "-x/5",
-     "traps": [
-      [
-       "-5x",
-       "除以 −5 是乘以 −5 嗎？除法要寫成分數。"
-      ],
-      [
-       "x-5",
-       "這裡是除以 −5，不是減 5。"
-      ]
-     ],
-     "hint": "分子是 x，分母是 −5，負號可以寫到分數前面。",
-     "show": "x÷(-5)=-x/5",
-     "desc": "負號通常寫到分數前面，寫成 −x/5。"
-    },
-    {
-     "title": "寫出結果",
-     "prompt": "再加上 2，簡記的結果是什麼？",
-     "type": "expr",
-     "ans": "-x/5+2",
-     "traps": [
-      [
-       "-5x+2",
-       "x÷(−5) 是除法，不能簡記成乘法。"
-      ],
-      [
-       "x/5+2",
-       "除以負數，結果的正負號要留下來。"
-      ]
-     ],
-     "hint": "把 −x/5 和 2 寫在一起。",
-     "show": "x÷(-5)+2=-x/5+2",
-     "desc": "",
-     "simp": true
-    }
-   ]
-  },
-  "3-1-10": {
-   "id": "3-1-10",
-   "name": "列式再代入",
-   "q": "一張電影票 $x$ 元。買 4 張電影票，再買一份 30 元的爆米花，一共要付多少元？先用代數式表示，再算出 $x=250$ 時要付多少元。",
-   "check": {
-    "kind": "val",
-    "expr": "4x+30",
-    "x": "250",
-    "val": "1030"
-   },
-   "steps": [
-    {
-     "title": "電影票的錢",
-     "prompt": "4 張電影票一共幾元？用 x 表示。",
-     "type": "expr",
-     "ans": "4x",
-     "traps": [
-      [
-       "x+4",
-       "買 4 張，是 4 個 x，還是 x 加 4？"
-      ]
-     ],
-     "hint": "一張 x 元，4 張就是 4 個 x。",
-     "show": "4x",
-     "desc": "4 張電影票是 4x 元，數字寫在文字前面，乘號省略。"
-    },
-    {
-     "title": "列出代數式",
-     "prompt": "再加上爆米花的錢，一共要付多少元？",
-     "type": "expr",
-     "ans": "4x+30",
-     "traps": [
-      [
-       "34x",
-       "爆米花只買一份，30 元和 x 有關嗎？"
-      ],
-      [
-       "4(x+30)",
-       "爆米花只買一份，不是每張票都配一份。"
-      ]
-     ],
-     "hint": "電影票的錢＋爆米花的錢。",
-     "show": "4x+30",
-     "desc": "一共要付 (4x＋30) 元。",
-     "simp": true
-    },
-    {
-     "title": "代入求值",
-     "prompt": "把 x＝250 代入 4x＋30，一共要付多少元？",
-     "type": "num",
-     "ans": "1030",
-     "traps": [
-      [
-       "4280",
-       "4x 是 4 乘以 x。代入時要寫成 4×250，不是並排寫成 4250。"
-      ],
-      [
-       "284",
-       "4x 是 4 乘以 x，不是 4 加 x。"
-      ]
-     ],
-     "hint": "4×250＋30＝？",
-     "show": "4*250+30=1030",
-     "desc": "x＝250 時，一共要付 1030 元。"
-    }
-   ]
-  },
-  "3-1-11": {
-   "id": "3-1-11",
-   "name": "代入負數",
-   "q": "當 $x=-2$ 時，求 $5-3x$ 的值。",
-   "check": {
-    "kind": "val",
-    "expr": "5-3x",
-    "x": "-2",
-    "val": "11"
-   },
-   "steps": [
-    {
-     "title": "先算 3x",
-     "prompt": "把 x 換成 (−2)，記得加括號。3x 等於多少？",
-     "type": "num",
-     "ans": "-6",
-     "traps": [
-      [
-       "6",
-       "3×(−2)，正數乘負數是正還是負？"
-      ],
-      [
-       "1",
-       "3x 是 3 乘以 x，不是 3 加 x。"
-      ]
-     ],
-     "hint": "3×(−2)＝？",
-     "show": "3*(-2)=-6",
-     "desc": "負數代入時要加括號：3×(−2)＝−6。"
-    },
-    {
-     "title": "再算 5−3x",
-     "prompt": "5−3x 也就是 5−(−6)，等於多少？",
-     "type": "num",
-     "ans": "11",
-     "traps": [
-      [
-       "-1",
-       "5 減去 −6，減去負數等於加上它的相反數。"
-      ],
-      [
-       "-11",
-       "5−(−6) 是正還是負？"
-      ]
-     ],
-     "hint": "5−(−6)＝5＋6。",
-     "show": "5-3*(-2)=5+6=11",
-     "desc": "x＝−2 時，5−3x＝11。"
-    }
-   ]
-  },
-  "3-1-1": {
-   "id": "3-1-1",
-   "name": "三個同類項",
-   "q": "化簡 $4x+7x-3x$。",
-   "check": {
-    "kind": "expr",
-    "orig": "4x+7x-3x"
-   },
-   "steps": [
-    {
-     "title": "係數相加",
-     "prompt": "4x、7x、−3x 都有 x，是同類項。係數 4、7、−3 加起來是多少？",
-     "type": "num",
-     "ans": "8",
-     "traps": [
-      [
-       "14",
-       "−3x 前面是減號，它的係數是 −3。4＋7 之後，要加上 −3 還是 3？"
-      ]
-     ],
-     "hint": "把係數寫成 4＋7＋(−3)，再算一次。",
-     "show": "4x+7x-3x=(4+7-3)x",
-     "desc": "同類項合併時，只把係數相加，x 保留下來。"
-    },
-    {
-     "title": "寫出結果",
-     "prompt": "所以化簡的結果是什麼？",
-     "type": "expr",
-     "simp": true,
-     "ans": "8x",
-     "traps": [
-      [
-       "8",
-       "x 跑去哪裡了？合併的是係數，文字符號要保留。"
-      ]
-     ],
-     "hint": "係數是 8，後面要接什麼？",
-     "show": "=8x",
-     "desc": "化簡結果是 8x。"
-    }
-   ]
-  },
-  "3-1-2": {
-   "id": "3-1-2",
-   "name": "x 項和常數項分開合併",
-   "q": "化簡 $5x+3-2x+6$。",
-   "check": {
-    "kind": "expr",
-    "orig": "5x+3-2x+6"
-   },
-   "steps": [
-    {
-     "title": "合併 x 項",
-     "prompt": "先找 x 的同類項：5x 和 −2x 合併起來是多少？",
-     "type": "expr",
-     "simp": true,
-     "ans": "3x",
-     "traps": [
-      [
-       "7x",
-       "−2x 前面是減號。5 個 x 拿走 2 個 x，剩幾個？"
-      ]
-     ],
-     "hint": "係數 5＋(−2) 是多少？",
-     "show": "5x-2x=3x",
-     "desc": ""
-    },
-    {
-     "title": "合併常數項",
-     "prompt": "再合併沒有 x 的常數項：3 和 6 合併是多少？",
-     "type": "num",
-     "ans": "9",
-     "traps": [],
-     "hint": "3＋6 是多少？",
-     "show": "3+6=9",
-     "desc": ""
-    },
-    {
-     "title": "寫出結果",
-     "prompt": "把兩部分合起來，化簡的結果是什麼？",
-     "type": "expr",
-     "simp": true,
-     "ans": "3x+9",
-     "traps": [
-      [
-       "12x",
-       "3x 和 9 是同類項嗎？9 後面沒有 x，可以跟 3x 合併嗎？"
-      ],
-      [
-       "12",
-       "x 項和常數項可以加在一起嗎？"
-      ]
-     ],
-     "hint": "x 項是 3x，常數項是 9，兩個都要寫出來。",
-     "show": "5x+3-2x+6=3x+9",
-     "desc": "3x 和 9 不是同類項，不能再合併，答案是 3x＋9。"
-    }
-   ]
-  },
-  "3-1-3": {
-   "id": "3-1-3",
-   "name": "負係數的同類項",
-   "q": "化簡 $-2x+9-7x-4$。",
-   "check": {
-    "kind": "expr",
-    "orig": "-2x+9-7x-4"
-   },
-   "steps": [
-    {
-     "title": "合併 x 項",
-     "prompt": "−2x 和 −7x 合併起來是多少？",
-     "type": "expr",
-     "simp": true,
-     "ans": "-9x",
-     "traps": [
-      [
-       "5x",
-       "−2x 和 −7x 都是負的，合起來會更負，還是變成正的？"
-      ],
-      [
-       "-5x",
-       "係數是 −2 和 −7，(−2)＋(−7) 是多少？"
-      ]
-     ],
-     "hint": "欠 2 個 x 又欠 7 個 x，一共欠幾個？",
-     "show": "-2x-7x=-9x",
-     "desc": ""
-    },
-    {
-     "title": "合併常數項",
-     "prompt": "9 和 −4 合併是多少？",
-     "type": "num",
-     "ans": "5",
-     "traps": [
-      [
-       "13",
-       "−4 前面是減號，9 和 −4 合併是 9＋4 還是 9−4？"
-      ]
-     ],
-     "hint": "9＋(−4) 是多少？",
-     "show": "9-4=5",
-     "desc": ""
-    },
-    {
-     "title": "寫出結果",
-     "prompt": "化簡的結果是什麼？",
-     "type": "expr",
-     "simp": true,
-     "ans": "-9x+5",
-     "traps": [
-      [
-       "-4x",
-       "−9x 和 5 是同類項嗎？"
-      ],
-      [
-       "9x+5",
-       "x 項算出來是 −9x，負號還在嗎？"
-      ]
-     ],
-     "hint": "x 項是 −9x，常數項是 5。",
-     "show": "-2x+9-7x-4=-9x+5",
-     "desc": "答案是 −9x＋5，也可以寫成 5−9x。"
-    }
-   ]
-  },
-  "3-1-4": {
-   "id": "3-1-4",
-   "name": "正數乘括號",
-   "q": "化簡 $3(2x-5)$。",
-   "check": {
-    "kind": "expr",
-    "orig": "3(2x-5)"
-   },
-   "steps": [
-    {
-     "title": "乘第一項",
-     "prompt": "3 要乘以括號裡的每一項。先算 3 乘以 2x 是多少？",
-     "type": "expr",
-     "simp": true,
-     "ans": "6x",
-     "traps": [
-      [
-       "5x",
-       "這裡是 3 乘以 2x，不是 3 加 2x 喔。"
-      ]
-     ],
-     "hint": "3×2＝？，x 保留。",
-     "show": "3*2x=6x",
-     "desc": ""
-    },
-    {
-     "title": "乘第二項",
-     "prompt": "再算 3 乘以 −5 是多少？",
-     "type": "num",
-     "ans": "-15",
-     "traps": [
-      [
-       "15",
-       "括號裡是 −5。正數乘負數，結果是正還是負？"
-      ]
-     ],
-     "hint": "3×(−5)＝？",
-     "show": "3*(-5)=-15",
-     "desc": ""
-    },
-    {
-     "title": "寫出結果",
-     "prompt": "化簡的結果是什麼？",
-     "type": "expr",
-     "simp": true,
-     "ans": "6x-15",
-     "traps": [
-      [
-       "6x-5",
-       "3 有沒有乘到 −5？括號裡每一項都要乘。"
-      ],
-      [
-       "6x+15",
-       "3×(−5) 是正的還是負的？"
-      ]
-     ],
-     "hint": "把 6x 和 −15 寫在一起。",
-     "show": "3(2x-5)=6x-15",
-     "desc": "答案是 6x−15。"
-    }
-   ]
-  },
-  "3-1-5": {
-   "id": "3-1-5",
-   "name": "負數乘括號",
-   "q": "化簡 $-4(x-3)$。",
-   "check": {
-    "kind": "expr",
-    "orig": "-4(x-3)"
-   },
-   "steps": [
-    {
-     "title": "乘第一項",
-     "prompt": "−4 乘以 x 是多少？",
-     "type": "expr",
-     "simp": true,
-     "ans": "-4x",
-     "traps": [
-      [
-       "4x",
-       "括號外面是 −4，乘完 x 之後是正還是負？"
-      ]
-     ],
-     "hint": "(−4)×x＝？",
-     "show": "(-4)*x=-4x",
-     "desc": ""
-    },
-    {
-     "title": "乘第二項",
-     "prompt": "−4 乘以 −3 是多少？",
-     "type": "num",
-     "ans": "12",
-     "traps": [
-      [
-       "-12",
-       "負數乘負數，結果是正還是負？"
-      ],
-      [
-       "-7",
-       "這裡是乘法，不是把 −4 和 −3 加起來喔。"
-      ]
-     ],
-     "hint": "(−4)×(−3)＝？",
-     "show": "(-4)*(-3)=12",
-     "desc": ""
-    },
-    {
-     "title": "寫出結果",
-     "prompt": "化簡的結果是什麼？",
-     "type": "expr",
-     "simp": true,
-     "ans": "-4x+12",
-     "traps": [
-      [
-       "-4x-12",
-       "(−4)×(−3) 是正的還是負的？"
-      ],
-      [
-       "-4x-3",
-       "−4 有沒有乘到 −3？括號裡每一項都要乘。"
-      ]
-     ],
-     "hint": "把 −4x 和 12 寫在一起。",
-     "show": "-4(x-3)=-4x+12",
-     "desc": "答案是 −4x＋12。"
-    }
-   ]
-  },
-  "3-1-6": {
-   "id": "3-1-6",
-   "name": "括號前面是負號",
-   "q": "化簡 $2(3x+1)-(x-4)$。",
-   "check": {
-    "kind": "expr",
-    "orig": "2(3x+1)-(x-4)"
-   },
-   "steps": [
-    {
-     "title": "展開第一個括號",
-     "prompt": "先展開 2(3x＋1)，結果是什麼？",
-     "type": "expr",
-     "simp": true,
-     "ans": "6x+2",
-     "traps": [
-      [
-       "6x+1",
-       "2 有沒有乘到 1？"
-      ]
-     ],
-     "hint": "2×3x＝？，2×1＝？",
-     "show": "2(3x+1)=6x+2",
-     "desc": ""
-    },
-    {
-     "title": "展開第二個括號",
-     "prompt": "再展開 −(x−4)。括號前的負號，就像乘以 −1。結果是什麼？",
-     "type": "expr",
-     "simp": true,
-     "ans": "-x+4",
-     "traps": [
-      [
-       "-x-4",
-       "括號前的負號，有沒有乘到 −4？(−1)×(−4) 是多少？"
-      ],
-      [
-       "x-4",
-       "括號前面有負號，x 要不要變號？"
-      ]
-     ],
-     "hint": "(−1)×x＝？，(−1)×(−4)＝？",
-     "show": "-(x-4)=-x+4",
-     "desc": "−(x−4)＝−x＋4，括號裡每一項都變號。"
-    },
-    {
-     "title": "合併同類項",
-     "prompt": "把 6x＋2 和 −x＋4 合併，化簡的結果是什麼？",
-     "type": "expr",
-     "simp": true,
-     "ans": "5x+6",
-     "traps": [
-      [
-       "5x-2",
-       "−(x−4) 展開後是 −x＋4，常數項是 2＋4 還是 2−4？"
-      ],
-      [
-       "7x+6",
-       "6x 和 −x 合併，是加 1 個 x 還是減 1 個 x？"
-      ]
-     ],
-     "hint": "x 項：6x−x；常數項：2＋4。",
-     "show": "6x+2-x+4=5x+6",
-     "desc": "答案是 5x＋6。"
-    }
-   ]
-  },
-  "3-1-7": {
-   "id": "3-1-7",
-   "name": "整個式子除以 3",
-   "q": "化簡 $(6x-9)÷3$。",
-   "check": {
-    "kind": "expr",
-    "orig": "(6x-9)/3"
-   },
-   "steps": [
-    {
-     "title": "除第一項",
-     "prompt": "除以 3 時，括號裡每一項都要除。6x 除以 3 是多少？",
-     "type": "expr",
-     "simp": true,
-     "ans": "2x",
-     "traps": [
-      [
-       "3x",
-       "這裡是 6x 除以 3，不是減 3 喔。"
-      ]
-     ],
-     "hint": "6÷3＝？，x 保留。",
-     "show": "6x÷3=2x",
-     "desc": ""
-    },
-    {
-     "title": "除第二項",
-     "prompt": "−9 除以 3 是多少？",
-     "type": "num",
-     "ans": "-3",
-     "traps": [
-      [
-       "3",
-       "−9 是負數，除以正數 3 之後是正還是負？"
-      ]
-     ],
-     "hint": "(−9)÷3＝？",
-     "show": "(-9)÷3=-3",
-     "desc": ""
-    },
-    {
-     "title": "寫出結果",
-     "prompt": "化簡的結果是什麼？",
-     "type": "expr",
-     "simp": true,
-     "ans": "2x-3",
-     "traps": [
-      [
-       "2x-9",
-       "−9 也要除以 3 嗎？括號裡每一項都要除。"
-      ]
-     ],
-     "hint": "把 2x 和 −3 寫在一起。",
-     "show": "(6x-9)÷3=2x-3",
-     "desc": "答案是 2x−3。"
-    }
-   ]
-  },
-  "3-1-8": {
-   "id": "3-1-8",
-   "name": "分數係數的同類項",
-   "q": "化簡 $x/2+x/3$。",
-   "check": {
-    "kind": "expr",
-    "orig": "x/2+x/3"
-   },
-   "steps": [
-    {
-     "title": "係數相加",
-     "prompt": "這兩項都有 x，係數分別是 1/2 和 1/3。1/2＋1/3 是多少？",
-     "type": "num",
-     "ans": "5/6",
-     "traps": [
-      [
-       "2/5",
-       "分數相加時，分子和分母可以各自相加嗎？要先做什麼？"
-      ]
-     ],
-     "hint": "先通分：1/2＝3/6，1/3＝2/6。",
-     "show": "1/2+1/3=3/6+2/6=5/6",
-     "desc": "通分後相加：1/2＋1/3＝5/6。"
-    },
-    {
-     "title": "寫出結果",
-     "prompt": "化簡的結果是什麼？",
-     "type": "expr",
-     "simp": true,
-     "ans": "5x/6",
-     "traps": [
-      [
-       "2x/5",
-       "分母不能直接相加，要先通分。"
-      ],
-      [
-       "5/6",
-       "x 跑去哪裡了？"
-      ]
-     ],
-     "hint": "係數 5/6，後面接 x。",
-     "show": "x/2+x/3=5x/6",
-     "desc": "答案是 5x/6，也可以寫成 (5/6)x。"
-    }
-   ]
-  },
-  "3-2-11": {
-   "id": "3-2-11",
-   "name": "哪一個是一元一次方程式",
-   "q": "下面哪一個是一元一次方程式？（A）3x＋5　（B）2x＋1＝7　（C）x＋y＝10　（D）x²＝9",
-   "check": {
-    "kind": "none"
-   },
-   "steps": [
-    {
-     "title": "看等號",
-     "prompt": "（A）3x＋5 有等號嗎？它是方程式嗎？",
-     "type": "choice",
-     "ans": "不是方程式",
-     "traps": [],
-     "hint": "方程式一定要有等號。",
-     "show": "",
-     "desc": "3x＋5 沒有等號，只是代數式，不是方程式。",
-     "opts": [
-      "是方程式",
-      "不是方程式"
-     ]
-    },
-    {
-     "title": "數未知數",
-     "prompt": "（C）x＋y＝10 有幾種未知數？",
-     "type": "choice",
-     "ans": "兩種",
-     "traps": [],
-     "hint": "數一數式子裡有幾種字母。",
-     "show": "",
-     "desc": "有 x 和 y 兩種未知數，是「二元」，不是一元。",
-     "opts": [
-      "一種",
-      "兩種"
-     ]
-    },
-    {
-     "title": "看次數",
-     "prompt": "（D）x²＝9 裡，x 的次數是多少？",
-     "type": "choice",
-     "ans": "2",
-     "traps": [],
-     "hint": "x² 是幾個 x 相乘？",
-     "show": "",
-     "desc": "x² 是 x 的二次，不是一次。",
-     "opts": [
-      "1",
-      "2"
-     ]
-    },
-    {
-     "title": "下結論",
-     "prompt": "所以哪一個是一元一次方程式？",
-     "type": "choice",
-     "ans": "（B）",
-     "traps": [],
-     "hint": "要有等號、只有一種未知數、次數是 1。",
-     "show": "",
-     "desc": "（B）2x＋1＝7 有等號、只有一種未知數 x，而且次數是 1。",
-     "opts": [
-      "（A）",
-      "（B）",
-      "（C）",
-      "（D）"
-     ]
-    }
-   ]
-  },
-  "3-2-1": {
-   "id": "3-2-1",
-   "name": "買雞蛋和醬油",
-   "q": "一盒雞蛋 $x$ 元。媽媽買 2 盒雞蛋和一瓶 45 元的醬油，一共付了 165 元。請列出方程式。",
-   "check": {
-    "kind": "eq",
-    "eq": "2x+45=165",
-    "sol": "60"
-   },
-   "steps": [
-    {
-     "title": "雞蛋的錢",
-     "prompt": "2 盒雞蛋一共幾元？用 x 表示。",
-     "type": "expr",
-     "ans": "2x",
-     "traps": [
-      [
-       "x+2",
-       "買 2 盒，是 x 加 2，還是 2 個 x？"
-      ]
-     ],
-     "hint": "一盒 x 元，2 盒就是 2 個 x。",
-     "show": "2x",
-     "desc": "2 盒雞蛋是 2x 元。"
-    },
-    {
-     "title": "列出方程式",
-     "prompt": "雞蛋的錢加上醬油的錢，等於 165 元。請列出方程式。",
-     "type": "eq",
-     "ans": "2x+45=165",
-     "traps": [],
-     "hint": "左邊寫「雞蛋的錢＋醬油的錢」，右邊寫一共付的錢。",
-     "show": "2x+45=165",
-     "desc": ""
-    }
-   ]
-  },
-  "3-2-2": {
-   "id": "3-2-2",
-   "name": "長方形周長",
-   "q": "長方形的長比寬多 4 公分。設寬是 $x$ 公分，周長是 36 公分。請列出方程式。",
-   "check": {
-    "kind": "eq",
-    "eq": "2(x+4+x)=36",
-    "sol": "7"
-   },
-   "steps": [
-    {
-     "title": "長是多少",
-     "prompt": "長是幾公分？用 x 表示。",
-     "type": "expr",
-     "ans": "x+4",
-     "traps": [
-      [
-       "4x",
-       "「比寬多 4」是加 4 還是乘 4？"
-      ],
-      [
-       "x-4",
-       "長比寬多，長應該比 x 大還是小？"
-      ]
-     ],
-     "hint": "比寬多 4 公分，就是寬再加 4。",
-     "show": "x+4",
-     "desc": "長是 (x＋4) 公分。"
-    },
-    {
-     "title": "列出方程式",
-     "prompt": "周長＝2×(長＋寬)。請列出方程式。",
-     "type": "eq",
-     "ans": "2(x+4+x)=36",
-     "traps": [
-      [
-       "x+4+x=36",
-       "周長要算 2 個長和 2 個寬，這樣只算了幾個？"
-      ]
-     ],
-     "hint": "長是 x＋4，寬是 x，周長是 2×(長＋寬)。",
-     "show": "2(x+4+x)=36",
-     "desc": "方程式：2(x＋4＋x)＝36，也可以寫成 4x＋8＝36。"
-    }
-   ]
-  },
-  "3-2-3": {
-   "id": "3-2-3",
-   "name": "兄弟的年齡",
-   "q": "哥哥今年 $x$ 歲，弟弟比哥哥小 3 歲，兩人的年齡加起來是 29 歲。請列出方程式。",
-   "check": {
-    "kind": "eq",
-    "eq": "x+(x-3)=29",
-    "sol": "16"
-   },
-   "steps": [
-    {
-     "title": "弟弟幾歲",
-     "prompt": "弟弟幾歲？用 x 表示。",
-     "type": "expr",
-     "ans": "x-3",
-     "traps": [
-      [
-       "x+3",
-       "弟弟比哥哥小，是加 3 還是減 3？"
-      ],
-      [
-       "3-x",
-       "弟弟比哥哥小 3 歲，是哥哥的年齡減 3，還是 3 減哥哥的年齡？"
-      ]
-     ],
-     "hint": "比哥哥小 3 歲，就是哥哥的年齡少 3。",
-     "show": "x-3",
-     "desc": "弟弟是 (x−3) 歲。"
-    },
-    {
-     "title": "列出方程式",
-     "prompt": "兩人年齡加起來是 29 歲。請列出方程式。",
-     "type": "eq",
-     "ans": "x+(x-3)=29",
-     "traps": [
-      [
-       "x+(x+3)=29",
-       "再看一次弟弟的年齡，弟弟比哥哥大還是小？"
-      ]
-     ],
-     "hint": "哥哥的年齡＋弟弟的年齡＝29。",
-     "show": "x+(x-3)=29",
-     "desc": ""
-    }
-   ]
-  },
-  "3-2-4": {
-   "id": "3-2-4",
-   "name": "檢驗 x＝−2",
-   "q": "$x=-2$ 是不是方程式 $3x+5=x+1$ 的解？",
-   "check": {
-    "kind": "test",
-    "eq": "3x+5=x+1",
-    "x": "-2",
-    "is": true
-   },
-   "steps": [
-    {
-     "title": "算左邊",
-     "prompt": "把 x＝−2 代入左邊 3x＋5，算出來是多少？",
-     "type": "num",
-     "ans": "-1",
-     "traps": [
-      [
-       "11",
-       "3x 是 3 乘以 x。x 是 −2，3×(−2) 是多少？"
-      ],
-      [
-       "6",
-       "3x 是 3 乘 x，不是 3 加 x。"
-      ]
-     ],
-     "hint": "3×(−2)＋5＝？",
-     "show": "3*(-2)+5=-6+5=-1",
-     "desc": "左邊＝−1。代入負數時，記得加括號。"
-    },
-    {
-     "title": "算右邊",
-     "prompt": "把 x＝−2 代入右邊 x＋1，算出來是多少？",
-     "type": "num",
-     "ans": "-1",
-     "traps": [
-      [
-       "3",
-       "x 是 −2，(−2)＋1 是多少？"
-      ]
-     ],
-     "hint": "(−2)＋1＝？",
-     "show": "(-2)+1=-1",
-     "desc": "右邊＝−1。"
-    },
-    {
-     "title": "下結論",
-     "prompt": "左右兩邊相等嗎？x＝−2 是不是這個方程式的解？",
-     "type": "choice",
-     "opts": [
-      "是",
-      "不是"
-     ],
-     "ans": "是",
-     "traps": [],
-     "hint": "兩邊算出來的數一樣嗎？",
-     "show": "",
-     "desc": "左邊＝右邊＝−1，所以 x＝−2 是這個方程式的解。"
-    }
-   ]
-  },
-  "3-2-5": {
-   "id": "3-2-5",
-   "name": "檢驗 x＝3",
-   "q": "$x=3$ 是不是方程式 $2(x-1)=5x-6$ 的解？",
-   "check": {
-    "kind": "test",
-    "eq": "2(x-1)=5x-6",
-    "x": "3",
-    "is": false
-   },
-   "steps": [
-    {
-     "title": "算左邊",
-     "prompt": "把 x＝3 代入左邊 2(x−1)，算出來是多少？",
-     "type": "num",
-     "ans": "4",
-     "traps": [
-      [
-       "5",
-       "括號裡的 3−1 要先算，再乘以 2。"
-      ]
-     ],
-     "hint": "2×(3−1)＝？",
-     "show": "2*(3-1)=2*2=4",
-     "desc": "左邊＝4。"
-    },
-    {
-     "title": "算右邊",
-     "prompt": "把 x＝3 代入右邊 5x−6，算出來是多少？",
-     "type": "num",
-     "ans": "9",
-     "traps": [
-      [
-       "47",
-       "5x 是 5 乘以 x，不是把 5 和 3 並排寫成 53。"
-      ]
-     ],
-     "hint": "5×3−6＝？",
-     "show": "5*3-6=15-6=9",
-     "desc": "右邊＝9。"
-    },
-    {
-     "title": "下結論",
-     "prompt": "左右兩邊相等嗎？x＝3 是不是這個方程式的解？",
-     "type": "choice",
-     "opts": [
-      "是",
-      "不是"
-     ],
-     "ans": "不是",
-     "traps": [],
-     "hint": "4 和 9 一樣嗎？",
-     "show": "",
-     "desc": "左邊 4，右邊 9，不相等，所以 x＝3 不是這個方程式的解。"
-    }
-   ]
-  },
-  "3-2-6": {
-   "id": "3-2-6",
-   "name": "兩邊同減",
-   "q": "解方程式 $x+8=3$。",
-   "check": {
-    "kind": "eq",
-    "eq": "x+8=3",
-    "sol": "-5"
-   },
-   "steps": [
-    {
-     "title": "兩邊同減 8",
-     "prompt": "兩邊同減 8，左邊只剩 x。右邊 3−8 是多少？",
-     "type": "num",
-     "ans": "-5",
-     "traps": [
-      [
-       "11",
-       "左邊是加 8，要讓它消失，兩邊應該同加 8 還是同減 8？"
-      ],
-      [
-       "5",
-       "3 減 8，結果是正還是負？"
-      ]
-     ],
-     "hint": "3−8＝？",
-     "show": "x+8-8=3-8",
-     "cue": "＋8 → −8",
-     "desc": "等量公理：兩邊同減 8，等號仍然成立。這就是把 ＋8 移到右邊變成 −8，得到 x＝−5。"
-    },
-    {
-     "title": "檢驗",
-     "prompt": "把 x＝−5 代回左邊 x＋8，算出來是多少？",
-     "type": "num",
-     "ans": "3",
-     "traps": [
-      [
-       "13",
-       "x 是 −5，(−5)＋8 是多少？"
-      ]
-     ],
-     "hint": "(−5)＋8＝？",
-     "show": "(-5)+8=3",
-     "desc": "左邊算出 3，和右邊一樣，所以 x＝−5 是解。"
-    }
-   ]
-  },
-  "3-2-7": {
-   "id": "3-2-7",
-   "name": "先加再除",
-   "q": "解方程式 $4x-7=13$。",
-   "check": {
-    "kind": "eq",
-    "eq": "4x-7=13",
-    "sol": "5"
-   },
-   "steps": [
-    {
-     "title": "兩邊同加 7",
-     "prompt": "兩邊同加 7，4x 等於多少？",
-     "type": "num",
-     "ans": "20",
-     "traps": [
-      [
-       "6",
-       "左邊是 −7，要消掉它，兩邊同加 7 還是同減 7？"
-      ]
-     ],
-     "hint": "13＋7＝？",
-     "show": "4x-7+7=13+7",
-     "cue": "−7 → ＋7",
-     "desc": "兩邊同加 7，得到 4x＝20。"
-    },
-    {
-     "title": "兩邊同除以 4",
-     "prompt": "兩邊同除以 4，x 等於多少？",
-     "type": "num",
-     "ans": "5",
-     "traps": [
-      [
-       "16",
-       "4x 是 4 乘以 x。要消掉 4，兩邊是減 4 還是除以 4？"
-      ],
-      [
-       "80",
-       "4x 是 4 乘以 x。要消掉 4，是乘以 4 還是除以 4？"
-      ],
-      [
-       "1/5",
-       "x 是 20 除以 4，還是 4 除以 20？"
-      ]
-     ],
-     "hint": "20÷4＝？",
-     "show": "4x÷4=20÷4",
-     "cue": "×4 → ÷4",
-     "desc": "乘法的反向是除法：兩邊同除以 4，x＝5。"
-    }
-   ]
-  },
-  "3-2-12": {
-   "id": "3-2-12",
-   "name": "同除以負數",
-   "q": "解方程式 $-4x=28$。",
-   "check": {
-    "kind": "eq",
-    "eq": "-4x=28",
-    "sol": "-7"
-   },
-   "steps": [
-    {
-     "title": "兩邊同除以多少",
-     "prompt": "要讓 x 單獨留下，兩邊要同除以多少？",
-     "type": "num",
-     "ans": "-4",
-     "traps": [
-      [
-       "4",
-       "左邊是 −4x。兩邊除以 4 會剩下 −x，要剩下 x 應該除以多少？"
-      ]
-     ],
-     "hint": "x 前面的係數是多少？",
-     "show": "-4x÷(-4)=28÷(-4)",
-     "desc": "兩邊同除以 x 的係數 −4，正負號也要一起除。"
-    },
-    {
-     "title": "求 x",
-     "prompt": "x 等於多少？",
-     "type": "num",
-     "ans": "-7",
-     "traps": [
-      [
-       "7",
-       "28 除以 −4，結果是正還是負？"
-      ],
-      [
-       "32",
-       "−4x 是乘法，不能用加 4 消掉。"
-      ],
-      [
-       "24",
-       "−4x 是乘法，不能用加減消掉。"
-      ]
-     ],
-     "hint": "28÷(−4)＝？",
-     "show": "x=28÷(-4)=-7",
-     "desc": "x＝−7。檢驗：−4×(−7)＝28。"
-    }
-   ]
-  },
-  "3-2-8": {
-   "id": "3-2-8",
-   "name": "兩邊都有 x",
-   "q": "解方程式 $5x+2=2x-10$。",
-   "check": {
-    "kind": "eq",
-    "eq": "5x+2=2x-10",
-    "sol": "-4"
-   },
-   "steps": [
-    {
-     "title": "x 項集中到左邊",
-     "prompt": "兩邊同減 2x，左邊會變成什麼？",
-     "type": "expr",
-     "simp": true,
-     "ans": "3x+2",
-     "traps": [
-      [
-       "7x+2",
-       "右邊的 2x 要消掉，兩邊是同加 2x 還是同減 2x？"
-      ]
-     ],
-     "hint": "5x−2x＝？",
-     "show": "5x+2-2x=2x-10-2x",
-     "cue": "＋2x → −2x",
-     "desc": "兩邊同減 2x，得到 3x＋2＝−10。"
-    },
-    {
-     "title": "常數項移到右邊",
-     "prompt": "兩邊再同減 2，3x 等於多少？",
-     "type": "num",
-     "ans": "-12",
-     "traps": [
-      [
-       "-8",
-       "左邊的 ＋2 移到右邊要變號。−10 減 2 是多少？"
-      ],
-      [
-       "8",
-       "−10 減 2，結果是正還是負？"
-      ]
-     ],
-     "hint": "−10−2＝？",
-     "show": "3x=-10-2",
-     "cue": "＋2 → −2",
-     "desc": "3x＝−12。"
-    },
-    {
-     "title": "求 x",
-     "prompt": "x 等於多少？",
-     "type": "num",
-     "ans": "-4",
-     "traps": [
-      [
-       "4",
-       "−12 除以 3，結果是正還是負？"
-      ],
-      [
-       "-15",
-       "3x 是 3 乘以 x，要消掉 3 是減 3 還是除以 3？"
-      ]
-     ],
-     "hint": "(−12)÷3＝？",
-     "show": "x=(-12)÷3=-4",
-     "desc": "x＝−4。檢驗：左邊 5×(−4)＋2＝−18，右邊 2×(−4)−10＝−18，相等。"
-    }
-   ]
-  },
-  "3-2-9": {
-   "id": "3-2-9",
-   "name": "有括號的方程式",
-   "q": "解方程式 $3(x-2)=x+4$。",
-   "check": {
-    "kind": "eq",
-    "eq": "3(x-2)=x+4",
-    "sol": "5"
-   },
-   "steps": [
-    {
-     "title": "去括號",
-     "prompt": "先去括號，左邊 3(x−2) 變成什麼？",
-     "type": "expr",
-     "simp": true,
-     "ans": "3x-6",
-     "traps": [
-      [
-       "3x-2",
-       "3 有沒有乘到 −2？"
-      ]
-     ],
-     "hint": "3×x＝？，3×(−2)＝？",
-     "show": "3x-6=x+4",
-     "desc": ""
-    },
-    {
-     "title": "移項整理",
-     "prompt": "把 x 項移到左邊、常數項移到右邊。整理之後，2x 等於多少？",
-     "type": "num",
-     "ans": "10",
-     "traps": [
-      [
-       "-2",
-       "−6 移到右邊要變號，是 4＋6 還是 4−6？"
-      ]
-     ],
-     "hint": "3x−x＝2x，4＋6＝？",
-     "show": "3x-x=4+6",
-     "cue": "＋x → −x，−6 → ＋6",
-     "desc": "2x＝10。"
-    },
-    {
-     "title": "求 x",
-     "prompt": "x 等於多少？",
-     "type": "num",
-     "ans": "5",
-     "traps": [
-      [
-       "8",
-       "2x 是 2 乘以 x，要消掉 2 是減 2 還是除以 2？"
-      ],
-      [
-       "20",
-       "2x 是 2 乘以 x，要消掉 2，是乘以 2 還是除以 2？"
-      ]
-     ],
-     "hint": "10÷2＝？",
-     "show": "x=10÷2=5",
-     "desc": "x＝5。檢驗：左邊 3×(5−2)＝9，右邊 5＋4＝9，相等。"
-    }
-   ]
-  },
-  "3-2-10": {
-   "id": "3-2-10",
-   "name": "有分數的方程式",
-   "q": "解方程式 $x/2+1=x/3+2$。",
-   "check": {
-    "kind": "eq",
-    "eq": "x/2+1=x/3+2",
-    "sol": "6"
-   },
-   "steps": [
-    {
-     "title": "左邊乘以 6",
-     "prompt": "2 和 3 的最小公倍數是 6。兩邊同乘以 6，左邊 6×(x/2＋1) 變成什麼？",
-     "type": "expr",
-     "simp": true,
-     "ans": "3x+6",
-     "traps": [
-      [
-       "3x+1",
-       "1 也要乘以 6 嗎？每一項都要乘。"
-      ]
-     ],
-     "hint": "6×(x/2)＝？，6×1＝？",
-     "show": "6*(x/2+1)=3x+6",
-     "desc": "左邊：3x＋6。"
-    },
-    {
-     "title": "右邊乘以 6",
-     "prompt": "右邊 6×(x/3＋2) 變成什麼？",
-     "type": "expr",
-     "simp": true,
-     "ans": "2x+12",
-     "traps": [
-      [
-       "2x+2",
-       "2 也要乘以 6 嗎？每一項都要乘。"
-      ]
-     ],
-     "hint": "6×(x/3)＝？，6×2＝？",
-     "show": "6*(x/3+2)=2x+12",
-     "desc": "右邊：2x＋12。"
-    },
-    {
-     "title": "求 x",
-     "prompt": "解 3x＋6＝2x＋12，x 等於多少？",
-     "type": "num",
-     "ans": "6",
-     "traps": [
-      [
-       "18",
-       "＋6 移到右邊要變號，是 12＋6 還是 12−6？"
-      ]
-     ],
-     "hint": "3x−2x＝12−6。",
-     "show": "3x-2x=12-6",
-     "cue": "＋2x → −2x，＋6 → −6",
-     "desc": "x＝6。檢驗：左邊 6/2＋1＝4，右邊 6/3＋2＝4，相等。"
-    }
-   ]
-  },
-  "3-2-13": {
-   "id": "3-2-13",
-   "name": "分子要加括號",
-   "q": "解方程式 $(x+1)/4=(x-2)/3$。",
-   "check": {
-    "kind": "eq",
-    "eq": "(x+1)/4=(x-2)/3",
-    "sol": "11"
-   },
-   "steps": [
-    {
-     "title": "左邊乘以 12",
-     "prompt": "4 和 3 的最小公倍數是 12。兩邊同乘以 12，左邊會變成什麼？",
-     "type": "expr",
-     "ans": "3(x+1)",
-     "traps": [
-      [
-       "3x+1",
-       "分子 x＋1 要整個乘以 3，1 也要乘到。"
-      ]
-     ],
-     "hint": "12÷4＝3，分子 x＋1 要整個加括號。",
-     "show": "12*(x+1)/4=3(x+1)",
-     "desc": "左邊：3(x＋1)。分子是一個整體，要加括號。"
-    },
-    {
-     "title": "右邊乘以 12",
-     "prompt": "右邊會變成什麼？",
-     "type": "expr",
-     "ans": "4(x-2)",
-     "traps": [
-      [
-       "4x-2",
-       "分子 x−2 要整個乘以 4，−2 也要乘到。"
-      ]
-     ],
-     "hint": "12÷3＝4，分子 x−2 要整個加括號。",
-     "show": "12*(x-2)/3=4(x-2)",
-     "desc": "右邊：4(x−2)。"
-    },
-    {
-     "title": "求 x",
-     "prompt": "解 3(x＋1)＝4(x−2)，x 等於多少？",
-     "type": "num",
-     "ans": "11",
-     "traps": [
-      [
-       "5",
-       "去括號後是 3x＋3＝4x−8。移項時 −8 要變號，3 和 8 要相加還是相減？"
-      ],
-      [
-       "-11",
-       "3＋8＝4x−3x，x 是正還是負？"
-      ]
-     ],
-     "hint": "3x＋3＝4x−8，再移項。",
-     "show": "3x+3=4x-8, 3+8=4x-3x, x=11",
-     "desc": "x＝11。檢驗：左邊 12/4＝3，右邊 9/3＝3，相等。"
-    }
-   ]
-  },
-  "3-3-9": {
-   "id": "3-3-9",
-   "name": "數字問題",
-   "q": "某數的 3 倍加上 8，等於某數的 5 倍減去 12。某數是多少？",
-   "set": "設某數為 $x$。",
-   "answer": "某數是 10",
-   "check": {
-    "kind": "eq",
-    "eq": "3x+8=5x-12",
-    "sol": "10",
-    "ok": true
-   },
-   "steps": [
-    {
-     "title": "前半句",
-     "prompt": "「某數的 3 倍加上 8」用 x 怎麼寫？",
-     "type": "expr",
-     "ans": "3x+8",
-     "traps": [
-      [
-       "3(x+8)",
-       "是先乘 3 再加 8，還是先加 8 再乘 3？"
-      ]
-     ],
-     "hint": "某數的 3 倍是 3x。",
-     "show": "3x+8",
-     "desc": ""
-    },
-    {
-     "title": "後半句",
-     "prompt": "「某數的 5 倍減去 12」用 x 怎麼寫？",
-     "type": "expr",
-     "ans": "5x-12",
-     "traps": [
-      [
-       "12-5x",
-       "是 5x 減 12，還是 12 減 5x？"
-      ]
-     ],
-     "hint": "某數的 5 倍是 5x。",
-     "show": "5x-12",
-     "desc": ""
-    },
-    {
-     "title": "列出方程式",
-     "prompt": "兩個說法相等，請列出方程式。",
-     "type": "eq",
-     "ans": "3x+8=5x-12",
-     "traps": [],
-     "hint": "前半句＝後半句。",
-     "show": "3x+8=5x-12",
-     "desc": ""
-    },
-    {
-     "title": "解方程式",
-     "prompt": "x 等於多少？",
-     "type": "num",
-     "ans": "10",
-     "traps": [
-      [
-       "2",
-       "−12 移到左邊要變號，8 和 12 要相加還是相減？"
-      ],
-      [
-       "-10",
-       "8＋12＝5x−3x，x 是正還是負？"
-      ]
-     ],
-     "hint": "8＋12＝5x−3x。",
-     "show": "8+12=5x-3x, 2x=20, x=10",
-     "desc": "x＝10。檢查：3×10＋8＝38，5×10−12＝38。"
-    }
-   ]
-  },
-  "3-3-1": {
-   "id": "3-3-1",
-   "name": "年齡的倍數",
-   "q": "爸爸今年 44 歲，兒子今年 12 歲。幾年後，爸爸的年齡會是兒子的 3 倍？",
-   "set": "設 $x$ 年後，爸爸的年齡是兒子的 3 倍。",
-   "answer": "4 年後",
-   "check": {
-    "kind": "eq",
-    "eq": "44+x=3(12+x)",
-    "sol": "4",
-    "ok": true
-   },
-   "steps": [
-    {
-     "title": "爸爸的年齡",
-     "prompt": "x 年後，爸爸幾歲？",
-     "type": "expr",
-     "ans": "44+x",
-     "traps": [
-      [
-       "44",
-       "過了 x 年，爸爸也長大了喔。"
-      ]
-     ],
-     "hint": "今年 44 歲，再過 x 年。",
-     "show": "44+x",
-     "desc": ""
-    },
-    {
-     "title": "兒子的年齡",
-     "prompt": "x 年後，兒子幾歲？",
-     "type": "expr",
-     "ans": "12+x",
-     "traps": [
-      [
-       "12",
-       "過了 x 年，兒子也長大了喔。兩個人都要加。"
-      ]
-     ],
-     "hint": "今年 12 歲，再過 x 年。",
-     "show": "12+x",
-     "desc": ""
-    },
-    {
-     "title": "列出方程式",
-     "prompt": "「爸爸的年齡是兒子的 3 倍」，請列出方程式。",
-     "type": "eq",
-     "ans": "44+x=3(12+x)",
-     "traps": [
-      [
-       "44+x=3*12+x",
-       "兒子的年齡 12＋x 要整個乘以 3，記得加括號。"
-      ],
-      [
-       "3(44+x)=12+x",
-       "是誰的 3 倍？爸爸和兒子，誰的年齡比較大？"
-      ],
-      [
-       "44+x=3*12",
-       "x 年後兒子的年齡也要加 x 喔。"
-      ]
-     ],
-     "hint": "爸爸的年齡＝3×(兒子的年齡)。",
-     "show": "44+x=3(12+x)",
-     "desc": ""
-    },
-    {
-     "title": "解方程式",
-     "prompt": "解方程式，x 等於多少？",
-     "type": "num",
-     "ans": "4",
-     "traps": [],
-     "hint": "44＋x＝36＋3x，再移項。",
-     "show": "44+x=36+3x, 8=2x, x=4",
-     "desc": "x＝4。檢查：4 年後爸爸 48 歲、兒子 16 歲，48＝3×16。"
-    }
-   ]
-  },
-  "3-3-2": {
-   "id": "3-3-2",
-   "name": "筆記本與原子筆",
-   "q": "筆記本一本比原子筆一枝貴 15 元。買 2 本筆記本和 5 枝原子筆，一共 170 元。原子筆一枝幾元？",
-   "set": "設原子筆一枝 $x$ 元。",
-   "answer": "原子筆一枝 20 元",
-   "check": {
-    "kind": "eq",
-    "eq": "2(x+15)+5x=170",
-    "sol": "20",
-    "ok": true
-   },
-   "steps": [
-    {
-     "title": "筆記本的價錢",
-     "prompt": "筆記本一本幾元？用 x 表示。",
-     "type": "expr",
-     "ans": "x+15",
-     "traps": [
-      [
-       "x-15",
-       "筆記本比較貴，是加 15 還是減 15？"
-      ],
-      [
-       "15x",
-       "「貴 15 元」是多 15 元，還是 15 倍？"
-      ]
-     ],
-     "hint": "比原子筆貴 15 元。",
-     "show": "x+15",
-     "desc": "筆記本一本 (x＋15) 元。"
-    },
-    {
-     "title": "列出方程式",
-     "prompt": "2 本筆記本加上 5 枝原子筆一共 170 元，請列出方程式。",
-     "type": "eq",
-     "ans": "2(x+15)+5x=170",
-     "traps": [
-      [
-       "2x+15+5x=170",
-       "2 本筆記本，每一本都是 x＋15，要加括號。"
-      ]
-     ],
-     "hint": "2×(筆記本的價錢)＋5×(原子筆的價錢)＝170。",
-     "show": "2(x+15)+5x=170",
-     "desc": ""
-    },
-    {
-     "title": "解方程式",
-     "prompt": "解方程式，x 等於多少？",
-     "type": "num",
-     "ans": "20",
-     "traps": [],
-     "hint": "去括號：2x＋30＋5x＝170。",
-     "show": "7x+30=170, 7x=140, x=20",
-     "desc": "x＝20。檢查：筆記本 35 元，2×35＋5×20＝170。"
-    }
-   ]
-  },
-  "3-3-3": {
-   "id": "3-3-3",
-   "name": "雞兔同籠",
-   "q": "籠子裡有雞和兔子共 20 隻，腳一共有 56 隻。兔子有幾隻？",
-   "set": "設兔子有 $x$ 隻。",
-   "answer": "兔子有 8 隻",
-   "check": {
-    "kind": "eq",
-    "eq": "4x+2(20-x)=56",
-    "sol": "8",
-    "ok": true
-   },
-   "steps": [
-    {
-     "title": "雞有幾隻",
-     "prompt": "雞有幾隻？用 x 表示。",
-     "type": "expr",
-     "ans": "20-x",
-     "traps": [
-      [
-       "x-20",
-       "雞的隻數是總數減兔子，還是兔子減總數？"
-      ],
-      [
-       "20",
-       "20 隻是雞和兔子加起來，不只是雞。"
-      ]
-     ],
-     "hint": "總數 20 隻，扣掉兔子的 x 隻。",
-     "show": "20-x",
-     "desc": "雞有 (20−x) 隻。"
-    },
-    {
-     "title": "列出方程式",
-     "prompt": "兔子 4 隻腳、雞 2 隻腳，腳一共 56 隻。請列出方程式。",
-     "type": "eq",
-     "ans": "4x+2(20-x)=56",
-     "traps": [
-      [
-       "2x+4(20-x)=56",
-       "x 代表兔子。每隻兔子有幾隻腳？每隻雞呢？"
-      ]
-     ],
-     "hint": "兔腳＋雞腳＝56。",
-     "show": "4x+2(20-x)=56",
-     "desc": ""
-    },
-    {
-     "title": "解方程式",
-     "prompt": "解方程式，x 等於多少？",
-     "type": "num",
-     "ans": "8",
-     "traps": [
-      [
-       "12",
-       "這是兔子的隻數嗎？題目設 x 是兔子，再算一次。"
-      ]
-     ],
-     "hint": "去括號：4x＋40−2x＝56。",
-     "show": "2x+40=56, 2x=16, x=8",
-     "desc": "x＝8。檢查：兔 8 隻、雞 12 隻，4×8＋2×12＝56。"
-    }
-   ]
-  },
-  "3-3-4": {
-   "id": "3-3-4",
-   "name": "騎車去、走路回",
-   "q": "小安從家騎腳踏車到學校，每分鐘騎 200 公尺；放學走路回家，每分鐘走 80 公尺。來回一共花了 28 分鐘。家到學校有多少公尺？",
-   "set": "設家到學校有 $x$ 公尺。",
-   "answer": "1600 公尺",
-   "check": {
-    "kind": "eq",
-    "eq": "x/200+x/80=28",
-    "sol": "1600",
-    "ok": true
-   },
-   "steps": [
-    {
-     "title": "去程時間",
-     "prompt": "騎車到學校花了幾分鐘？用 x 表示。",
-     "type": "expr",
-     "ans": "x/200",
-     "traps": [
-      [
-       "200x",
-       "時間＝距離÷速率，還是距離×速率？"
-      ]
-     ],
-     "hint": "時間＝距離÷速率。",
-     "show": "x/200",
-     "desc": "去程花 x/200 分鐘。"
-    },
-    {
-     "title": "回程時間",
-     "prompt": "走路回家花了幾分鐘？用 x 表示。",
-     "type": "expr",
-     "ans": "x/80",
-     "traps": [
-      [
-       "80x",
-       "時間＝距離÷速率。"
-      ]
-     ],
-     "hint": "時間＝距離÷速率。",
-     "show": "x/80",
-     "desc": "回程花 x/80 分鐘。"
-    },
-    {
-     "title": "列出方程式",
-     "prompt": "來回一共 28 分鐘，請列出方程式。",
-     "type": "eq",
-     "ans": "x/200+x/80=28",
-     "traps": [],
-     "hint": "去程時間＋回程時間＝28。",
-     "show": "x/200+x/80=28",
-     "desc": ""
-    },
-    {
-     "title": "去分母",
-     "prompt": "200 和 80 的最小公倍數是 400。兩邊同乘以 400，整理後 7x 等於多少？",
-     "type": "num",
-     "ans": "11200",
-     "traps": [
-      [
-       "28",
-       "右邊的 28 也要乘以 400 喔。"
-      ]
-     ],
-     "hint": "400×(x/200)＝2x，400×(x/80)＝5x，右邊 400×28＝？",
-     "show": "2x+5x=11200",
-     "desc": "7x＝11200。"
-    },
-    {
-     "title": "求 x",
-     "prompt": "x 等於多少？",
-     "type": "num",
-     "ans": "1600",
-     "traps": [],
-     "hint": "11200÷7＝？",
-     "show": "x=11200÷7=1600",
-     "desc": "x＝1600。檢查：去程 8 分鐘、回程 20 分鐘，共 28 分鐘。"
-    }
-   ]
-  },
-  "3-3-10": {
-   "id": "3-3-10",
-   "name": "面對面相遇",
-   "q": "甲、乙兩地相距 1800 公尺。小美和小華同時從兩地出發，面對面走過來。小美每分鐘走 70 公尺，小華每分鐘走 80 公尺。幾分鐘後兩人會相遇？",
-   "set": "設 $x$ 分鐘後兩人相遇。",
-   "answer": "12 分鐘後相遇",
-   "check": {
-    "kind": "eq",
-    "eq": "70x+80x=1800",
-    "sol": "12",
-    "ok": true
-   },
-   "steps": [
-    {
-     "title": "小美走的路",
-     "prompt": "x 分鐘內，小美走了幾公尺？",
-     "type": "expr",
-     "ans": "70x",
-     "traps": [
-      [
-       "70+x",
-       "距離＝速率×時間，是相乘還是相加？"
-      ]
-     ],
-     "hint": "距離＝速率×時間。",
-     "show": "70x",
-     "desc": ""
-    },
-    {
-     "title": "小華走的路",
-     "prompt": "x 分鐘內，小華走了幾公尺？",
-     "type": "expr",
-     "ans": "80x",
-     "traps": [
-      [
-       "80+x",
-       "距離＝速率×時間。"
-      ]
-     ],
-     "hint": "距離＝速率×時間。",
-     "show": "80x",
-     "desc": ""
-    },
-    {
-     "title": "列出方程式",
-     "prompt": "相遇時，兩人走的路合起來是多少？請列出方程式。",
-     "type": "eq",
-     "ans": "70x+80x=1800",
-     "traps": [
-      [
-       "80x-70x=1800",
-       "面對面走過來，兩人走的路是加起來，還是相減？"
-      ]
-     ],
-     "hint": "小美走的路＋小華走的路＝兩地距離。",
-     "show": "70x+80x=1800",
-     "desc": ""
-    },
-    {
-     "title": "解方程式",
-     "prompt": "x 等於多少？",
-     "type": "num",
-     "ans": "12",
-     "traps": [],
-     "hint": "150x＝1800。",
-     "show": "150x=1800, x=12",
-     "desc": "x＝12。檢查：70×12＋80×12＝840＋960＝1800。"
-    }
-   ]
-  },
-  "3-3-5": {
-   "id": "3-3-5",
-   "name": "發鉛筆",
-   "q": "老師發鉛筆給學生。每人發 3 枝，會多出 8 枝；每人發 4 枝，會少 5 枝。學生有幾人？",
-   "set": "設學生有 $x$ 人。",
-   "answer": "學生有 13 人（鉛筆 47 枝）",
-   "check": {
-    "kind": "eq",
-    "eq": "3x+8=4x-5",
-    "sol": "13",
-    "ok": true
-   },
-   "steps": [
-    {
-     "title": "第一種發法",
-     "prompt": "用「每人 3 枝，多 8 枝」表示鉛筆總數。",
-     "type": "expr",
-     "ans": "3x+8",
-     "traps": [
-      [
-       "3x-8",
-       "多出 8 枝，鉛筆總數比 3x 多還是少？"
-      ]
-     ],
-     "hint": "發出去的 3x 枝，再加上剩下的。",
-     "show": "3x+8",
-     "desc": "鉛筆總數是 3x＋8。"
-    },
-    {
-     "title": "第二種發法",
-     "prompt": "用「每人 4 枝，少 5 枝」表示鉛筆總數。",
-     "type": "expr",
-     "ans": "4x-5",
-     "traps": [
-      [
-       "4x+5",
-       "少 5 枝代表鉛筆不夠發，總數比 4x 多還是少？"
-      ]
-     ],
-     "hint": "要發 4x 枝，但不夠 5 枝。",
-     "show": "4x-5",
-     "desc": "鉛筆總數是 4x−5。"
-    },
-    {
-     "title": "列出方程式",
-     "prompt": "鉛筆總數不變，請列出方程式。",
-     "type": "eq",
-     "ans": "3x+8=4x-5",
-     "traps": [
-      [
-       "3x-8=4x+5",
-       "「多出」和「不夠」的正負號，再對照一次。"
-      ]
-     ],
-     "hint": "兩種算法算的都是鉛筆總數。",
-     "show": "3x+8=4x-5",
-     "desc": ""
-    },
-    {
-     "title": "解方程式",
-     "prompt": "解方程式，x 等於多少？",
-     "type": "num",
-     "ans": "13",
-     "traps": [
-      [
-       "3",
-       "−5 移到左邊要變號，8 和 5 是相加還是相減？"
-      ]
-     ],
-     "hint": "8＋5＝4x−3x。",
-     "show": "8+5=4x-3x, x=13",
-     "desc": "x＝13。檢查：3×13＋8＝47，4×13−5＝47。"
-    }
-   ]
-  },
-  "3-3-6": {
-   "id": "3-3-6",
-   "name": "打折再降價",
-   "q": "一件外套先打八折，再便宜 100 元，最後賣 700 元。外套的原價是多少元？",
-   "set": "設外套原價 $x$ 元。",
-   "answer": "原價 1000 元",
-   "check": {
-    "kind": "eq",
-    "eq": "0.8x-100=700",
-    "sol": "1000",
-    "ok": true
-   },
-   "steps": [
-    {
-     "title": "打八折",
-     "prompt": "打八折之後是多少元？用 x 表示。",
-     "type": "expr",
-     "ans": "0.8x",
-     "traps": [
-      [
-       "0.2x",
-       "打八折是付原價的八成，還是少掉八成？"
-      ],
-      [
-       "8x",
-       "八折是原價的十分之八，寫成小數是多少？"
-      ]
-     ],
-     "hint": "八折＝原價×0.8。",
-     "show": "0.8x",
-     "desc": "打八折後是 0.8x 元。"
-    },
-    {
-     "title": "列出方程式",
-     "prompt": "再便宜 100 元後是 700 元，請列出方程式。",
-     "type": "eq",
-     "ans": "0.8x-100=700",
-     "traps": [
-      [
-       "0.8(x-100)=700",
-       "是先打折再便宜 100，還是先便宜 100 再打折？"
-      ]
-     ],
-     "hint": "打折後的價錢−100＝700。",
-     "show": "0.8x-100=700",
-     "desc": ""
-    },
-    {
-     "title": "解方程式",
-     "prompt": "解方程式，x 等於多少？",
-     "type": "num",
-     "ans": "1000",
-     "traps": [
-      [
-       "750",
-       "−100 移到右邊要變號，是 700＋100 還是 700−100？"
-      ]
-     ],
-     "hint": "0.8x＝800。",
-     "show": "0.8x=800, x=800÷0.8=1000",
-     "desc": "x＝1000。檢查：1000×0.8＝800，800−100＝700。"
-    }
-   ]
-  },
-  "3-3-7": {
-   "id": "3-3-7",
-   "name": "三個連續整數",
-   "q": "三個連續整數的和是 87，最小的數是多少？",
-   "set": "設最小的數是 $x$。",
-   "answer": "最小的數是 28（三數是 28、29、30）",
-   "check": {
-    "kind": "eq",
-    "eq": "x+(x+1)+(x+2)=87",
-    "sol": "28",
-    "ok": true
-   },
-   "steps": [
-    {
-     "title": "中間的數",
-     "prompt": "中間的數是多少？用 x 表示。",
-     "type": "expr",
-     "ans": "x+1",
-     "traps": [
-      [
-       "2x",
-       "連續整數是一個比一個多 1，還是多一倍？"
-      ]
-     ],
-     "hint": "連續整數一個比一個多 1。",
-     "show": "x+1",
-     "desc": "中間的數是 x＋1。"
-    },
-    {
-     "title": "最大的數",
-     "prompt": "最大的數是多少？用 x 表示。",
-     "type": "expr",
-     "ans": "x+2",
-     "traps": [
-      [
-       "x+1",
-       "最大的數比中間的數再多 1，比最小的數多幾？"
-      ]
-     ],
-     "hint": "比中間的數再多 1。",
-     "show": "x+2",
-     "desc": "最大的數是 x＋2。"
-    },
-    {
-     "title": "列出方程式",
-     "prompt": "三數的和是 87，請列出方程式。",
-     "type": "eq",
-     "ans": "x+(x+1)+(x+2)=87",
-     "traps": [],
-     "hint": "三個數加起來＝87。",
-     "show": "x+(x+1)+(x+2)=87",
-     "desc": ""
-    },
-    {
-     "title": "解方程式",
-     "prompt": "解方程式，x 等於多少？",
-     "type": "num",
-     "ans": "28",
-     "traps": [
-      [
-       "29",
-       "這是中間的數嗎？題目問的是最小的數。"
-      ],
-      [
-       "30",
-       "3x＋3＝87，＋3 移到右邊要變號喔。"
-      ]
-     ],
-     "hint": "3x＋3＝87。",
-     "show": "3x+3=87, 3x=84, x=28",
-     "desc": "x＝28。檢查：28＋29＋30＝87。"
-    }
-   ]
-  },
-  "3-3-8": {
-   "id": "3-3-8",
-   "name": "這個解合理嗎",
-   "q": "某班男生比女生多 3 人，全班共 30 人。女生有幾人？",
-   "set": "設女生有 $x$ 人。",
-   "answer": "解出 x＝13.5 不是整數，人數不合理，題目的條件不可能同時成立。",
-   "check": {
-    "kind": "eq",
-    "eq": "x+(x+3)=30",
-    "sol": "27/2",
-    "ok": false
-   },
-   "steps": [
-    {
-     "title": "男生人數",
-     "prompt": "男生有幾人？用 x 表示。",
-     "type": "expr",
-     "ans": "x+3",
-     "traps": [
-      [
-       "x-3",
-       "男生比女生多，是加 3 還是減 3？"
-      ]
-     ],
-     "hint": "比女生多 3 人。",
-     "show": "x+3",
-     "desc": "男生有 (x＋3) 人。"
-    },
-    {
-     "title": "列出方程式",
-     "prompt": "全班共 30 人，請列出方程式。",
-     "type": "eq",
-     "ans": "x+(x+3)=30",
-     "traps": [],
-     "hint": "女生＋男生＝30。",
-     "show": "x+(x+3)=30",
-     "desc": ""
-    },
-    {
-     "title": "解方程式",
-     "prompt": "解方程式，x 等於多少？",
-     "type": "num",
-     "ans": "13.5",
-     "traps": [
-      [
-       "16.5",
-       "＋3 移到右邊要變號，是 30＋3 還是 30−3？"
-      ]
-     ],
-     "hint": "2x＋3＝30，2x＝27。",
-     "show": "2x+3=30, 2x=27, x=13.5",
-     "desc": "x＝13.5。"
-    },
-    {
-     "title": "回到題目檢查",
-     "prompt": "女生 13.5 人，這個解合理嗎？",
-     "type": "choice",
-     "opts": [
-      "合理",
-      "不合理"
-     ],
-     "ans": "不合理",
-     "traps": [],
-     "hint": "人數可以是小數嗎？",
-     "show": "",
-     "desc": "人數一定是整數，13.5 人不合理。代表題目的條件不可能同時成立。解出答案後，一定要回到題目檢查。"
-    }
-   ]
-  }
- }
-}</script>
+<script type="application/json" id="data">{"videos": {"ov31": {"t": "3-1 代數式的化簡（單元總覽）", "local": "七上3-1_代數式化簡/out/七上3-1代數式化簡_投影版.mp4", "online": "https://youtu.be/vvShvUpQMbs"}, "ov32": {"t": "3-2 一元一次方程式（單元總覽）", "local": "七上3-2_一元一次方程式/out/七上3-2一元一次方程式_投影版.mp4", "online": "https://youtu.be/QZiVA-yUsVc"}, "ov33": {"t": "3-3 應用問題（單元總覽）", "local": "七上3-3_應用問題/out/七上3-3應用問題_投影版.mp4", "online": "https://youtu.be/G4wt8oJnCF8"}, "s107": {"t": "等號：連等式哪裡錯（國小銜接）", "local": "黑板火柴人短片/雙人篇/107_國小銜接_等號_連等式哪裡錯.mp4", "online": "https://youtube.com/shorts/LI9CKquwJDU"}, "s104": {"t": "文字符號：讀心術，x 是任何數", "local": "黑板火柴人短片/雙人篇/104_七年級_文字符號_讀心術x是任何數.mp4", "online": "https://youtube.com/shorts/qB0JerUlJuc"}, "s105": {"t": "文字符號：走數線，2x 比 x 大嗎？", "local": "黑板火柴人短片/雙人篇/105_七年級_文字符號_走數線2x比x大嗎.mp4", "online": "https://youtube.com/shorts/sxToeZWIYMM"}, "s106": {"t": "文字符號：火柴棒，x 的兩種身分", "local": "黑板火柴人短片/雙人篇/106_七年級_文字符號_火柴棒x的兩種身分.mp4", "online": "https://youtube.com/shorts/5yyNeePPaT4"}, "s02": {"t": "合併同類項", "local": "黑板火柴人短片/雙人篇/02_七年級_合併同類項.mp4", "online": "https://youtube.com/shorts/cN-v-DHlWSY"}, "sflip": {"t": "去括號：每一塊都翻面", "local": "黑板火柴人短片/雙人篇/145_七年級_去括號_每一塊都翻面.mp4", "online": "https://youtube.com/shorts/VVDBLi2aFjk"}, "s108": {"t": "等號：8＝3＋x", "local": "黑板火柴人短片/雙人篇/108_七年級_等號_8等於3加x.mp4", "online": "https://youtube.com/shorts/KUlBTAxZogU"}, "s01": {"t": "天平與等量公理", "local": "黑板火柴人短片/雙人篇/01_七年級_天平與等量公理.mp4", "online": "https://youtube.com/shorts/Q_wtBMYLP9s"}, "s109": {"t": "移項為什麼要變號", "local": "黑板火柴人短片/雙人篇/109_七年級_等號_移項為什麼要變號.mp4", "online": "https://youtube.com/shorts/EWNGeEkRzsY"}, "s87": {"t": "移項要變號", "local": "黑板火柴人短片/雙人篇/87_七年級_移項要變號.mp4", "online": "https://youtube.com/shorts/EptZoD3kl-U"}, "s88": {"t": "x 的係數怎麼除", "local": "黑板火柴人短片/雙人篇/88_七年級_x的係數怎麼除.mp4", "online": "https://youtube.com/shorts/rcLKRzhcH94"}, "h-alj": {"t": "數學史：花拉子密，代數的名字（al-jabr 原意是「接骨」）", "local": "數學史與數學知識/第11週-伊斯蘭數學/02_花拉子密_演算法與代數的名字/02_花拉子密・演算法與代數的名字.mp4", "online": "https://youtu.be/e2koSRPUdUE"}, "s41": {"t": "一元一次方程式應用問題", "local": "黑板火柴人短片/雙人篇/41_七年級_一元一次方程式應用問題.mp4", "online": "https://youtube.com/shorts/n1fHh6Xl3-s"}, "m01": {"t": "一題多解 01｜停車場的輪子 解法擂台賽", "local": "一題多解/一題多解01_停車場配音/01_七年級_停車場的輪子_解法擂台賽_配音版.mp4", "online": "https://youtu.be/7hYY3tfY0Vs"}, "m05": {"t": "一題多解 05｜雞兔換成果汁杯 收銀機打單", "local": "一題多解/一題多解05_果汁杯/05_七年級_雞兔換成果汁杯_收銀機打單_配音版.mp4", "online": "https://youtu.be/ooJy60P7Ud4"}, "s89": {"t": "用距離解方程式（挑戰）", "local": "黑板火柴人短片/雙人篇/89_七年級_用距離解方程式.mp4", "online": "https://youtube.com/shorts/L0YbE4qr__0"}, "h-jz": {"t": "數學史：九章算術的「方程」（預告七下聯立方程式）", "local": "數學史與數學知識/第8週-九章算術/07_方程_以少行減多行/07_方程・以少行減多行.mp4", "online": "https://youtu.be/rvkIqjbsuYE"}, "s86": {"t": "括號前的負號（分數版）", "local": "黑板火柴人短片/雙人篇/86_七年級_括號前的負號.mp4", "online": "https://youtube.com/shorts/GybQuUcPtgY"}, "s15": {"t": "a −(b + c) 比較兩種減法", "local": "黑板火柴人短片/雙人篇/15_七年級_a-(b+c).mp4", "online": "https://youtube.com/shorts/M2oFj4vKgrE"}}, "opening": {"title": "章首：等號與文字符號的意義", "tip": "國小的等號是「算出答案」，國中的等號是「兩邊一樣多」；x 可以代表任何數。先把這兩件事想清楚，再進入第三章。", "shorts": ["s107", "s104", "s105"]}, "closing": {"title": "章末：統整與延伸", "tip": "學完三個小節後，用單元總覽影片快速複習，再看看同一題的不同解法和方程式的歷史。", "groups": [["單元總覽（複習用）", ["ov31", "ov32", "ov33"]], ["一題多解", ["m01", "m05"]], ["數學史與挑戰", ["h-jz", "s89"]]]}, "sections": [{"id": "3-1", "title": "代數式的化簡", "fig": "3x + 2x = 5x", "tip": "同類項才能合併；去括號時，括號外的數要乘到括號裡每一項。", "course": "ch09", "unit": "七上3-1", "levels": [{"name": "用字母表示數、簡記與代入", "seg": "七上3-1-S1", "beats": [[1, "代數式的簡記"], [2, "以文字符號列式"], [4, "求代數式的值"]], "shorts": ["s106"], "probs": ["3-1-9", "3-1-10", "3-1-11"], "remedy": [{"code": "AL19", "name": "除號簡記成乘法", "q": "x÷(−5) 寫成 −5x", "shorts": [], "probs": ["3-1-9"]}, {"code": "AL04", "name": "代入時數字並排", "q": "4x 代 250 寫成 4250", "shorts": [], "probs": ["3-1-10"]}, {"code": "AL11", "name": "代入負數漏掉負號", "q": "x＝−2 代入時忘了括號", "shorts": [], "probs": ["3-1-11"]}]}, {"name": "同類項合併", "seg": "七上3-1-S2", "beats": [[6, "項與係數"], [7, "同類項"], [9, "合併同類項"]], "shorts": ["s02"], "probs": ["3-1-1", "3-1-2", "3-1-3", "3-1-8"], "remedy": [{"code": "AL05", "name": "不同類項也合併", "q": "把 3x＋9 合成 12x", "shorts": ["s02"], "probs": ["3-1-2", "3-1-3"]}, {"code": "AL06", "name": "合併時正負號錯", "q": "−2x−7x 算成 5x", "shorts": ["s02"], "probs": ["3-1-1", "3-1-3"]}, {"code": "AL18", "name": "分子分母各自相加", "q": "1/2＋1/3 算成 2/5", "shorts": [], "probs": ["3-1-8"]}, {"code": "AL02", "name": "看不到 x 的係數", "q": "不知道 x 的係數是 1", "shorts": ["s106"], "probs": ["3-1-6"]}]}, {"name": "去括號、分配律與分式化簡", "seg": "七上3-1-S3", "beats": [[8, "與數的乘除"], [11, "一元一次式的加減"], [12, "去括號"], [13, "綜合練習"]], "shorts": ["sflip", "s15", "s86"], "probs": ["3-1-4", "3-1-5", "3-1-6", "3-1-7"], "remedy": [{"code": "AL07", "name": "去括號沒變號", "q": "−(x−4) 寫成 −x−4", "shorts": ["sflip"], "probs": ["3-1-5", "3-1-6"]}, {"code": "AL08", "name": "分配律只乘第一項", "q": "3(2x−5) 寫成 6x−5", "shorts": ["sflip"], "probs": ["3-1-4", "3-1-6"]}, {"code": "AL13", "name": "除以數只除第一項", "q": "(6x−9)÷3 寫成 2x−9", "shorts": [], "probs": ["3-1-7"]}]}]}, {"id": "3-2", "title": "一元一次方程式", "fig": "2x + 5 = 19", "tip": "列式時找出相等的量；解方程式時，等號兩邊做同樣的事，等號仍然成立。", "course": "ch10", "unit": "七上3-2", "levels": [{"name": "方程式與解", "seg": "七上3-2-S1", "beats": [[1, "列出方程式"], [3, "方程式的解"]], "shorts": ["s108"], "probs": ["3-2-11", "3-2-1", "3-2-2", "3-2-3", "3-2-4", "3-2-5"], "remedy": [{"code": "EQ01", "name": "沒等號也當方程式", "q": "把 3x＋5 當成方程式", "shorts": ["s108"], "probs": ["3-2-11"]}, {"code": "EQ02", "name": "二元或二次當一元一次", "q": "x＋y＝10、x²＝9 當成一元一次", "shorts": [], "probs": ["3-2-11"]}, {"code": "EQ04", "name": "倍數或多少關係寫反", "q": "「比寬多 4」寫成 4x", "shorts": [], "probs": ["3-2-2", "3-2-3"]}, {"code": "EQ15", "name": "代入負數漏了負號", "q": "x＝−2 代入時忘了括號", "shorts": [], "probs": ["3-2-4"]}, {"code": "EQ18", "name": "代入時漏寫乘號", "q": "5x 代 3 變成 53", "shorts": [], "probs": ["3-2-5"]}]}, {"name": "等量公理與移項", "seg": "七上3-2-S2", "beats": [[5, "等量公理"], [6, "同乘、同除"], [8, "解方程式與驗算"], [9, "移項法則"], [10, "兩邊都有 x"]], "shorts": ["h-alj", "s01", "s109", "s87", "s88"], "probs": ["3-2-6", "3-2-7", "3-2-12", "3-2-8"], "remedy": [{"code": "EQ06", "name": "加減移項沒變號", "q": "x＋8＝3 解成 x＝11", "shorts": ["s01", "s109", "s87"], "probs": ["3-2-6", "3-2-7"]}, {"code": "EQ07", "name": "係數移項除式顛倒", "q": "4x＝20 解成 x＝1/5", "shorts": ["s88"], "probs": ["3-2-7"]}, {"code": "EQ08", "name": "乘除移項也變號", "q": "−4x＝28 解成 x＝7", "shorts": ["s88"], "probs": ["3-2-12"]}, {"code": "EQ10", "name": "x 項移項沒變號", "q": "5x＋2＝2x−10 變成 7x＋2＝−10", "shorts": ["s109", "s87"], "probs": ["3-2-8"]}, {"code": "EQ16", "name": "係數用加減移項", "q": "4x＝20 解成 x＝16", "shorts": ["s88"], "probs": ["3-2-7"]}]}, {"name": "含括號與分數的方程式", "seg": "七上3-2-S3", "beats": [[12, "有括號的方程式"], [13, "有分數的方程式"]], "shorts": [], "probs": ["3-2-9", "3-2-10", "3-2-13"], "remedy": [{"code": "EQ11", "name": "去括號漏乘第二項", "q": "3(x−2) 寫成 3x−2", "shorts": [], "probs": ["3-2-9"]}, {"code": "EQ13", "name": "去分母常數項漏乘", "q": "兩邊乘 6 時，1 沒乘", "shorts": [], "probs": ["3-2-13", "3-2-10"]}]}]}, {"id": "3-3", "title": "應用問題", "fig": "2x + 80 = 380", "tip": "讀題、設未知數、找出相等的量、列式求解，最後回到題目檢查答案合不合理。", "course": "ch11", "unit": "七上3-3", "levels": [{"name": "找出相等關係", "seg": "七上3-3-S1", "beats": [[1, "解題四步驟"], [2, "數字問題"], [4, "購物問題"]], "shorts": ["s41"], "probs": ["3-3-9", "3-3-2", "3-3-3", "3-3-7"], "remedy": [{"code": "WP02", "name": "另一量寫成 x－總數", "q": "雞寫成 x−20", "shorts": ["s41", "m05"], "probs": ["3-3-3"]}, {"code": "WP04", "name": "「比…多／少」方向寫反", "q": "筆記本寫成 x−15", "shorts": ["s41"], "probs": ["3-3-2"]}, {"code": "WP13", "name": "答的不是所求的量", "q": "問最小數卻答中間數", "shorts": [], "probs": ["3-3-7", "3-3-3"]}, {"code": "WP14", "name": "等號兩邊不是同一量", "q": "數字問題前後句列錯", "shorts": [], "probs": ["3-3-9"]}]}, {"name": "年齡、折扣與盈虧", "seg": "七上3-3-S2", "beats": [[6, "分配問題"], [8, "打折問題"], [9, "年齡問題"]], "shorts": [], "probs": ["3-3-1", "3-3-5", "3-3-6"], "remedy": [{"code": "WP01", "name": "年齡只加在一個人", "q": "x 年後只有媽媽加 x", "shorts": ["s41"], "probs": ["3-3-1"]}, {"code": "WP05", "name": "倍數關係寫反", "q": "3(38＋x)＝10＋x", "shorts": [], "probs": ["3-3-1"]}, {"code": "WP06", "name": "盈餘與不足正負寫反", "q": "多 8 枝寫成 3x−8", "shorts": [], "probs": ["3-3-5"]}, {"code": "WP07", "name": "八折當成打掉八成", "q": "八折寫成 0.2x", "shorts": [], "probs": ["3-3-6"]}]}, {"name": "速率與解的合理性", "seg": "七上3-3-S3", "beats": [[11, "行程問題"], [12, "答案合不合理"]], "shorts": [], "probs": ["3-3-4", "3-3-10", "3-3-8"], "remedy": [{"code": "WP11", "name": "速率關係用錯", "q": "時間寫成 200x", "shorts": [], "probs": ["3-3-4"]}, {"code": "WP12", "name": "解出後不檢驗合理性", "q": "13.5 人照樣作答", "shorts": [], "probs": ["3-3-8"]}, {"code": "WP16", "name": "相遇、追趕和差用反", "q": "面對面走卻用相減", "shorts": [], "probs": ["3-3-10"]}]}]}], "items": {"3-1-9": {"id": "3-1-9", "name": "除法的簡記", "q": "把 $x÷(-5)+2$ 用簡記的方式寫出來。", "check": {"kind": "expr", "orig": "x/(-5)+2"}, "steps": [{"title": "除法寫成分數", "prompt": "除以一個數，可以寫成分數。x÷(−5) 要怎麼寫？", "type": "expr", "ans": "-x/5", "traps": [["-5x", "除以 −5 是乘以 −5 嗎？除法要寫成分數。"], ["x-5", "這裡是除以 −5，不是減 5。"]], "hint": "分子是 x，分母是 −5，負號可以寫到分數前面。", "show": "x÷(-5)=-x/5", "desc": "負號通常寫到分數前面，寫成 −x/5。"}, {"title": "寫出結果", "prompt": "再加上 2，簡記的結果是什麼？", "type": "expr", "ans": "-x/5+2", "traps": [["-5x+2", "x÷(−5) 是除法，不能簡記成乘法。"], ["x/5+2", "除以負數，結果的正負號要留下來。"]], "hint": "把 −x/5 和 2 寫在一起。", "show": "x÷(-5)+2=-x/5+2", "desc": "", "simp": true}]}, "3-1-10": {"id": "3-1-10", "name": "列式再代入", "q": "一張電影票 $x$ 元。買 4 張電影票，再買一份 30 元的爆米花，一共要付多少元？先用代數式表示，再算出 $x=250$ 時要付多少元。", "check": {"kind": "val", "expr": "4x+30", "x": "250", "val": "1030"}, "steps": [{"title": "電影票的錢", "prompt": "4 張電影票一共幾元？用 x 表示。", "type": "expr", "ans": "4x", "traps": [["x+4", "買 4 張，是 4 個 x，還是 x 加 4？"]], "hint": "一張 x 元，4 張就是 4 個 x。", "show": "4x", "desc": "4 張電影票是 4x 元，數字寫在文字前面，乘號省略。"}, {"title": "列出代數式", "prompt": "再加上爆米花的錢，一共要付多少元？", "type": "expr", "ans": "4x+30", "traps": [["34x", "爆米花只買一份，30 元和 x 有關嗎？"], ["4(x+30)", "爆米花只買一份，不是每張票都配一份。"]], "hint": "電影票的錢＋爆米花的錢。", "show": "4x+30", "desc": "一共要付 (4x＋30) 元。", "simp": true}, {"title": "代入求值", "prompt": "把 x＝250 代入 4x＋30，一共要付多少元？", "type": "num", "ans": "1030", "traps": [["4280", "4x 是 4 乘以 x。代入時要寫成 4×250，不是並排寫成 4250。"], ["284", "4x 是 4 乘以 x，不是 4 加 x。"]], "hint": "4×250＋30＝？", "show": "4*250+30=1030", "desc": "x＝250 時，一共要付 1030 元。"}]}, "3-1-11": {"id": "3-1-11", "name": "代入負數", "q": "當 $x=-2$ 時，求 $5-3x$ 的值。", "check": {"kind": "val", "expr": "5-3x", "x": "-2", "val": "11"}, "steps": [{"title": "先算 3x", "prompt": "把 x 換成 (−2)，記得加括號。3x 等於多少？", "type": "num", "ans": "-6", "traps": [["6", "3×(−2)，正數乘負數是正還是負？"], ["1", "3x 是 3 乘以 x，不是 3 加 x。"]], "hint": "3×(−2)＝？", "show": "3*(-2)=-6", "desc": "負數代入時要加括號：3×(−2)＝−6。"}, {"title": "再算 5−3x", "prompt": "5−3x 也就是 5−(−6)，等於多少？", "type": "num", "ans": "11", "traps": [["-1", "5 減去 −6，減去負數等於加上它的相反數。"], ["-11", "5−(−6) 是正還是負？"]], "hint": "5−(−6)＝5＋6。", "show": "5-3*(-2)=5+6=11", "desc": "x＝−2 時，5−3x＝11。"}]}, "3-1-1": {"id": "3-1-1", "name": "三個同類項", "q": "化簡 $4x+7x-3x$。", "check": {"kind": "expr", "orig": "4x+7x-3x"}, "steps": [{"title": "係數相加", "prompt": "4x、7x、−3x 都有 x，是同類項。係數 4、7、−3 加起來是多少？", "type": "num", "ans": "8", "traps": [["14", "−3x 前面是減號，它的係數是 −3。4＋7 之後，要加上 −3 還是 3？"]], "hint": "把係數寫成 4＋7＋(−3)，再算一次。", "show": "4x+7x-3x=(4+7-3)x", "desc": "同類項合併時，只把係數相加，x 保留下來。"}, {"title": "寫出結果", "prompt": "所以化簡的結果是什麼？", "type": "expr", "simp": true, "ans": "8x", "traps": [["8", "x 跑去哪裡了？合併的是係數，文字符號要保留。"]], "hint": "係數是 8，後面要接什麼？", "show": "=8x", "desc": "化簡結果是 8x。"}]}, "3-1-2": {"id": "3-1-2", "name": "x 項和常數項分開合併", "q": "化簡 $5x+3-2x+6$。", "check": {"kind": "expr", "orig": "5x+3-2x+6"}, "steps": [{"title": "合併 x 項", "prompt": "先找 x 的同類項：5x 和 −2x 合併起來是多少？", "type": "expr", "simp": true, "ans": "3x", "traps": [["7x", "−2x 前面是減號。5 個 x 拿走 2 個 x，剩幾個？"]], "hint": "係數 5＋(−2) 是多少？", "show": "5x-2x=3x", "desc": ""}, {"title": "合併常數項", "prompt": "再合併沒有 x 的常數項：3 和 6 合併是多少？", "type": "num", "ans": "9", "traps": [], "hint": "3＋6 是多少？", "show": "3+6=9", "desc": ""}, {"title": "寫出結果", "prompt": "把兩部分合起來，化簡的結果是什麼？", "type": "expr", "simp": true, "ans": "3x+9", "traps": [["12x", "3x 和 9 是同類項嗎？9 後面沒有 x，可以跟 3x 合併嗎？"], ["12", "x 項和常數項可以加在一起嗎？"]], "hint": "x 項是 3x，常數項是 9，兩個都要寫出來。", "show": "5x+3-2x+6=3x+9", "desc": "3x 和 9 不是同類項，不能再合併，答案是 3x＋9。"}]}, "3-1-3": {"id": "3-1-3", "name": "負係數的同類項", "q": "化簡 $-2x+9-7x-4$。", "check": {"kind": "expr", "orig": "-2x+9-7x-4"}, "steps": [{"title": "合併 x 項", "prompt": "−2x 和 −7x 合併起來是多少？", "type": "expr", "simp": true, "ans": "-9x", "traps": [["5x", "−2x 和 −7x 都是負的，合起來會更負，還是變成正的？"], ["-5x", "係數是 −2 和 −7，(−2)＋(−7) 是多少？"]], "hint": "欠 2 個 x 又欠 7 個 x，一共欠幾個？", "show": "-2x-7x=-9x", "desc": ""}, {"title": "合併常數項", "prompt": "9 和 −4 合併是多少？", "type": "num", "ans": "5", "traps": [["13", "−4 前面是減號，9 和 −4 合併是 9＋4 還是 9−4？"]], "hint": "9＋(−4) 是多少？", "show": "9-4=5", "desc": ""}, {"title": "寫出結果", "prompt": "化簡的結果是什麼？", "type": "expr", "simp": true, "ans": "-9x+5", "traps": [["-4x", "−9x 和 5 是同類項嗎？"], ["9x+5", "x 項算出來是 −9x，負號還在嗎？"]], "hint": "x 項是 −9x，常數項是 5。", "show": "-2x+9-7x-4=-9x+5", "desc": "答案是 −9x＋5，也可以寫成 5−9x。"}]}, "3-1-4": {"id": "3-1-4", "name": "正數乘括號", "q": "化簡 $3(2x-5)$。", "check": {"kind": "expr", "orig": "3(2x-5)"}, "steps": [{"title": "乘第一項", "prompt": "3 要乘以括號裡的每一項。先算 3 乘以 2x 是多少？", "type": "expr", "simp": true, "ans": "6x", "traps": [["5x", "這裡是 3 乘以 2x，不是 3 加 2x 喔。"]], "hint": "3×2＝？，x 保留。", "show": "3*2x=6x", "desc": ""}, {"title": "乘第二項", "prompt": "再算 3 乘以 −5 是多少？", "type": "num", "ans": "-15", "traps": [["15", "括號裡是 −5。正數乘負數，結果是正還是負？"]], "hint": "3×(−5)＝？", "show": "3*(-5)=-15", "desc": ""}, {"title": "寫出結果", "prompt": "化簡的結果是什麼？", "type": "expr", "simp": true, "ans": "6x-15", "traps": [["6x-5", "3 有沒有乘到 −5？括號裡每一項都要乘。"], ["6x+15", "3×(−5) 是正的還是負的？"]], "hint": "把 6x 和 −15 寫在一起。", "show": "3(2x-5)=6x-15", "desc": "答案是 6x−15。"}]}, "3-1-5": {"id": "3-1-5", "name": "負數乘括號", "q": "化簡 $-4(x-3)$。", "check": {"kind": "expr", "orig": "-4(x-3)"}, "steps": [{"title": "乘第一項", "prompt": "−4 乘以 x 是多少？", "type": "expr", "simp": true, "ans": "-4x", "traps": [["4x", "括號外面是 −4，乘完 x 之後是正還是負？"]], "hint": "(−4)×x＝？", "show": "(-4)*x=-4x", "desc": ""}, {"title": "乘第二項", "prompt": "−4 乘以 −3 是多少？", "type": "num", "ans": "12", "traps": [["-12", "負數乘負數，結果是正還是負？"], ["-7", "這裡是乘法，不是把 −4 和 −3 加起來喔。"]], "hint": "(−4)×(−3)＝？", "show": "(-4)*(-3)=12", "desc": ""}, {"title": "寫出結果", "prompt": "化簡的結果是什麼？", "type": "expr", "simp": true, "ans": "-4x+12", "traps": [["-4x-12", "(−4)×(−3) 是正的還是負的？"], ["-4x-3", "−4 有沒有乘到 −3？括號裡每一項都要乘。"]], "hint": "把 −4x 和 12 寫在一起。", "show": "-4(x-3)=-4x+12", "desc": "答案是 −4x＋12。"}]}, "3-1-6": {"id": "3-1-6", "name": "括號前面是負號", "q": "化簡 $2(3x+1)-(x-4)$。", "check": {"kind": "expr", "orig": "2(3x+1)-(x-4)"}, "steps": [{"title": "展開第一個括號", "prompt": "先展開 2(3x＋1)，結果是什麼？", "type": "expr", "simp": true, "ans": "6x+2", "traps": [["6x+1", "2 有沒有乘到 1？"]], "hint": "2×3x＝？，2×1＝？", "show": "2(3x+1)=6x+2", "desc": ""}, {"title": "展開第二個括號", "prompt": "再展開 −(x−4)。括號前的負號，就像乘以 −1。結果是什麼？", "type": "expr", "simp": true, "ans": "-x+4", "traps": [["-x-4", "括號前的負號，有沒有乘到 −4？(−1)×(−4) 是多少？"], ["x-4", "括號前面有負號，x 要不要變號？"]], "hint": "(−1)×x＝？，(−1)×(−4)＝？", "show": "-(x-4)=-x+4", "desc": "−(x−4)＝−x＋4，括號裡每一項都變號。"}, {"title": "合併同類項", "prompt": "把 6x＋2 和 −x＋4 合併，化簡的結果是什麼？", "type": "expr", "simp": true, "ans": "5x+6", "traps": [["5x-2", "−(x−4) 展開後是 −x＋4，常數項是 2＋4 還是 2−4？"], ["7x+6", "6x 和 −x 合併，是加 1 個 x 還是減 1 個 x？"]], "hint": "x 項：6x−x；常數項：2＋4。", "show": "6x+2-x+4=5x+6", "desc": "答案是 5x＋6。"}]}, "3-1-7": {"id": "3-1-7", "name": "整個式子除以 3", "q": "化簡 $(6x-9)÷3$。", "check": {"kind": "expr", "orig": "(6x-9)/3"}, "steps": [{"title": "除第一項", "prompt": "除以 3 時，括號裡每一項都要除。6x 除以 3 是多少？", "type": "expr", "simp": true, "ans": "2x", "traps": [["3x", "這裡是 6x 除以 3，不是減 3 喔。"]], "hint": "6÷3＝？，x 保留。", "show": "6x÷3=2x", "desc": ""}, {"title": "除第二項", "prompt": "−9 除以 3 是多少？", "type": "num", "ans": "-3", "traps": [["3", "−9 是負數，除以正數 3 之後是正還是負？"]], "hint": "(−9)÷3＝？", "show": "(-9)÷3=-3", "desc": ""}, {"title": "寫出結果", "prompt": "化簡的結果是什麼？", "type": "expr", "simp": true, "ans": "2x-3", "traps": [["2x-9", "−9 也要除以 3 嗎？括號裡每一項都要除。"]], "hint": "把 2x 和 −3 寫在一起。", "show": "(6x-9)÷3=2x-3", "desc": "答案是 2x−3。"}]}, "3-1-8": {"id": "3-1-8", "name": "分數係數的同類項", "q": "化簡 $x/2+x/3$。", "check": {"kind": "expr", "orig": "x/2+x/3"}, "steps": [{"title": "係數相加", "prompt": "這兩項都有 x，係數分別是 1/2 和 1/3。1/2＋1/3 是多少？", "type": "num", "ans": "5/6", "traps": [["2/5", "分數相加時，分子和分母可以各自相加嗎？要先做什麼？"]], "hint": "先通分：1/2＝3/6，1/3＝2/6。", "show": "1/2+1/3=3/6+2/6=5/6", "desc": "通分後相加：1/2＋1/3＝5/6。"}, {"title": "寫出結果", "prompt": "化簡的結果是什麼？", "type": "expr", "simp": true, "ans": "5x/6", "traps": [["2x/5", "分母不能直接相加，要先通分。"], ["5/6", "x 跑去哪裡了？"]], "hint": "係數 5/6，後面接 x。", "show": "x/2+x/3=5x/6", "desc": "答案是 5x/6，也可以寫成 (5/6)x。"}]}, "3-2-11": {"id": "3-2-11", "name": "哪一個是一元一次方程式", "q": "下面哪一個是一元一次方程式？（A）3x＋5　（B）2x＋1＝7　（C）x＋y＝10　（D）x²＝9", "check": {"kind": "none"}, "steps": [{"title": "看等號", "prompt": "（A）3x＋5 有等號嗎？它是方程式嗎？", "type": "choice", "ans": "不是方程式", "traps": [], "hint": "方程式一定要有等號。", "show": "", "desc": "3x＋5 沒有等號，只是代數式，不是方程式。", "opts": ["是方程式", "不是方程式"]}, {"title": "數未知數", "prompt": "（C）x＋y＝10 有幾種未知數？", "type": "choice", "ans": "兩種", "traps": [], "hint": "數一數式子裡有幾種字母。", "show": "", "desc": "有 x 和 y 兩種未知數，是「二元」，不是一元。", "opts": ["一種", "兩種"]}, {"title": "看次數", "prompt": "（D）x²＝9 裡，x 的次數是多少？", "type": "choice", "ans": "2", "traps": [], "hint": "x² 是幾個 x 相乘？", "show": "", "desc": "x² 是 x 的二次，不是一次。", "opts": ["1", "2"]}, {"title": "下結論", "prompt": "所以哪一個是一元一次方程式？", "type": "choice", "ans": "（B）", "traps": [], "hint": "要有等號、只有一種未知數、次數是 1。", "show": "", "desc": "（B）2x＋1＝7 有等號、只有一種未知數 x，而且次數是 1。", "opts": ["（A）", "（B）", "（C）", "（D）"]}]}, "3-2-1": {"id": "3-2-1", "name": "買雞蛋和醬油", "q": "一盒雞蛋 $x$ 元。媽媽買 2 盒雞蛋和一瓶 45 元的醬油，一共付了 165 元。請列出方程式。", "check": {"kind": "eq", "eq": "2x+45=165", "sol": "60"}, "steps": [{"title": "雞蛋的錢", "prompt": "2 盒雞蛋一共幾元？用 x 表示。", "type": "expr", "ans": "2x", "traps": [["x+2", "買 2 盒，是 x 加 2，還是 2 個 x？"]], "hint": "一盒 x 元，2 盒就是 2 個 x。", "show": "2x", "desc": "2 盒雞蛋是 2x 元。"}, {"title": "列出方程式", "prompt": "雞蛋的錢加上醬油的錢，等於 165 元。請列出方程式。", "type": "eq", "ans": "2x+45=165", "traps": [], "hint": "左邊寫「雞蛋的錢＋醬油的錢」，右邊寫一共付的錢。", "show": "2x+45=165", "desc": ""}]}, "3-2-2": {"id": "3-2-2", "name": "長方形周長", "q": "長方形的長比寬多 4 公分。設寬是 $x$ 公分，周長是 36 公分。請列出方程式。", "check": {"kind": "eq", "eq": "2(x+4+x)=36", "sol": "7"}, "steps": [{"title": "長是多少", "prompt": "長是幾公分？用 x 表示。", "type": "expr", "ans": "x+4", "traps": [["4x", "「比寬多 4」是加 4 還是乘 4？"], ["x-4", "長比寬多，長應該比 x 大還是小？"]], "hint": "比寬多 4 公分，就是寬再加 4。", "show": "x+4", "desc": "長是 (x＋4) 公分。"}, {"title": "列出方程式", "prompt": "周長＝2×(長＋寬)。請列出方程式。", "type": "eq", "ans": "2(x+4+x)=36", "traps": [["x+4+x=36", "周長要算 2 個長和 2 個寬，這樣只算了幾個？"]], "hint": "長是 x＋4，寬是 x，周長是 2×(長＋寬)。", "show": "2(x+4+x)=36", "desc": "方程式：2(x＋4＋x)＝36，也可以寫成 4x＋8＝36。"}]}, "3-2-3": {"id": "3-2-3", "name": "兄弟的年齡", "q": "哥哥今年 $x$ 歲，弟弟比哥哥小 3 歲，兩人的年齡加起來是 29 歲。請列出方程式。", "check": {"kind": "eq", "eq": "x+(x-3)=29", "sol": "16"}, "steps": [{"title": "弟弟幾歲", "prompt": "弟弟幾歲？用 x 表示。", "type": "expr", "ans": "x-3", "traps": [["x+3", "弟弟比哥哥小，是加 3 還是減 3？"], ["3-x", "弟弟比哥哥小 3 歲，是哥哥的年齡減 3，還是 3 減哥哥的年齡？"]], "hint": "比哥哥小 3 歲，就是哥哥的年齡少 3。", "show": "x-3", "desc": "弟弟是 (x−3) 歲。"}, {"title": "列出方程式", "prompt": "兩人年齡加起來是 29 歲。請列出方程式。", "type": "eq", "ans": "x+(x-3)=29", "traps": [["x+(x+3)=29", "再看一次弟弟的年齡，弟弟比哥哥大還是小？"]], "hint": "哥哥的年齡＋弟弟的年齡＝29。", "show": "x+(x-3)=29", "desc": ""}]}, "3-2-4": {"id": "3-2-4", "name": "檢驗 x＝−2", "q": "$x=-2$ 是不是方程式 $3x+5=x+1$ 的解？", "check": {"kind": "test", "eq": "3x+5=x+1", "x": "-2", "is": true}, "steps": [{"title": "算左邊", "prompt": "把 x＝−2 代入左邊 3x＋5，算出來是多少？", "type": "num", "ans": "-1", "traps": [["11", "3x 是 3 乘以 x。x 是 −2，3×(−2) 是多少？"], ["6", "3x 是 3 乘 x，不是 3 加 x。"]], "hint": "3×(−2)＋5＝？", "show": "3*(-2)+5=-6+5=-1", "desc": "左邊＝−1。代入負數時，記得加括號。"}, {"title": "算右邊", "prompt": "把 x＝−2 代入右邊 x＋1，算出來是多少？", "type": "num", "ans": "-1", "traps": [["3", "x 是 −2，(−2)＋1 是多少？"]], "hint": "(−2)＋1＝？", "show": "(-2)+1=-1", "desc": "右邊＝−1。"}, {"title": "下結論", "prompt": "左右兩邊相等嗎？x＝−2 是不是這個方程式的解？", "type": "choice", "opts": ["是", "不是"], "ans": "是", "traps": [], "hint": "兩邊算出來的數一樣嗎？", "show": "", "desc": "左邊＝右邊＝−1，所以 x＝−2 是這個方程式的解。"}]}, "3-2-5": {"id": "3-2-5", "name": "檢驗 x＝3", "q": "$x=3$ 是不是方程式 $2(x-1)=5x-6$ 的解？", "check": {"kind": "test", "eq": "2(x-1)=5x-6", "x": "3", "is": false}, "steps": [{"title": "算左邊", "prompt": "把 x＝3 代入左邊 2(x−1)，算出來是多少？", "type": "num", "ans": "4", "traps": [["5", "括號裡的 3−1 要先算，再乘以 2。"]], "hint": "2×(3−1)＝？", "show": "2*(3-1)=2*2=4", "desc": "左邊＝4。"}, {"title": "算右邊", "prompt": "把 x＝3 代入右邊 5x−6，算出來是多少？", "type": "num", "ans": "9", "traps": [["47", "5x 是 5 乘以 x，不是把 5 和 3 並排寫成 53。"]], "hint": "5×3−6＝？", "show": "5*3-6=15-6=9", "desc": "右邊＝9。"}, {"title": "下結論", "prompt": "左右兩邊相等嗎？x＝3 是不是這個方程式的解？", "type": "choice", "opts": ["是", "不是"], "ans": "不是", "traps": [], "hint": "4 和 9 一樣嗎？", "show": "", "desc": "左邊 4，右邊 9，不相等，所以 x＝3 不是這個方程式的解。"}]}, "3-2-6": {"id": "3-2-6", "name": "兩邊同減", "q": "解方程式 $x+8=3$。", "check": {"kind": "eq", "eq": "x+8=3", "sol": "-5"}, "steps": [{"title": "兩邊同減 8", "prompt": "兩邊同減 8，左邊只剩 x。右邊 3−8 是多少？", "type": "num", "ans": "-5", "traps": [["11", "左邊是加 8，要讓它消失，兩邊應該同加 8 還是同減 8？"], ["5", "3 減 8，結果是正還是負？"]], "hint": "3−8＝？", "show": "x+8-8=3-8", "cue": "＋8 → −8", "desc": "等量公理：兩邊同減 8，等號仍然成立。這就是把 ＋8 移到右邊變成 −8，得到 x＝−5。"}, {"title": "檢驗", "prompt": "把 x＝−5 代回左邊 x＋8，算出來是多少？", "type": "num", "ans": "3", "traps": [["13", "x 是 −5，(−5)＋8 是多少？"]], "hint": "(−5)＋8＝？", "show": "(-5)+8=3", "desc": "左邊算出 3，和右邊一樣，所以 x＝−5 是解。"}]}, "3-2-7": {"id": "3-2-7", "name": "先加再除", "q": "解方程式 $4x-7=13$。", "check": {"kind": "eq", "eq": "4x-7=13", "sol": "5"}, "steps": [{"title": "兩邊同加 7", "prompt": "兩邊同加 7，4x 等於多少？", "type": "num", "ans": "20", "traps": [["6", "左邊是 −7，要消掉它，兩邊同加 7 還是同減 7？"]], "hint": "13＋7＝？", "show": "4x-7+7=13+7", "cue": "−7 → ＋7", "desc": "兩邊同加 7，得到 4x＝20。"}, {"title": "兩邊同除以 4", "prompt": "兩邊同除以 4，x 等於多少？", "type": "num", "ans": "5", "traps": [["16", "4x 是 4 乘以 x。要消掉 4，兩邊是減 4 還是除以 4？"], ["80", "4x 是 4 乘以 x。要消掉 4，是乘以 4 還是除以 4？"], ["1/5", "x 是 20 除以 4，還是 4 除以 20？"]], "hint": "20÷4＝？", "show": "4x÷4=20÷4", "cue": "×4 → ÷4", "desc": "乘法的反向是除法：兩邊同除以 4，x＝5。"}]}, "3-2-12": {"id": "3-2-12", "name": "同除以負數", "q": "解方程式 $-4x=28$。", "check": {"kind": "eq", "eq": "-4x=28", "sol": "-7"}, "steps": [{"title": "兩邊同除以多少", "prompt": "要讓 x 單獨留下，兩邊要同除以多少？", "type": "num", "ans": "-4", "traps": [["4", "左邊是 −4x。兩邊除以 4 會剩下 −x，要剩下 x 應該除以多少？"]], "hint": "x 前面的係數是多少？", "show": "-4x÷(-4)=28÷(-4)", "desc": "兩邊同除以 x 的係數 −4，正負號也要一起除。"}, {"title": "求 x", "prompt": "x 等於多少？", "type": "num", "ans": "-7", "traps": [["7", "28 除以 −4，結果是正還是負？"], ["32", "−4x 是乘法，不能用加 4 消掉。"], ["24", "−4x 是乘法，不能用加減消掉。"]], "hint": "28÷(−4)＝？", "show": "x=28÷(-4)=-7", "desc": "x＝−7。檢驗：−4×(−7)＝28。"}]}, "3-2-8": {"id": "3-2-8", "name": "兩邊都有 x", "q": "解方程式 $5x+2=2x-10$。", "check": {"kind": "eq", "eq": "5x+2=2x-10", "sol": "-4"}, "steps": [{"title": "x 項集中到左邊", "prompt": "兩邊同減 2x，左邊會變成什麼？", "type": "expr", "simp": true, "ans": "3x+2", "traps": [["7x+2", "右邊的 2x 要消掉，兩邊是同加 2x 還是同減 2x？"]], "hint": "5x−2x＝？", "show": "5x+2-2x=2x-10-2x", "cue": "＋2x → −2x", "desc": "兩邊同減 2x，得到 3x＋2＝−10。"}, {"title": "常數項移到右邊", "prompt": "兩邊再同減 2，3x 等於多少？", "type": "num", "ans": "-12", "traps": [["-8", "左邊的 ＋2 移到右邊要變號。−10 減 2 是多少？"], ["8", "−10 減 2，結果是正還是負？"]], "hint": "−10−2＝？", "show": "3x=-10-2", "cue": "＋2 → −2", "desc": "3x＝−12。"}, {"title": "求 x", "prompt": "x 等於多少？", "type": "num", "ans": "-4", "traps": [["4", "−12 除以 3，結果是正還是負？"], ["-15", "3x 是 3 乘以 x，要消掉 3 是減 3 還是除以 3？"]], "hint": "(−12)÷3＝？", "show": "x=(-12)÷3=-4", "desc": "x＝−4。檢驗：左邊 5×(−4)＋2＝−18，右邊 2×(−4)−10＝−18，相等。"}]}, "3-2-9": {"id": "3-2-9", "name": "有括號的方程式", "q": "解方程式 $3(x-2)=x+4$。", "check": {"kind": "eq", "eq": "3(x-2)=x+4", "sol": "5"}, "steps": [{"title": "去括號", "prompt": "先去括號，左邊 3(x−2) 變成什麼？", "type": "expr", "simp": true, "ans": "3x-6", "traps": [["3x-2", "3 有沒有乘到 −2？"]], "hint": "3×x＝？，3×(−2)＝？", "show": "3x-6=x+4", "desc": ""}, {"title": "移項整理", "prompt": "把 x 項移到左邊、常數項移到右邊。整理之後，2x 等於多少？", "type": "num", "ans": "10", "traps": [["-2", "−6 移到右邊要變號，是 4＋6 還是 4−6？"]], "hint": "3x−x＝2x，4＋6＝？", "show": "3x-x=4+6", "cue": "＋x → −x，−6 → ＋6", "desc": "2x＝10。"}, {"title": "求 x", "prompt": "x 等於多少？", "type": "num", "ans": "5", "traps": [["8", "2x 是 2 乘以 x，要消掉 2 是減 2 還是除以 2？"], ["20", "2x 是 2 乘以 x，要消掉 2，是乘以 2 還是除以 2？"]], "hint": "10÷2＝？", "show": "x=10÷2=5", "desc": "x＝5。檢驗：左邊 3×(5−2)＝9，右邊 5＋4＝9，相等。"}]}, "3-2-10": {"id": "3-2-10", "name": "有分數的方程式", "q": "解方程式 $x/2+1=x/3+2$。", "check": {"kind": "eq", "eq": "x/2+1=x/3+2", "sol": "6"}, "steps": [{"title": "左邊乘以 6", "prompt": "2 和 3 的最小公倍數是 6。兩邊同乘以 6，左邊 6×(x/2＋1) 變成什麼？", "type": "expr", "simp": true, "ans": "3x+6", "traps": [["3x+1", "1 也要乘以 6 嗎？每一項都要乘。"]], "hint": "6×(x/2)＝？，6×1＝？", "show": "6*(x/2+1)=3x+6", "desc": "左邊：3x＋6。"}, {"title": "右邊乘以 6", "prompt": "右邊 6×(x/3＋2) 變成什麼？", "type": "expr", "simp": true, "ans": "2x+12", "traps": [["2x+2", "2 也要乘以 6 嗎？每一項都要乘。"]], "hint": "6×(x/3)＝？，6×2＝？", "show": "6*(x/3+2)=2x+12", "desc": "右邊：2x＋12。"}, {"title": "求 x", "prompt": "解 3x＋6＝2x＋12，x 等於多少？", "type": "num", "ans": "6", "traps": [["18", "＋6 移到右邊要變號，是 12＋6 還是 12−6？"]], "hint": "3x−2x＝12−6。", "show": "3x-2x=12-6", "cue": "＋2x → −2x，＋6 → −6", "desc": "x＝6。檢驗：左邊 6/2＋1＝4，右邊 6/3＋2＝4，相等。"}]}, "3-2-13": {"id": "3-2-13", "name": "分子要加括號", "q": "解方程式 $(x+1)/4=(x-2)/3$。", "check": {"kind": "eq", "eq": "(x+1)/4=(x-2)/3", "sol": "11"}, "steps": [{"title": "左邊乘以 12", "prompt": "4 和 3 的最小公倍數是 12。兩邊同乘以 12，左邊會變成什麼？", "type": "expr", "ans": "3(x+1)", "traps": [["3x+1", "分子 x＋1 要整個乘以 3，1 也要乘到。"]], "hint": "12÷4＝3，分子 x＋1 要整個加括號。", "show": "12*(x+1)/4=3(x+1)", "desc": "左邊：3(x＋1)。分子是一個整體，要加括號。"}, {"title": "右邊乘以 12", "prompt": "右邊會變成什麼？", "type": "expr", "ans": "4(x-2)", "traps": [["4x-2", "分子 x−2 要整個乘以 4，−2 也要乘到。"]], "hint": "12÷3＝4，分子 x−2 要整個加括號。", "show": "12*(x-2)/3=4(x-2)", "desc": "右邊：4(x−2)。"}, {"title": "求 x", "prompt": "解 3(x＋1)＝4(x−2)，x 等於多少？", "type": "num", "ans": "11", "traps": [["5", "去括號後是 3x＋3＝4x−8。移項時 −8 要變號，3 和 8 要相加還是相減？"], ["-11", "3＋8＝4x−3x，x 是正還是負？"]], "hint": "3x＋3＝4x−8，再移項。", "show": "3x+3=4x-8, 3+8=4x-3x, x=11", "desc": "x＝11。檢驗：左邊 12/4＝3，右邊 9/3＝3，相等。"}]}, "3-3-9": {"id": "3-3-9", "name": "數字問題", "q": "某數的 3 倍加上 8，等於某數的 5 倍減去 12。某數是多少？", "set": "設某數為 $x$。", "answer": "某數是 10", "check": {"kind": "eq", "eq": "3x+8=5x-12", "sol": "10", "ok": true}, "steps": [{"title": "前半句", "prompt": "「某數的 3 倍加上 8」用 x 怎麼寫？", "type": "expr", "ans": "3x+8", "traps": [["3(x+8)", "是先乘 3 再加 8，還是先加 8 再乘 3？"]], "hint": "某數的 3 倍是 3x。", "show": "3x+8", "desc": ""}, {"title": "後半句", "prompt": "「某數的 5 倍減去 12」用 x 怎麼寫？", "type": "expr", "ans": "5x-12", "traps": [["12-5x", "是 5x 減 12，還是 12 減 5x？"]], "hint": "某數的 5 倍是 5x。", "show": "5x-12", "desc": ""}, {"title": "列出方程式", "prompt": "兩個說法相等，請列出方程式。", "type": "eq", "ans": "3x+8=5x-12", "traps": [], "hint": "前半句＝後半句。", "show": "3x+8=5x-12", "desc": ""}, {"title": "解方程式", "prompt": "x 等於多少？", "type": "num", "ans": "10", "traps": [["2", "−12 移到左邊要變號，8 和 12 要相加還是相減？"], ["-10", "8＋12＝5x−3x，x 是正還是負？"]], "hint": "8＋12＝5x−3x。", "show": "8+12=5x-3x, 2x=20, x=10", "desc": "x＝10。檢查：3×10＋8＝38，5×10−12＝38。"}]}, "3-3-1": {"id": "3-3-1", "name": "年齡的倍數", "q": "爸爸今年 44 歲，兒子今年 12 歲。幾年後，爸爸的年齡會是兒子的 3 倍？", "set": "設 $x$ 年後，爸爸的年齡是兒子的 3 倍。", "answer": "4 年後", "check": {"kind": "eq", "eq": "44+x=3(12+x)", "sol": "4", "ok": true}, "steps": [{"title": "爸爸的年齡", "prompt": "x 年後，爸爸幾歲？", "type": "expr", "ans": "44+x", "traps": [["44", "過了 x 年，爸爸也長大了喔。"]], "hint": "今年 44 歲，再過 x 年。", "show": "44+x", "desc": ""}, {"title": "兒子的年齡", "prompt": "x 年後，兒子幾歲？", "type": "expr", "ans": "12+x", "traps": [["12", "過了 x 年，兒子也長大了喔。兩個人都要加。"]], "hint": "今年 12 歲，再過 x 年。", "show": "12+x", "desc": ""}, {"title": "列出方程式", "prompt": "「爸爸的年齡是兒子的 3 倍」，請列出方程式。", "type": "eq", "ans": "44+x=3(12+x)", "traps": [["44+x=3*12+x", "兒子的年齡 12＋x 要整個乘以 3，記得加括號。"], ["3(44+x)=12+x", "是誰的 3 倍？爸爸和兒子，誰的年齡比較大？"], ["44+x=3*12", "x 年後兒子的年齡也要加 x 喔。"]], "hint": "爸爸的年齡＝3×(兒子的年齡)。", "show": "44+x=3(12+x)", "desc": ""}, {"title": "解方程式", "prompt": "解方程式，x 等於多少？", "type": "num", "ans": "4", "traps": [], "hint": "44＋x＝36＋3x，再移項。", "show": "44+x=36+3x, 8=2x, x=4", "desc": "x＝4。檢查：4 年後爸爸 48 歲、兒子 16 歲，48＝3×16。"}]}, "3-3-2": {"id": "3-3-2", "name": "筆記本與原子筆", "q": "筆記本一本比原子筆一枝貴 15 元。買 2 本筆記本和 5 枝原子筆，一共 170 元。原子筆一枝幾元？", "set": "設原子筆一枝 $x$ 元。", "answer": "原子筆一枝 20 元", "check": {"kind": "eq", "eq": "2(x+15)+5x=170", "sol": "20", "ok": true}, "steps": [{"title": "筆記本的價錢", "prompt": "筆記本一本幾元？用 x 表示。", "type": "expr", "ans": "x+15", "traps": [["x-15", "筆記本比較貴，是加 15 還是減 15？"], ["15x", "「貴 15 元」是多 15 元，還是 15 倍？"]], "hint": "比原子筆貴 15 元。", "show": "x+15", "desc": "筆記本一本 (x＋15) 元。"}, {"title": "列出方程式", "prompt": "2 本筆記本加上 5 枝原子筆一共 170 元，請列出方程式。", "type": "eq", "ans": "2(x+15)+5x=170", "traps": [["2x+15+5x=170", "2 本筆記本，每一本都是 x＋15，要加括號。"]], "hint": "2×(筆記本的價錢)＋5×(原子筆的價錢)＝170。", "show": "2(x+15)+5x=170", "desc": ""}, {"title": "解方程式", "prompt": "解方程式，x 等於多少？", "type": "num", "ans": "20", "traps": [], "hint": "去括號：2x＋30＋5x＝170。", "show": "7x+30=170, 7x=140, x=20", "desc": "x＝20。檢查：筆記本 35 元，2×35＋5×20＝170。"}]}, "3-3-3": {"id": "3-3-3", "name": "雞兔同籠", "q": "籠子裡有雞和兔子共 20 隻，腳一共有 56 隻。兔子有幾隻？", "set": "設兔子有 $x$ 隻。", "answer": "兔子有 8 隻", "check": {"kind": "eq", "eq": "4x+2(20-x)=56", "sol": "8", "ok": true}, "steps": [{"title": "雞有幾隻", "prompt": "雞有幾隻？用 x 表示。", "type": "expr", "ans": "20-x", "traps": [["x-20", "雞的隻數是總數減兔子，還是兔子減總數？"], ["20", "20 隻是雞和兔子加起來，不只是雞。"]], "hint": "總數 20 隻，扣掉兔子的 x 隻。", "show": "20-x", "desc": "雞有 (20−x) 隻。"}, {"title": "列出方程式", "prompt": "兔子 4 隻腳、雞 2 隻腳，腳一共 56 隻。請列出方程式。", "type": "eq", "ans": "4x+2(20-x)=56", "traps": [["2x+4(20-x)=56", "x 代表兔子。每隻兔子有幾隻腳？每隻雞呢？"]], "hint": "兔腳＋雞腳＝56。", "show": "4x+2(20-x)=56", "desc": ""}, {"title": "解方程式", "prompt": "解方程式，x 等於多少？", "type": "num", "ans": "8", "traps": [["12", "這是兔子的隻數嗎？題目設 x 是兔子，再算一次。"]], "hint": "去括號：4x＋40−2x＝56。", "show": "2x+40=56, 2x=16, x=8", "desc": "x＝8。檢查：兔 8 隻、雞 12 隻，4×8＋2×12＝56。"}]}, "3-3-4": {"id": "3-3-4", "name": "騎車去、走路回", "q": "小安從家騎腳踏車到學校，每分鐘騎 200 公尺；放學走路回家，每分鐘走 80 公尺。來回一共花了 28 分鐘。家到學校有多少公尺？", "set": "設家到學校有 $x$ 公尺。", "answer": "1600 公尺", "check": {"kind": "eq", "eq": "x/200+x/80=28", "sol": "1600", "ok": true}, "steps": [{"title": "去程時間", "prompt": "騎車到學校花了幾分鐘？用 x 表示。", "type": "expr", "ans": "x/200", "traps": [["200x", "時間＝距離÷速率，還是距離×速率？"]], "hint": "時間＝距離÷速率。", "show": "x/200", "desc": "去程花 x/200 分鐘。"}, {"title": "回程時間", "prompt": "走路回家花了幾分鐘？用 x 表示。", "type": "expr", "ans": "x/80", "traps": [["80x", "時間＝距離÷速率。"]], "hint": "時間＝距離÷速率。", "show": "x/80", "desc": "回程花 x/80 分鐘。"}, {"title": "列出方程式", "prompt": "來回一共 28 分鐘，請列出方程式。", "type": "eq", "ans": "x/200+x/80=28", "traps": [], "hint": "去程時間＋回程時間＝28。", "show": "x/200+x/80=28", "desc": ""}, {"title": "去分母", "prompt": "200 和 80 的最小公倍數是 400。兩邊同乘以 400，整理後 7x 等於多少？", "type": "num", "ans": "11200", "traps": [["28", "右邊的 28 也要乘以 400 喔。"]], "hint": "400×(x/200)＝2x，400×(x/80)＝5x，右邊 400×28＝？", "show": "2x+5x=11200", "desc": "7x＝11200。"}, {"title": "求 x", "prompt": "x 等於多少？", "type": "num", "ans": "1600", "traps": [], "hint": "11200÷7＝？", "show": "x=11200÷7=1600", "desc": "x＝1600。檢查：去程 8 分鐘、回程 20 分鐘，共 28 分鐘。"}]}, "3-3-10": {"id": "3-3-10", "name": "面對面相遇", "q": "甲、乙兩地相距 1800 公尺。小美和小華同時從兩地出發，面對面走過來。小美每分鐘走 70 公尺，小華每分鐘走 80 公尺。幾分鐘後兩人會相遇？", "set": "設 $x$ 分鐘後兩人相遇。", "answer": "12 分鐘後相遇", "check": {"kind": "eq", "eq": "70x+80x=1800", "sol": "12", "ok": true}, "steps": [{"title": "小美走的路", "prompt": "x 分鐘內，小美走了幾公尺？", "type": "expr", "ans": "70x", "traps": [["70+x", "距離＝速率×時間，是相乘還是相加？"]], "hint": "距離＝速率×時間。", "show": "70x", "desc": ""}, {"title": "小華走的路", "prompt": "x 分鐘內，小華走了幾公尺？", "type": "expr", "ans": "80x", "traps": [["80+x", "距離＝速率×時間。"]], "hint": "距離＝速率×時間。", "show": "80x", "desc": ""}, {"title": "列出方程式", "prompt": "相遇時，兩人走的路合起來是多少？請列出方程式。", "type": "eq", "ans": "70x+80x=1800", "traps": [["80x-70x=1800", "面對面走過來，兩人走的路是加起來，還是相減？"]], "hint": "小美走的路＋小華走的路＝兩地距離。", "show": "70x+80x=1800", "desc": ""}, {"title": "解方程式", "prompt": "x 等於多少？", "type": "num", "ans": "12", "traps": [], "hint": "150x＝1800。", "show": "150x=1800, x=12", "desc": "x＝12。檢查：70×12＋80×12＝840＋960＝1800。"}]}, "3-3-5": {"id": "3-3-5", "name": "發鉛筆", "q": "老師發鉛筆給學生。每人發 3 枝，會多出 8 枝；每人發 4 枝，會少 5 枝。學生有幾人？", "set": "設學生有 $x$ 人。", "answer": "學生有 13 人（鉛筆 47 枝）", "check": {"kind": "eq", "eq": "3x+8=4x-5", "sol": "13", "ok": true}, "steps": [{"title": "第一種發法", "prompt": "用「每人 3 枝，多 8 枝」表示鉛筆總數。", "type": "expr", "ans": "3x+8", "traps": [["3x-8", "多出 8 枝，鉛筆總數比 3x 多還是少？"]], "hint": "發出去的 3x 枝，再加上剩下的。", "show": "3x+8", "desc": "鉛筆總數是 3x＋8。"}, {"title": "第二種發法", "prompt": "用「每人 4 枝，少 5 枝」表示鉛筆總數。", "type": "expr", "ans": "4x-5", "traps": [["4x+5", "少 5 枝代表鉛筆不夠發，總數比 4x 多還是少？"]], "hint": "要發 4x 枝，但不夠 5 枝。", "show": "4x-5", "desc": "鉛筆總數是 4x−5。"}, {"title": "列出方程式", "prompt": "鉛筆總數不變，請列出方程式。", "type": "eq", "ans": "3x+8=4x-5", "traps": [["3x-8=4x+5", "「多出」和「不夠」的正負號，再對照一次。"]], "hint": "兩種算法算的都是鉛筆總數。", "show": "3x+8=4x-5", "desc": ""}, {"title": "解方程式", "prompt": "解方程式，x 等於多少？", "type": "num", "ans": "13", "traps": [["3", "−5 移到左邊要變號，8 和 5 是相加還是相減？"]], "hint": "8＋5＝4x−3x。", "show": "8+5=4x-3x, x=13", "desc": "x＝13。檢查：3×13＋8＝47，4×13−5＝47。"}]}, "3-3-6": {"id": "3-3-6", "name": "打折再降價", "q": "一件外套先打八折，再便宜 100 元，最後賣 700 元。外套的原價是多少元？", "set": "設外套原價 $x$ 元。", "answer": "原價 1000 元", "check": {"kind": "eq", "eq": "0.8x-100=700", "sol": "1000", "ok": true}, "steps": [{"title": "打八折", "prompt": "打八折之後是多少元？用 x 表示。", "type": "expr", "ans": "0.8x", "traps": [["0.2x", "打八折是付原價的八成，還是少掉八成？"], ["8x", "八折是原價的十分之八，寫成小數是多少？"]], "hint": "八折＝原價×0.8。", "show": "0.8x", "desc": "打八折後是 0.8x 元。"}, {"title": "列出方程式", "prompt": "再便宜 100 元後是 700 元，請列出方程式。", "type": "eq", "ans": "0.8x-100=700", "traps": [["0.8(x-100)=700", "是先打折再便宜 100，還是先便宜 100 再打折？"]], "hint": "打折後的價錢−100＝700。", "show": "0.8x-100=700", "desc": ""}, {"title": "解方程式", "prompt": "解方程式，x 等於多少？", "type": "num", "ans": "1000", "traps": [["750", "−100 移到右邊要變號，是 700＋100 還是 700−100？"]], "hint": "0.8x＝800。", "show": "0.8x=800, x=800÷0.8=1000", "desc": "x＝1000。檢查：1000×0.8＝800，800−100＝700。"}]}, "3-3-7": {"id": "3-3-7", "name": "三個連續整數", "q": "三個連續整數的和是 87，最小的數是多少？", "set": "設最小的數是 $x$。", "answer": "最小的數是 28（三數是 28、29、30）", "check": {"kind": "eq", "eq": "x+(x+1)+(x+2)=87", "sol": "28", "ok": true}, "steps": [{"title": "中間的數", "prompt": "中間的數是多少？用 x 表示。", "type": "expr", "ans": "x+1", "traps": [["2x", "連續整數是一個比一個多 1，還是多一倍？"]], "hint": "連續整數一個比一個多 1。", "show": "x+1", "desc": "中間的數是 x＋1。"}, {"title": "最大的數", "prompt": "最大的數是多少？用 x 表示。", "type": "expr", "ans": "x+2", "traps": [["x+1", "最大的數比中間的數再多 1，比最小的數多幾？"]], "hint": "比中間的數再多 1。", "show": "x+2", "desc": "最大的數是 x＋2。"}, {"title": "列出方程式", "prompt": "三數的和是 87，請列出方程式。", "type": "eq", "ans": "x+(x+1)+(x+2)=87", "traps": [], "hint": "三個數加起來＝87。", "show": "x+(x+1)+(x+2)=87", "desc": ""}, {"title": "解方程式", "prompt": "解方程式，x 等於多少？", "type": "num", "ans": "28", "traps": [["29", "這是中間的數嗎？題目問的是最小的數。"], ["30", "3x＋3＝87，＋3 移到右邊要變號喔。"]], "hint": "3x＋3＝87。", "show": "3x+3=87, 3x=84, x=28", "desc": "x＝28。檢查：28＋29＋30＝87。"}]}, "3-3-8": {"id": "3-3-8", "name": "這個解合理嗎", "q": "某班男生比女生多 3 人，全班共 30 人。女生有幾人？", "set": "設女生有 $x$ 人。", "answer": "解出 x＝13.5 不是整數，人數不合理，題目的條件不可能同時成立。", "check": {"kind": "eq", "eq": "x+(x+3)=30", "sol": "27/2", "ok": false}, "steps": [{"title": "男生人數", "prompt": "男生有幾人？用 x 表示。", "type": "expr", "ans": "x+3", "traps": [["x-3", "男生比女生多，是加 3 還是減 3？"]], "hint": "比女生多 3 人。", "show": "x+3", "desc": "男生有 (x＋3) 人。"}, {"title": "列出方程式", "prompt": "全班共 30 人，請列出方程式。", "type": "eq", "ans": "x+(x+3)=30", "traps": [], "hint": "女生＋男生＝30。", "show": "x+(x+3)=30", "desc": ""}, {"title": "解方程式", "prompt": "解方程式，x 等於多少？", "type": "num", "ans": "13.5", "traps": [["16.5", "＋3 移到右邊要變號，是 30＋3 還是 30−3？"]], "hint": "2x＋3＝30，2x＝27。", "show": "2x+3=30, 2x=27, x=13.5", "desc": "x＝13.5。"}, {"title": "回到題目檢查", "prompt": "女生 13.5 人，這個解合理嗎？", "type": "choice", "opts": ["合理", "不合理"], "ans": "不合理", "traps": [], "hint": "人數可以是小數嗎？", "show": "", "desc": "人數一定是整數，13.5 人不合理。代表題目的條件不可能同時成立。解出答案後，一定要回到題目檢查。"}]}}, "fixed": {"3-1-9": [101, 2506, 2543], "3-1-10": [101, 138, 175], "3-1-11": [101, 2506, 2543], "3-1-1": [101, 138, 175], "3-1-2": [101, 138, 175], "3-1-3": [101, 2506, 2543], "3-1-4": [101, 138, 175], "3-1-5": [101, 2506, 2543], "3-1-6": [101, 138, 175], "3-1-7": [101, 2506, 2543], "3-1-8": [101, 2506, 2580], "3-2-11": [101, 2506, 2543], "3-2-1": [101, 138, 175], "3-2-2": [101, 2506, 2543], "3-2-3": [101, 175, 360], "3-2-4": [101, 138, 175], "3-2-5": [101, 138, 175], "3-2-6": [101, 2506, 2543], "3-2-7": [101, 2506, 2543], "3-2-12": [101, 2506, 2543], "3-2-8": [101, 2506, 2543], "3-2-9": [101, 2506, 2580], "3-2-10": [101, 2506, 2543], "3-2-13": [101, 2506, 2543], "3-3-9": [101, 138, 212], "3-3-1": [101, 138, 2506], "3-3-2": [101, 138, 175], "3-3-3": [101, 2506, 2543], "3-3-4": [101, 138, 2506], "3-3-10": [101, 2506, 2543], "3-3-5": [101, 138, 175], "3-3-6": [101, 138, 175], "3-3-7": [101, 138, 2506], "3-3-8": [101, 138, 212]}}</script>
 <script>
 /* ===== 設定：本機影片資料夾（相對於這個網頁檔），與線上連結 ===== */
 const CONFIG={
@@ -3186,19 +380,37 @@ function openSpecial(k){
   cur={special:k};showSec();
   const X=D[k];
   $('#sectitle').textContent=X.title;renderJump();
-  $('#tabs').innerHTML='';$('#tabs').style.display='none';$('#panel').style.left='24px';
+  $('#tabs').innerHTML='';$('#tabs').style.display='none';$('#panel').classList.add('sp');
   renderTab();location.hash=k;
 }
 function openSec(i,t){cur=D.sections[i];tab=t??(+localStorage.getItem('eq7-lv-'+cur.id)||0);
-  showSec();$('#tabs').style.display='';$('#panel').style.left='';
+  showSec();$('#tabs').style.display='';$('#panel').classList.remove('sp');
   $('#sectitle').innerHTML=`<small>${cur.id}</small>${esc(cur.title)}`;renderJump();
-  renderNav();renderTab();location.hash=cur.id;}
+  step=+localStorage.getItem(stepKey())||1;pg=0;renderNav();renderTab();location.hash=cur.id;}
 function renderNav(){
   const S=cur;
-  $('#tabs').innerHTML=`<button class="tab" role="tab" type="button" data-tab="0"><b>▶</b><span>開頭<small>整節旁白課程與本節地圖</small></span></button>`+
-   S.levels.map((L,k)=>{const d=L.probs.filter(id=>DONE[id]).length;return `<button class="tab" role="tab" type="button" data-tab="${k+1}"><b>${k+1}</b><span>第 ${k+1} 關　${esc(L.name)}<small>${d?`步驟練習 ${d}／${L.probs.length} 題完成`:`步驟練習 ${L.probs.length} 題`}</small></span></button>`}).join('');
+  const lv=`<div class="lvsel" role="tablist" aria-label="切換關卡"><button type="button" role="tab" data-tab="0" aria-selected="${tab===0}">開頭</button>`+
+   S.levels.map((L,k)=>{const all=L.probs.every(id=>DONE[id]);return `<button type="button" role="tab" data-tab="${k+1}" aria-selected="${tab===k+1}" title="第 ${k+1} 關　${esc(L.name)}">第 ${k+1} 關${all?'<span class="ck" aria-label="步驟練習完成">✓</span>':''}</button>`}).join('')+'</div>';
+  let st='';
+  if(tab>0){const L=S.levels[tab-1],key=S.id+'-L'+tab,c=chkSync(key,S.unit)||{},v=vItems(S,L),vs=v.filter(x=>!x.opt&&x.seen).length,vn=v.filter(x=>!x.opt).length,dn=L.probs.filter(id=>DONE[id]).length,unl=dn===L.probs.length&&c.done;
+    const lab=[['看觀念',vn?`<small class="${vs===vn?'ok':''}">${vs===vn?'✓':vs+'／'+vn}</small>`:''],['步驟練習',`<small class="${dn===L.probs.length?'ok':''}">${dn===L.probs.length?'✓':dn+'／'+L.probs.length}</small>`],['小檢核',c.done?'<small class="ok">✓</small>':''],['依迷思補救',unl?'':'<small aria-label="還沒解鎖">🔒</small>']];
+    st=`<div class="stps" role="tablist" aria-label="學習步驟">${lab.map(([t,m],i)=>`<button class="stp" type="button" role="tab" data-step="${i+1}" aria-selected="${step===i+1}"><b>${i+1}</b>${t}${m}</button>`).join('')}</div>`;}
+  $('#tabs').innerHTML=lv+st;
 }
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=+b.dataset.tab;localStorage.setItem('eq7-lv-'+cur.id,tab);renderTab()}});
+let step=1,pg=0,chkOpened=0;
+const stepKey=()=>'eq7-st-'+cur.id+'-'+tab;
+function setTab(t){tab=t;localStorage.setItem('eq7-lv-'+cur.id,tab);step=+localStorage.getItem(stepKey())||1;pg=0;renderNav();renderTab()}
+function setStep(n){step=n;localStorage.setItem(stepKey(),n);pg=0;renderNav();renderTab()}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data-step]');if(!b)return;if(b.dataset.tab!==undefined)setTab(+b.dataset.tab);else setStep(+b.dataset.step)});
+/* 看過的影片與課程段落（只存在這台裝置） */
+const SEEN=JSON.parse(localStorage.getItem('eq7-seen')||'{}');
+const markSeen=k=>{SEEN[k]=1;localStorage.setItem('eq7-seen',JSON.stringify(SEEN))};
+function vItems(S,L){
+  const a=L.beats.map(b=>({k:'b:'+S.course+':'+b[0],ty:'課程段落',t:b[1],beat:b[0]}));
+  const sh=L.shorts.map(id=>({k:'v:'+id,ty:'短片',t:VID[id].t,vid:id,opt:/^h-/.test(id)}));
+  const out=a.concat(sh.filter(x=>!x.opt),sh.filter(x=>x.opt));
+  out.forEach(x=>x.seen=!!SEEN[x.k]);return out;
+}
 $('#back').addEventListener('click',()=>{cur=null;setTimeout(()=>TRK.where(),0);$('#sec').classList.remove('on');$('#home').classList.add('on');history.replaceState(null,'',location.pathname);renderCards()});
 function vbtn(id,cls){
   const v=VID[id],r=vid(v);
@@ -3214,7 +426,16 @@ function vrow(id){
 }
 const lessonUrl=(S,beat)=>CONFIG.lessonsBase+S.course+'/'+(beat?`?beat=${beat}`:'');
 function probRows(S,L){
-  return L.probs.map((id,n)=>{const it=ITEMS[id];return `<div class="prob" id="p-${id}"><div class="q"><span class="num">${n+1}.</span>${rich(it.q)}</div>${DONE[id]?'<span class="done">✓ 完成</span>':''}<button class="btn" type="button" data-prac="${id}">步驟練習</button><button class="btn ghost" type="button" data-sol="${id}">詳解</button></div>`}).join('');
+  return L.probs.map((id,n)=>{const it=ITEMS[id],x=XTR[id];return `<div class="prob" id="p-${id}"><div class="q"><span class="num">${n+1}.</span>${rich(it.q)}</div>${DONE[id]?'<span class="done">✓ 完成</span>':''}${x&&x.n?`<span class="xn">多練 ${x.n} 題</span>`:''}<button class="btn" type="button" data-prac="${id}">步驟練習</button><button class="btn ghost" type="button" data-sol="${id}">詳解</button><button class="btn ghost" type="button" data-more="${id}" title="同一種題型，再練一題">＋ 多練一題</button></div>`}).join('');
+}
+/* 題目太多放不下時分頁（不捲動） */
+function paginate(box,pager){
+  const rows=[...box.children];if(!rows.length)return;
+  const H=box.clientHeight;const pages=[];let start=0,top=rows[0].offsetTop;
+  rows.forEach((r,i)=>{if(r.offsetTop+r.offsetHeight-top>H&&i>start){pages.push([start,i]);start=i;top=r.offsetTop}});pages.push([start,rows.length]);
+  if(pages.length<2){pager.innerHTML='';return}
+  pg=Math.min(pg,pages.length-1);const [a,b]=pages[pg];rows.forEach((r,i)=>r.style.display=i>=a&&i<b?'':'none');
+  pager.innerHTML=`<button class="btn ghost" type="button" data-pg="-1"${pg?'':' disabled'}>‹ 上一頁</button>第 ${pg+1}／${pages.length} 頁<button class="btn ghost" type="button" data-pg="1"${pg<pages.length-1?'':' disabled'}>下一頁 ›</button>`;
 }
 /* ---------- 小檢核結果（形成性檢核系統的自主練習與本頁同網域，交卷紀錄存在同一個 localStorage） ---------- */
 const CHK=JSON.parse(localStorage.getItem('eq7-chk')||'{}'); // {S-L: {u, n0, open, done, mis:[], n, ok, manual}}
@@ -3229,7 +450,7 @@ const remTable=rows=>`<table class="rem"><thead><tr><th style="width:240px">迷�
 function remedyHtml(S,L,k){
   const key=S.id+'-L'+k,c=chkSync(key,S.unit)||{},dn=L.probs.filter(id=>DONE[id]).length,stepOK=dn===L.probs.length;
   if(!stepOK||!c.done){
-    return `<div class="lock">做完上面的步驟練習和小檢核，這裡會只列出<b>你</b>需要補救的地方。<ul>
+    return `<div class="lock">做完 ② 步驟練習和 ③ 小檢核，這裡會只列出<b>你</b>需要補救的地方。<ul>
       <li class="${stepOK?'ok':''}"><b>${stepOK?'✓':'○'}</b>② 步驟練習：${dn}／${L.probs.length} 題</li>
       <li class="${c.done?'ok':''}"><b>${c.done?'✓':'○'}</b>③ 小檢核：${c.done?'已交卷':c.open?'做完記得按「交卷」，再關掉視窗':'還沒做'}</li></ul>
       ${c.open&&!c.done?`<div class="fallback">已經交卷了，這裡還沒更新？（例如用老師的課堂場次作答）<button class="btn ghost" type="button" data-chkman="${key}">我做完小檢核了</button></div>`:''}</div>`;
@@ -3240,7 +461,7 @@ function remedyHtml(S,L,k){
   if(c.manual)return `<p class="note">${c.open?'（重做的小檢核交卷後，這裡會更新。）':''}沒有讀到小檢核的作答紀錄，請對照小檢核結果裡的迷思，找到對應的那一列。</p>${remTable(L.remedy)}`;
   const score=(c.open?'（重做的小檢核交卷後，這裡會更新。）':'')+(c.n?`小檢核 ${c.ok}／${c.n} 題答對。`:'');
   if(!own.length&&!other.length){
-    const nx=k<S.levels.length?`<button class="btn" type="button" data-go="${k+1}" style="margin-left:10px">前往第 ${k+1} 關 ›</button>`:'';
+    const nx='';
     return `<div class="good">✓ ${score}${c.ok<c.n?'答錯的題目沒有對應到常見迷思，可以回到 ② 再做一次答錯的類型。':'沒有出現常見迷思，可以進下一關。'}${nx}</div>${all}`;
   }
   return `<p class="note">${score}你的作答出現了下面${own.length+other.length>1?'這幾個':'這個'}迷思，照右邊的影片和練習補救：</p>${remTable(own.concat(other))}${all}`;
@@ -3250,43 +471,61 @@ function renderTab(){
   if(cur.special){
     const X=D[cur.special];
     P.innerHTML=`<h2>${esc(X.title)}</h2><p class="tip">${esc(X.tip)}</p>`+
-     (X.shorts?`<div class="rows">${X.shorts.map(vrow).join('')}</div>`:X.groups.map(([t,ids])=>`<div class="blk"><h3>${esc(t)}</h3><div class="rows">${ids.map(vrow).join('')}</div></div>`).join(''));
+     (X.shorts?`<div class="rows">${X.shorts.map(vrow).join('')}</div>`:`<div class="sgrid">${X.groups.map(([t,ids])=>`<div class="blk"><h3>${esc(t)}</h3><div class="rows">${ids.map(vrow).join('')}</div></div>`).join('')}</div>`);
     return;
   }
   const S=cur;
-  document.querySelectorAll('.tab').forEach((b,k)=>b.setAttribute('aria-selected',k===tab));
   if(tab===0){
     P.innerHTML=`<h2>${S.id} ${esc(S.title)}：開頭</h2><p class="tip">${esc(S.tip)}</p>
-     <div class="blk"><h3>整節旁白課程</h3><p class="note">動畫＋旁白＋隨堂練習，約 8～9 分鐘，適合第一次學。需要網路。</p><a class="btn" href="${lessonUrl(S,0)}" target="_blank" rel="noopener">開啟 ${S.id} 旁白課程</a></div>
-     <div class="blk"><h3>本節三關</h3><div class="rows">${S.levels.map((L,k)=>`<div class="row"><div class="t">第 ${k+1} 關　${esc(L.name)}<small>旁白段落：${L.beats.map(b=>esc(b[1])).join('、')}</small></div><button class="btn ghost" type="button" data-go="${k+1}">進入第 ${k+1} 關</button></div>`).join('')}</div></div>`;
+     <div class="two"><div class="blk"><h3>整節旁白課程</h3><p class="note">動畫＋旁白＋隨堂練習，約 8～9 分鐘，適合第一次學。需要網路。</p><a class="btn" href="${lessonUrl(S,0)}" target="_blank" rel="noopener">開啟 ${S.id} 旁白課程</a></div>
+     <div class="blk"><h3>本節三關</h3><div class="rows">${S.levels.map((L,k)=>`<div class="row"><div class="t">第 ${k+1} 關　${esc(L.name)}</div><button class="btn ghost" type="button" data-go="${k+1}">進入第 ${k+1} 關</button></div>`).join('')}</div></div></div>`;
     return;
   }
-  const L=S.levels[tab-1],segName=L.name;
-  P.innerHTML=`<h2>第 ${tab} 關　${esc(L.name)}</h2><p class="tip">照 ① 到 ④ 做；小檢核都對了，就進下一關。</p>
-   <div class="blk"><h3><b>1</b>看觀念</h3><p class="note">旁白課程直接從這一段開始播（播完會繼續往下，看完這幾段就可以按暫停）。</p>
-    <div class="acts2">${L.beats.map((b,k)=>`<a class="${k?'chip':'btn'}" href="${lessonUrl(S,b[0])}" target="_blank" rel="noopener">${k?'':'▶ '}${esc(b[1])}</a>`).join('')}</div>
-    ${L.shorts.length?`<p class="note" style="margin-top:12px">短片：</p><div class="acts2">${L.shorts.map(id=>vbtn(id,'chip v')).join('')}</div>`:''}</div>
-   <div class="blk"><h3><b>2</b>步驟練習</h3><p class="note">每一步先想一想、自己填答案，答對才看到下一步。</p>${probRows(S,L)}</div>
-   <div class="blk"><h3><b>3</b>小檢核</h3><p class="note">用形成性檢核系統「${S.unit}」裡的這一段：<b>${esc(segName)}</b>。需要網路。</p>
-    <div class="two"><div class="box"><h3>學生：自主練習</h3><p>選「${S.unit}」，在「想練哪些概念？」只勾「${esc(segName)}」，做 5 題。</p><button class="btn" type="button" data-chk="${S.id}-L${tab}">開啟自主練習</button></div>
-    <div class="box"><h3>老師：開課堂場次</h3><p>已帶入單元；在題目清單只勾「${esc(segName)}」的題目，再建立場次。</p><a data-ext class="btn" href="${CONFIG.formativeTeacher}route-a.html?unit=${encodeURIComponent(S.unit)}&n=5" target="_blank" rel="noopener">在新分頁開啟並帶入 ${S.unit}</a></div></div></div>
-   <div class="blk"><h3><b>4</b>依迷思補救</h3>${remedyHtml(S,L,tab)}</div>`;
+  const L=S.levels[tab-1],segName=L.name,NM=['看觀念','步驟練習','小檢核','依迷思補救'];
+  const nxt=step<4?`<button class="btn ghost" type="button" data-step="${step+1}">下一步：${step+1} ${NM[step]} ›</button>`:(tab<S.levels.length?`<button class="btn ghost" type="button" data-go="${tab+1}">前往第 ${tab+1} 關 ›</button>`:'');
+  const head=`<div class="ph"><h2>第 ${tab} 關　${esc(L.name)}<span style="color:var(--sub);font-weight:400">｜${step} ${NM[step-1]}</span></h2>${nxt}</div>`;
+  if(step===1){
+    const v=vItems(S,L),nx=v.find(x=>!x.seen&&!x.opt);
+    P.innerHTML=head+`<p class="tip">照編號從 1 開始看。「課程段落」是旁白課程裡的一段，看完這段按右上角 × 回來；「短片」約半分鐘；標「選看」的有空再看。</p>
+     <div class="vlist${v.length>5?' c2':''}">${v.map((x,i)=>{const miss=x.vid&&(VID[x.vid].pending||!vid(VID[x.vid]));
+       return `<button class="vi${x.seen?' seen':''}${x===nx?' next':''}${miss?' off':''}" type="button" data-vi="${i}"${miss?' disabled':''}><span class="no">${i+1}</span><span class="ty${x.opt?' o':x.vid?' s':''}">${x.opt?'選看':x.ty}</span><span class="tt">${esc(x.t)}</span><span class="st">${miss?(SRC==='online'?'線上版尚未上傳':'沒有本機檔'):x.seen?'✓ 看過':x===nx?'下一支 ▶':'▶'}</span></button>`}).join('')}</div>`;
+    return;
+  }
+  if(step===2){
+    P.innerHTML=head+`<p class="tip">每一步先想一想、自己填答案，答對才看到下一步。想再練同一種題型，按「＋ 多練一題」。</p><div class="plist" id="plist">${probRows(S,L)}</div><div class="pager" id="pager"></div>`;
+    const box=$('#plist');box.style.height=(P.clientHeight-box.offsetTop-80)+'px';box.style.overflow='hidden';paginate(box,$('#pager'));
+    return;
+  }
+  if(step===3){
+    P.innerHTML=head+`<p class="tip">用形成性檢核系統「${S.unit}」裡的這一段：<b>${esc(segName)}</b>。需要網路。</p>
+    <div class="two"><div class="box"><h3>學生：自主練習</h3><p>選「${S.unit}」，在「想練哪些概念？」只勾「${esc(segName)}」，做 5 題，做完按「交卷」再關掉視窗。</p><button class="btn" type="button" data-chk="${S.id}-L${tab}">開啟自主練習</button></div>
+    <div class="box"><h3>老師：開課堂場次</h3><p>已帶入單元；在題目清單只勾「${esc(segName)}」的題目，再建立場次。</p><a data-ext class="btn" href="${CONFIG.formativeTeacher}route-a.html?unit=${encodeURIComponent(S.unit)}&n=5" target="_blank" rel="noopener">在新分頁開啟並帶入 ${S.unit}</a></div></div>`;
+    return;
+  }
+  P.innerHTML=head+remedyHtml(S,L,tab);
 }
 $('#panel').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.play)playVideo(b.dataset.play,b.dataset.title,b.dataset.kind);
   if(b.dataset.prac)openPractice(b.dataset.prac,false);
-  if(b.dataset.chk){const key=b.dataset.chk,c=CHK[key]||{};CHK[key]={...c,u:cur.unit,n0:faHist(cur.unit).length,open:true,t:Date.now()};saveChk();
+  if(b.dataset.chk){const key=b.dataset.chk,c=CHK[key]||{};CHK[key]={...c,u:cur.unit,n0:faHist(cur.unit).length,open:true,t:Date.now()};saveChk();chkOpened=1;
     openFrame(CONFIG.formativePractice,cur.id+' 第 '+tab+' 關｜小檢核（自主練習）');return}
   if(b.dataset.chkman){const c=CHK[b.dataset.chkman];if(c){c.done=true;c.open=false;c.manual=true;saveChk()}renderTab();return}
   if(b.dataset.sol)openPractice(b.dataset.sol,true);
-  if(b.dataset.go){tab=+b.dataset.go;localStorage.setItem('eq7-lv-'+cur.id,tab);renderTab()}
+  if(b.dataset.go){setTab(+b.dataset.go);return}
+  if(b.dataset.step){setStep(+b.dataset.step);return}
+  if(b.dataset.pg){pg+=+b.dataset.pg;renderTab();return}
+  if(b.dataset.more){openExtra(b.dataset.more);return}
+  if(b.dataset.vi!==undefined){const L=cur.levels[tab-1],x=vItems(cur,L)[+b.dataset.vi];if(!x)return;markSeen(x.k);
+    if(x.beat)openFrame(lessonUrl(cur,x.beat),`第 ${tab} 關｜${x.t}`);
+    else{const r=vid(VID[x.vid]);if(!r)return;if(r.kind==='link'){window.open(r.url,'_blank','noopener');renderNav();renderTab()}else playVideo(r.url,VID[x.vid].t,r.kind)}
+    return}
 });
 
 /* ---------- 對話框 ---------- */
 let lastFocus=null;
 function openDlg(title){lastFocus=document.activeElement;$('#dtitle').textContent=title;$('#dlg').classList.add('on');setTimeout(()=>$('#dclose').focus(),0)}
-function closeDlg(){setTimeout(()=>TRK.where(),0);const v=$('#dbody video');if(v){v.pause();v.removeAttribute('src');v.load()}$('#dlg').classList.remove('on','full');$('#dbody').innerHTML='';if(cur&&!cur.special&&tab>0){const st=$('#panel').scrollTop;renderNav();renderTab();$('#panel').scrollTop=st}lastFocus&&lastFocus.focus&&lastFocus.focus()}
+function closeDlg(){setTimeout(()=>TRK.where(),0);const v=$('#dbody video');if(v){v.pause();v.removeAttribute('src');v.load()}$('#dlg').classList.remove('on','full');$('#dbody').innerHTML='';if(cur&&!cur.special&&tab>0){if(chkOpened&&step===3){const c=chkSync(cur.id+'-L'+tab,cur.unit);if(c&&c.done){step=4;localStorage.setItem(stepKey(),4)}}chkOpened=0;renderNav();renderTab()}lastFocus&&lastFocus.focus&&lastFocus.focus()}
 $('#dclose').addEventListener('click',closeDlg);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#dlg').classList.contains('on'))closeDlg()});
 /* 站內課程／評量在框內開啟，關掉就回到原本的關卡 */
@@ -3397,12 +636,280 @@ const MI=(()=>{
   return {mount,key,value,incomplete,signInside,model:()=>JSON.parse(JSON.stringify(M))};
 })();
 
+/* ===== 加練題產生器：每種題型換數字（或情境）出新題，步驟與提示跟原題一樣的結構 ===== */
+const GEN=(()=>{
+  const R=(a,b,rng)=>a+Math.floor(rng()*(b-a+1));
+  const pick=(arr,rng)=>arr[Math.floor(rng()*arr.length)];
+  const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+  const lcm=(a,b)=>a/gcd(a,b)*b;
+  const tm=(a,v='x')=>a===0?'0':a===1?v:a===-1?'-'+v:a+v;              // 係數＋文字
+  const lin=(a,b,v='x')=>{if(a===0)return String(b);const s=tm(a,v);return b===0?s:s+(b>0?'+'+b:String(b))};
+  const sg=n=>n<0?'('+n+')':String(n);                         // 負數加括號
+  const Z=s=>String(s).replace(/-/g,'−').replace(/\+/g,'＋').replace(/\*/g,'×');  // 顯示用
+  const fr=(p,q)=>{const g=gcd(p,q);p/=g;q/=g;if(q<0){p=-p;q=-q}return q===1?String(p):p+'/'+q};
+  const st=(o)=>Object.assign({traps:[],desc:''},o);
+  const G={};
+
+  G['3-1-9']=rng=>{const a=R(2,9,rng),b=pick([1,2,3,4,5,6,7,8,9,-1,-2,-3,-4,-6],rng);
+    const A1='-x/'+a,A2=A1+(b>0?'+'+b:b);
+    return {q:`把 $x÷(-${a})${b>0?'+'+b:b}$ 用簡記的方式寫出來。`,check:{kind:'expr',orig:`x/(-${a})${b>0?'+'+b:b}`},steps:[
+      st({type:'expr',title:'除法寫成分數',prompt:`除以一個數，可以寫成分數。x÷(−${a}) 要怎麼寫？`,ans:A1,traps:[[`-${a}x`,`除以 −${a} 是乘以 −${a} 嗎？除法要寫成分數。`],[`x-${a}`,`這裡是除以 −${a}，不是減 ${a}。`]],hint:`分子是 x，分母是 −${a}，負號可以寫到分數前面。`,show:`x÷(-${a})=-x/${a}`,desc:`負號通常寫到分數前面，寫成 −x/${a}。`}),
+      st({type:'expr',title:'寫出結果',prompt:`再${b>0?'加上 '+b:'減去 '+(-b)}，簡記的結果是什麼？`,ans:A2,simp:true,traps:[[`-${a}x${b>0?'+'+b:b}`,`x÷(−${a}) 是除法，不能簡記成乘法。`],[`x/${a}${b>0?'+'+b:b}`,'除以負數，結果的正負號要留下來。']],hint:`把 −x/${a} 和 ${Z(b>0?'+'+b:b)} 寫在一起。`,show:`x÷(-${a})${b>0?'+'+b:b}=${A2}`})]}};
+
+  G['3-1-10']=rng=>{const C=pick([
+      {u:'一張電影票',m:'張',w:'電影票',e:'一份',en:'爆米花',c:[25,60],x:[200,350,10]},
+      {u:'一本筆記本',m:'本',w:'筆記本',e:'一盒',en:'彩色筆',c:[40,90],x:[30,80,5]},
+      {u:'一杯飲料',m:'杯',w:'飲料',e:'一份',en:'點心',c:[20,50],x:[35,75,5]},
+      {u:'一張門票',m:'張',w:'門票',e:'一次',en:'停車費',c:[50,100],x:[100,300,10]}],rng);
+    const n=R(3,6,rng),c=R(C.c[0]/5,C.c[1]/5,rng)*5,X=R(C.x[0]/C.x[2],C.x[1]/C.x[2],rng)*C.x[2],V=n*X+c;
+    return {q:`${C.u} $x$ 元。買 ${n} ${C.m}${C.w}，再買${C.e} ${c} 元的${C.en}，一共要付多少元？先用代數式表示，再算出 $x=${X}$ 時要付多少元。`,check:{kind:'val',expr:`${n}x+${c}`,x:String(X),val:String(V)},steps:[
+      st({type:'expr',title:`${C.w}的錢`,prompt:`${n} ${C.m}${C.w}一共幾元？用 x 表示。`,ans:`${n}x`,traps:[[`x+${n}`,`買 ${n} ${C.m}，是 ${n} 個 x，還是 x 加 ${n}？`]],hint:`一${C.m} x 元，${n} ${C.m}就是 ${n} 個 x。`,show:`${n}x`,desc:`${n} ${C.m}${C.w}是 ${n}x 元，數字寫在文字前面，乘號省略。`}),
+      st({type:'expr',title:'列出代數式',prompt:`再加上${C.en}的錢，一共要付多少元？`,ans:`${n}x+${c}`,simp:true,traps:[[`${n+c}x`,`${C.en}只買${C.e}，${c} 元和 x 有關嗎？`],[`${n}(x+${c})`,`${C.en}只買${C.e}，不是每${C.m}都配一份。`]],hint:`${C.w}的錢＋${C.en}的錢。`,show:`${n}x+${c}`,desc:`一共要付 (${n}x＋${c}) 元。`}),
+      st({type:'num',title:'代入求值',prompt:`把 x＝${X} 代入 ${n}x＋${c}，一共要付多少元？`,ans:String(V),traps:[[String(+(String(n)+X)+c),`${n}x 是 ${n} 乘以 x。代入時要寫成 ${n}×${X}，不是並排寫成 ${n}${X}。`],[String(n+X+c),`${n}x 是 ${n} 乘以 x，不是 ${n} 加 x。`]],hint:`${n}×${X}＋${c}＝？`,show:`${n}*${X}+${c}=${V}`,desc:`x＝${X} 時，一共要付 ${V} 元。`})]}};
+
+  G['3-1-11']=rng=>{const a=R(1,5,rng),b=R(1,9,rng),c=R(2,6,rng),cx=-c*a,V=b+c*a;
+    return {q:`當 $x=-${a}$ 時，求 $${b}-${c}x$ 的值。`,check:{kind:'val',expr:`${b}-${c}x`,x:String(-a),val:String(V)},steps:[
+      st({type:'num',title:`先算 ${c}x`,prompt:`把 x 換成 (−${a})，記得加括號。${c}x 等於多少？`,ans:String(cx),traps:[[String(c*a),`${c}×(−${a})，正數乘負數是正還是負？`],[String(c-a),`${c}x 是 ${c} 乘以 x，不是 ${c} 加 x。`]],hint:`${c}×(−${a})＝？`,show:`${c}*(-${a})=${cx}`,desc:`負數代入時要加括號：${c}×(−${a})＝${Z(cx)}。`}),
+      st({type:'num',title:`再算 ${b}−${c}x`,prompt:`${b}−${c}x 也就是 ${b}−(${Z(cx)})，等於多少？`,ans:String(V),traps:[[String(b-c*a),`${b} 減去 ${Z(cx)}，減去負數等於加上它的相反數。`],[String(-V),`${b}−(${Z(cx)}) 是正還是負？`]],hint:`${b}−(${Z(cx)})＝${b}＋${c*a}。`,show:`${b}-${c}*(-${a})=${b}+${c*a}=${V}`,desc:`x＝−${a} 時，${b}−${c}x＝${V}。`})]}};
+
+  G['3-1-1']=rng=>{let a,b,c,r;do{a=R(2,9,rng);b=R(2,9,rng);c=R(1,9,rng);r=a+b-c}while(r===0||r===1||r===-1);
+    return {q:`化簡 $${a}x+${b}x-${c===1?'':c}x$。`,check:{kind:'expr',orig:`${a}x+${b}x-${c}x`},steps:[
+      st({type:'num',title:'係數相加',prompt:`${a}x、${b}x、${Z(tm(-c))} 都有 x，是同類項。係數 ${a}、${b}、−${c} 加起來是多少？`,ans:String(r),traps:[[String(a+b+c),`${Z(tm(-c))} 前面是減號，它的係數是 −${c}。${a}＋${b} 之後，要加上 −${c} 還是 ${c}？`]],hint:`把係數寫成 ${a}＋${b}＋(−${c})，再算一次。`,show:`${a}x+${b}x-${c}x=(${a}+${b}-${c})x`,desc:'同類項合併時，只把係數相加，x 保留下來。'}),
+      st({type:'expr',title:'寫出結果',prompt:'所以化簡的結果是什麼？',ans:tm(r),simp:true,traps:[[String(r),'x 跑去哪裡了？合併的是係數，文字符號要保留。']],hint:`係數是 ${Z(r)}，後面要接什麼？`,show:`=${tm(r)}`,desc:`化簡結果是 ${Z(tm(r))}。`})]}};
+
+  G['3-1-2']=rng=>{const a=R(3,9,rng),c=R(1,a-1,rng),b=R(1,9,rng),d=R(1,9,rng),r=a-c,s=b+d;
+    return {q:`化簡 $${a}x+${b}-${tm(c)}+${d}$。`,check:{kind:'expr',orig:`${a}x+${b}-${c}x+${d}`},steps:[
+      st({type:'expr',title:'合併 x 項',prompt:`先找 x 的同類項：${a}x 和 −${tm(c)} 合併起來是多少？`,ans:tm(r),simp:true,traps:[[tm(a+c),`−${tm(c)} 前面是減號。${a} 個 x 拿走 ${c} 個 x，剩幾個？`]],hint:`係數 ${a}＋(−${c}) 是多少？`,show:`${a}x-${c}x=${tm(r)}`}),
+      st({type:'num',title:'合併常數項',prompt:`再合併沒有 x 的常數項：${b} 和 ${d} 合併是多少？`,ans:String(s),hint:`${b}＋${d} 是多少？`,show:`${b}+${d}=${s}`}),
+      st({type:'expr',title:'寫出結果',prompt:'把兩部分合起來，化簡的結果是什麼？',ans:lin(r,s),simp:true,traps:[[tm(r+s),`${tm(r)} 和 ${s} 是同類項嗎？${s} 後面沒有 x，可以跟 ${tm(r)} 合併嗎？`],[String(r+s),'x 項和常數項可以加在一起嗎？']],hint:`x 項是 ${tm(r)}，常數項是 ${s}，兩個都要寫出來。`,show:`${a}x+${b}-${c}x+${d}=${lin(r,s)}`,desc:`${tm(r)} 和 ${s} 不是同類項，不能再合併，答案是 ${Z(lin(r,s))}。`})]}};
+
+  G['3-1-3']=rng=>{let a,c;do{a=R(1,8,rng);c=R(1,8,rng)}while(a===c);const b=R(5,12,rng),d=R(1,b-1,rng),r=-(a+c),s=b-d,k=Math.abs(a-c);
+    const tr=[[tm(k),`${Z(tm(-a))} 和 ${Z(tm(-c))} 都是負的，合起來會更負，還是變成正的？`],[tm(-k),`係數是 −${a} 和 −${c}，(−${a})＋(−${c}) 是多少？`]];
+    return {q:`化簡 $${tm(-a)}+${b}-${tm(c)}-${d}$。`,check:{kind:'expr',orig:`-${a}x+${b}-${c}x-${d}`},steps:[
+      st({type:'expr',title:'合併 x 項',prompt:`${Z(tm(-a))} 和 ${Z(tm(-c))} 合併起來是多少？`,ans:tm(r),simp:true,traps:tr,hint:`欠 ${a} 個 x 又欠 ${c} 個 x，一共欠幾個？`,show:`-${a}x-${c}x=${tm(r)}`.replace('-1x','-x')}),
+      st({type:'num',title:'合併常數項',prompt:`${b} 和 −${d} 合併是多少？`,ans:String(s),traps:[[String(b+d),`−${d} 前面是減號，${b} 和 −${d} 合併是 ${b}＋${d} 還是 ${b}−${d}？`]],hint:`${b}＋(−${d}) 是多少？`,show:`${b}-${d}=${s}`}),
+      st({type:'expr',title:'寫出結果',prompt:'化簡的結果是什麼？',ans:lin(r,s),simp:true,traps:[[tm(r+s),`${Z(tm(r))} 和 ${s} 是同類項嗎？`],[lin(-r,s),`x 項算出來是 ${Z(tm(r))}，負號還在嗎？`]],hint:`x 項是 ${Z(tm(r))}，常數項是 ${s}。`,show:`-${a}x+${b}-${c}x-${d}=${lin(r,s)}`,desc:`答案是 ${Z(lin(r,s))}，也可以寫成 ${s}${Z(tm(r))}。`})]}};
+
+  G['3-1-4']=rng=>{let a,b;do{a=R(2,6,rng);b=R(2,5,rng)}while(a+b===a*b);const c=R(1,9,rng),ab=a*b,ac=a*c;
+    return {q:`化簡 $${a}(${b}x-${c})$。`,check:{kind:'expr',orig:`${a}(${b}x-${c})`},steps:[
+      st({type:'expr',title:'乘第一項',prompt:`${a} 要乘以括號裡的每一項。先算 ${a} 乘以 ${b}x 是多少？`,ans:`${ab}x`,simp:true,traps:[[`${a+b}x`,`這裡是 ${a} 乘以 ${b}x，不是 ${a} 加 ${b}x 喔。`]],hint:`${a}×${b}＝？，x 保留。`,show:`${a}*${b}x=${ab}x`}),
+      st({type:'num',title:'乘第二項',prompt:`再算 ${a} 乘以 −${c} 是多少？`,ans:String(-ac),traps:[[String(ac),`括號裡是 −${c}。正數乘負數，結果是正還是負？`]],hint:`${a}×(−${c})＝？`,show:`${a}*(-${c})=${-ac}`}),
+      st({type:'expr',title:'寫出結果',prompt:'化簡的結果是什麼？',ans:lin(ab,-ac),simp:true,traps:[[lin(ab,-c),`${a} 有沒有乘到 −${c}？括號裡每一項都要乘。`],[lin(ab,ac),`${a}×(−${c}) 是正的還是負的？`]],hint:`把 ${ab}x 和 −${ac} 寫在一起。`,show:`${a}(${b}x-${c})=${lin(ab,-ac)}`,desc:`答案是 ${Z(lin(ab,-ac))}。`})]}};
+
+  G['3-1-5']=rng=>{const a=R(2,9,rng),b=R(1,9,rng);
+    return {q:`化簡 $-${a}(x-${b})$。`,check:{kind:'expr',orig:`-${a}(x-${b})`},steps:[
+      st({type:'expr',title:'乘第一項',prompt:`−${a} 乘以 x 是多少？`,ans:`-${a}x`,simp:true,traps:[[`${a}x`,`括號外面是 −${a}，乘完 x 之後是正還是負？`]],hint:`(−${a})×x＝？`,show:`(-${a})*x=-${a}x`}),
+      st({type:'num',title:'乘第二項',prompt:`−${a} 乘以 −${b} 是多少？`,ans:String(a*b),traps:[[String(-a*b),'負數乘負數，結果是正還是負？'],[String(-a-b),`這裡是乘法，不是把 −${a} 和 −${b} 加起來喔。`]],hint:`(−${a})×(−${b})＝？`,show:`(-${a})*(-${b})=${a*b}`}),
+      st({type:'expr',title:'寫出結果',prompt:'化簡的結果是什麼？',ans:lin(-a,a*b),simp:true,traps:[[lin(-a,-a*b),`(−${a})×(−${b}) 是正的還是負的？`],[lin(-a,-b),`−${a} 有沒有乘到 −${b}？括號裡每一項都要乘。`]],hint:`把 −${a}x 和 ${a*b} 寫在一起。`,show:`-${a}(x-${b})=${lin(-a,a*b)}`,desc:`答案是 ${Z(lin(-a,a*b))}。`})]}};
+
+  G['3-1-6']=rng=>{const a=R(2,4,rng),b=R(2,4,rng),c=R(1,5,rng),d=R(1,9,rng),ab=a*b,ac=a*c,r=ab-1,s=ac+d;
+    return {q:`化簡 $${a}(${b}x+${c})-(x-${d})$。`,check:{kind:'expr',orig:`${a}(${b}x+${c})-(x-${d})`},steps:[
+      st({type:'expr',title:'展開第一個括號',prompt:`先展開 ${a}(${b}x＋${c})，結果是什麼？`,ans:lin(ab,ac),simp:true,traps:[[lin(ab,c),`${a} 有沒有乘到 ${c}？`]],hint:`${a}×${b}x＝？，${a}×${c}＝？`,show:`${a}(${b}x+${c})=${lin(ab,ac)}`}),
+      st({type:'expr',title:'展開第二個括號',prompt:`再展開 −(x−${d})。括號前的負號，就像乘以 −1。結果是什麼？`,ans:lin(-1,d),simp:true,traps:[[lin(-1,-d),`括號前的負號，有沒有乘到 −${d}？(−1)×(−${d}) 是多少？`],[lin(1,-d),'括號前面有負號，x 要不要變號？']],hint:`(−1)×x＝？，(−1)×(−${d})＝？`,show:`-(x-${d})=${lin(-1,d)}`,desc:`−(x−${d})＝−x＋${d}，括號裡每一項都變號。`}),
+      st({type:'expr',title:'合併同類項',prompt:`把 ${Z(lin(ab,ac))} 和 −x＋${d} 合併，化簡的結果是什麼？`,ans:lin(r,s),simp:true,traps:[[lin(r,ac-d),`−(x−${d}) 展開後是 −x＋${d}，常數項是 ${ac}＋${d} 還是 ${ac}−${d}？`],[lin(ab+1,s),`${ab}x 和 −x 合併，是加 1 個 x 還是減 1 個 x？`]],hint:`x 項：${ab}x−x；常數項：${ac}＋${d}。`,show:`${lin(ab,ac)}-x+${d}=${lin(r,s)}`,desc:`答案是 ${Z(lin(r,s))}。`})]}};
+
+  G['3-1-7']=rng=>{let c,m;do{c=R(2,5,rng);m=R(2,5,rng)}while(c*(m-1)===m);const n=R(1,6,rng),a=c*m,b=c*n;
+    return {q:`化簡 $(${a}x-${b})÷${c}$。`,check:{kind:'expr',orig:`(${a}x-${b})/${c}`},steps:[
+      st({type:'expr',title:'除第一項',prompt:`除以 ${c} 時，括號裡每一項都要除。${a}x 除以 ${c} 是多少？`,ans:tm(m),simp:true,traps:[[tm(a-c),`這裡是 ${a}x 除以 ${c}，不是減 ${c} 喔。`]],hint:`${a}÷${c}＝？，x 保留。`,show:`${a}x÷${c}=${tm(m)}`}),
+      st({type:'num',title:'除第二項',prompt:`−${b} 除以 ${c} 是多少？`,ans:String(-n),traps:[[String(n),`−${b} 是負數，除以正數 ${c} 之後是正還是負？`]],hint:`(−${b})÷${c}＝？`,show:`(-${b})÷${c}=${-n}`}),
+      st({type:'expr',title:'寫出結果',prompt:'化簡的結果是什麼？',ans:lin(m,-n),simp:true,traps:[[lin(m,-b),`−${b} 也要除以 ${c} 嗎？括號裡每一項都要除。`]],hint:`把 ${tm(m)} 和 −${n} 寫在一起。`,show:`(${a}x-${b})÷${c}=${lin(m,-n)}`,desc:`答案是 ${Z(lin(m,-n))}。`})]}};
+
+  G['3-1-8']=rng=>{const [a,b]=pick([[2,3],[2,5],[3,4],[3,5],[4,5],[2,7],[3,7],[4,3],[5,2],[6,4],[4,6],[2,6]],rng),L=lcm(a,b),p=L/a+L/b,F=fr(p,L),g=gcd(p,L),P=p/g,Q=L/g;
+    const fin=Q===1?tm(P):(P===1?'x':P+'x')+'/'+Q;
+    return {q:`化簡 $x/${a}+x/${b}$。`,check:{kind:'expr',orig:`x/${a}+x/${b}`},steps:[
+      st({type:'num',title:'係數相加',prompt:`這兩項都有 x，係數分別是 1/${a} 和 1/${b}。1/${a}＋1/${b} 是多少？`,ans:F,traps:[[`2/${a+b}`,'分數相加時，分子和分母可以各自相加嗎？要先做什麼？']],hint:`先通分：1/${a}＝${L/a}/${L}，1/${b}＝${L/b}/${L}。`,show:`1/${a}+1/${b}=${L/a}/${L}+${L/b}/${L}=${F}`,desc:`通分後相加：1/${a}＋1/${b}＝${F}。`}),
+      st({type:'expr',title:'寫出結果',prompt:'化簡的結果是什麼？',ans:fin,simp:true,traps:[[`2x/${a+b}`,'分母不能直接相加，要先通分。'],[F,'x 跑去哪裡了？']],hint:`係數 ${F}，後面接 x。`,show:`x/${a}+x/${b}=${fin}`,desc:`答案是 ${fin}${Q===1?'':'，也可以寫成 ('+F+')x'}。`})]}};
+
+  G['3-2-11']=rng=>{const p=R(2,9,rng),q=R(1,9,rng),c=R(2,9,rng),sol=R(1,6,rng),d=R(1,9,rng),e=c*sol+d,n=R(5,15,rng),k=pick([4,9,16,25],rng);
+    const opts=[{t:`${p}x＋${q}`,kind:'expr'},{t:`${c}x＋${d}＝${e}`,kind:'ok'},{t:`x＋y＝${n}`,kind:'two'},{t:`x²＝${k}`,kind:'sq'}];
+    for(let i=opts.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
+    const L=['（A）','（B）','（C）','（D）'],at=kd=>opts.findIndex(o=>o.kind===kd),lab=kd=>L[at(kd)];
+    return {q:`下面哪一個是一元一次方程式？${opts.map((o,i)=>L[i]+o.t).join('　')}`,check:{kind:'none'},steps:[
+      st({type:'choice',title:'看等號',prompt:`${lab('expr')}${opts[at('expr')].t} 有等號嗎？它是方程式嗎？`,ans:'不是方程式',opts:['是方程式','不是方程式'],hint:'方程式一定要有等號。',desc:`${opts[at('expr')].t} 沒有等號，只是代數式，不是方程式。`}),
+      st({type:'choice',title:'數未知數',prompt:`${lab('two')}${opts[at('two')].t} 有幾種未知數？`,ans:'兩種',opts:['一種','兩種'],hint:'數一數式子裡有幾種字母。',desc:'有 x 和 y 兩種未知數，是「二元」，不是一元。'}),
+      st({type:'choice',title:'看次數',prompt:`${lab('sq')}${opts[at('sq')].t} 裡，x 的次數是多少？`,ans:'2',opts:['1','2'],hint:'x² 是幾個 x 相乘？',desc:'x² 是 x 的二次，不是一次。'}),
+      st({type:'choice',title:'下結論',prompt:'所以哪一個是一元一次方程式？',ans:lab('ok'),opts:L.slice(),hint:'要有等號、只有一種未知數、次數是 1。',desc:`${lab('ok')}${opts[at('ok')].t} 有等號、只有一種未知數 x，而且次數是 1。`})]}};
+
+  G['3-2-1']=rng=>{const C=pick([{u:'一盒雞蛋',m:'盒',w:'雞蛋',e:'一瓶',en:'醬油',c:[30,80],x:[45,90]},{u:'一包米',m:'包',w:'米',e:'一罐',en:'油',c:[80,200],x:[150,300]},{u:'一本故事書',m:'本',w:'故事書',e:'一張',en:'書籤',c:[10,30],x:[120,280]},{u:'一顆籃球',m:'顆',w:'籃球',e:'一個',en:'打氣筒',c:[100,250],x:[300,600]}],rng);
+    const n=R(2,5,rng),c=R(C.c[0]/5,C.c[1]/5,rng)*5,X=R(C.x[0]/5,C.x[1]/5,rng)*5,T=n*X+c;
+    return {q:`${C.u} $x$ 元。媽媽買 ${n} ${C.m}${C.w}和${C.e} ${c} 元的${C.en}，一共付了 ${T} 元。請列出方程式。`,check:{kind:'eq',eq:`${n}x+${c}=${T}`,sol:String(X)},steps:[
+      st({type:'expr',title:`${C.w}的錢`,prompt:`${n} ${C.m}${C.w}一共幾元？用 x 表示。`,ans:`${n}x`,traps:[[`x+${n}`,`買 ${n} ${C.m}，是 x 加 ${n}，還是 ${n} 個 x？`]],hint:`一${C.m} x 元，${n} ${C.m}就是 ${n} 個 x。`,show:`${n}x`,desc:`${n} ${C.m}${C.w}是 ${n}x 元。`}),
+      st({type:'eq',title:'列出方程式',prompt:`${C.w}的錢加上${C.en}的錢，等於 ${T} 元。請列出方程式。`,ans:`${n}x+${c}=${T}`,hint:`左邊寫「${C.w}的錢＋${C.en}的錢」，右邊寫一共付的錢。`,show:`${n}x+${c}=${T}`})]}};
+
+  G['3-2-2']=rng=>{const d=R(2,9,rng),w=R(3,15,rng),P=2*(2*w+d);
+    return {q:`長方形的長比寬多 ${d} 公分。設寬是 $x$ 公分，周長是 ${P} 公分。請列出方程式。`,check:{kind:'eq',eq:`2(x+${d}+x)=${P}`,sol:String(w)},steps:[
+      st({type:'expr',title:'長是多少',prompt:'長是幾公分？用 x 表示。',ans:`x+${d}`,traps:[[`${d}x`,`「比寬多 ${d}」是加 ${d} 還是乘 ${d}？`],[`x-${d}`,'長比寬多，長應該比 x 大還是小？']],hint:`比寬多 ${d} 公分，就是寬再加 ${d}。`,show:`x+${d}`,desc:`長是 (x＋${d}) 公分。`}),
+      st({type:'eq',title:'列出方程式',prompt:'周長＝2×(長＋寬)。請列出方程式。',ans:`2(x+${d}+x)=${P}`,traps:[[`x+${d}+x=${P}`,'周長要算 2 個長和 2 個寬，這樣只算了幾個？']],hint:`長是 x＋${d}，寬是 x，周長是 2×(長＋寬)。`,show:`2(x+${d}+x)=${P}`,desc:`方程式：2(x＋${d}＋x)＝${P}，也可以寫成 4x＋${2*d}＝${P}。`})]}};
+
+  G['3-2-3']=rng=>{const [o,y]=pick([['哥哥','弟弟'],['姊姊','妹妹'],['表哥','表妹'],['哥哥','妹妹']],rng),d=R(2,6,rng),x=R(10,20,rng),S=2*x-d;
+    return {q:`${o}今年 $x$ 歲，${y}比${o}小 ${d} 歲，兩人的年齡加起來是 ${S} 歲。請列出方程式。`,check:{kind:'eq',eq:`x+(x-${d})=${S}`,sol:String(x)},steps:[
+      st({type:'expr',title:`${y}幾歲`,prompt:`${y}幾歲？用 x 表示。`,ans:`x-${d}`,traps:[[`x+${d}`,`${y}比${o}小，是加 ${d} 還是減 ${d}？`],[`${d}-x`,`${y}比${o}小 ${d} 歲，是${o}的年齡減 ${d}，還是 ${d} 減${o}的年齡？`]],hint:`比${o}小 ${d} 歲，就是${o}的年齡少 ${d}。`,show:`x-${d}`,desc:`${y}是 (x−${d}) 歲。`}),
+      st({type:'eq',title:'列出方程式',prompt:`兩人年齡加起來是 ${S} 歲。請列出方程式。`,ans:`x+(x-${d})=${S}`,traps:[[`x+(x+${d})=${S}`,`再看一次${y}的年齡，${y}比${o}大還是小？`]],hint:`${o}的年齡＋${y}的年齡＝${S}。`,show:`x+(x-${d})=${S}`})]}};
+
+  G['3-2-4']=rng=>{let a,b,c,d,t,L,Rv,yes;do{a=R(2,5,rng);c=R(1,a-1,rng);t=-R(1,4,rng);b=R(1,9,rng);yes=rng()<.5;L=a*t+b;d=L-c*t+(yes?0:pick([-2,-1,1,2,3],rng));Rv=c*t+d}while(d===0||Math.abs(d)>12);
+    const ce=tm(c),rs=lin(c,d);
+    return {q:`$x=${t}$ 是不是方程式 $${lin(a,b)}=${rs}$ 的解？`,check:{kind:'test',eq:`${lin(a,b)}=${rs}`,x:String(t),is:yes},steps:[
+      st({type:'num',title:'算左邊',prompt:`把 x＝${Z(t)} 代入左邊 ${Z(lin(a,b))}，算出來是多少？`,ans:String(L),traps:[[String(a*(-t)+b),`${a}x 是 ${a} 乘以 x。x 是 ${Z(t)}，${a}×(${Z(t)}) 是多少？`],[String(a+t+b),`${a}x 是 ${a} 乘 x，不是 ${a} 加 x。`]],hint:`${a}×(${Z(t)})＋${b}＝？`,show:`${a}*(${t})+${b}=${a*t}+${b}=${L}`,desc:`左邊＝${Z(L)}。代入負數時，記得加括號。`}),
+      st({type:'num',title:'算右邊',prompt:`把 x＝${Z(t)} 代入右邊 ${Z(rs)}，算出來是多少？`,ans:String(Rv),traps:[[String(c*(-t)+d),`x 是 ${Z(t)}，記得加括號再算。`]],hint:`${c===1?'':c+'×'}(${Z(t)})${Z(d>0?'+'+d:d)}＝？`,show:`${c}*(${t})${d>0?'+'+d:d}=${Rv}`,desc:`右邊＝${Z(Rv)}。`}),
+      st({type:'choice',title:'下結論',prompt:`左右兩邊相等嗎？x＝${Z(t)} 是不是這個方程式的解？`,ans:yes?'是':'不是',opts:['是','不是'],hint:'兩邊算出來的數一樣嗎？',desc:yes?`左邊＝右邊＝${Z(L)}，所以 x＝${Z(t)} 是這個方程式的解。`:`左邊 ${Z(L)}，右邊 ${Z(Rv)}，不相等，所以 x＝${Z(t)} 不是這個方程式的解。`})]}};
+
+  G['3-2-5']=rng=>{let a,b,c,d,t,L,Rv,yes;do{a=R(2,4,rng);b=R(1,3,rng);t=R(b+1,6,rng);c=R(2,6,rng);yes=rng()<.5;L=a*(t-b);d=c*t-L+(yes?0:pick([-3,-2,-1,1,2,3],rng));Rv=c*t-d}while(d<=0||c===a);
+    return {q:`$x=${t}$ 是不是方程式 $${a}(x-${b})=${c}x-${d}$ 的解？`,check:{kind:'test',eq:`${a}(x-${b})=${c}x-${d}`,x:String(t),is:yes},steps:[
+      st({type:'num',title:'算左邊',prompt:`把 x＝${t} 代入左邊 ${a}(x−${b})，算出來是多少？`,ans:String(L),traps:[[String(a*t-b),`括號裡的 ${t}−${b} 要先算，再乘以 ${a}。`]],hint:`${a}×(${t}−${b})＝？`,show:`${a}*(${t}-${b})=${a}*${t-b}=${L}`,desc:`左邊＝${L}。`}),
+      st({type:'num',title:'算右邊',prompt:`把 x＝${t} 代入右邊 ${c}x−${d}，算出來是多少？`,ans:String(Rv),traps:[[String(+(String(c)+t)-d),`${c}x 是 ${c} 乘以 x，不是把 ${c} 和 ${t} 並排寫成 ${c}${t}。`]],hint:`${c}×${t}−${d}＝？`,show:`${c}*${t}-${d}=${c*t}-${d}=${Rv}`,desc:`右邊＝${Z(Rv)}。`}),
+      st({type:'choice',title:'下結論',prompt:`左右兩邊相等嗎？x＝${t} 是不是這個方程式的解？`,ans:yes?'是':'不是',opts:['是','不是'],hint:`${L} 和 ${Z(Rv)} 一樣嗎？`,desc:yes?`左邊＝右邊＝${L}，所以 x＝${t} 是這個方程式的解。`:`左邊 ${L}，右邊 ${Z(Rv)}，不相等，所以 x＝${t} 不是這個方程式的解。`})]}};
+
+  G['3-2-6']=rng=>{const a=R(5,12,rng),b=R(1,a-1,rng),s=b-a;
+    return {q:`解方程式 $x+${a}=${b}$。`,check:{kind:'eq',eq:`x+${a}=${b}`,sol:String(s)},steps:[
+      st({type:'num',title:`兩邊同減 ${a}`,prompt:`兩邊同減 ${a}，左邊只剩 x。右邊 ${b}−${a} 是多少？`,ans:String(s),traps:[[String(a+b),`左邊是加 ${a}，要讓它消失，兩邊應該同加 ${a} 還是同減 ${a}？`],[String(-s),`${b} 減 ${a}，結果是正還是負？`]],hint:`${b}−${a}＝？`,show:`x+${a}-${a}=${b}-${a}`,cue:`＋${a} → −${a}`,desc:`等量公理：兩邊同減 ${a}，等號仍然成立。這就是把 ＋${a} 移到右邊變成 −${a}，得到 x＝${Z(s)}。`}),
+      st({type:'num',title:'檢驗',prompt:`把 x＝${Z(s)} 代回左邊 x＋${a}，算出來是多少？`,ans:String(b),traps:[[String(-s+a),`x 是 ${Z(s)}，(${Z(s)})＋${a} 是多少？`]],hint:`(${Z(s)})＋${a}＝？`,show:`(${s})+${a}=${b}`,desc:`左邊算出 ${b}，和右邊一樣，所以 x＝${Z(s)} 是解。`})]}};
+
+  G['3-2-7']=rng=>{let a,s,b,c;do{a=R(2,9,rng);s=R(2,9,rng);b=R(1,12,rng);c=a*s-b}while(c<=0);const cb=c+b;
+    return {q:`解方程式 $${a}x-${b}=${c}$。`,check:{kind:'eq',eq:`${a}x-${b}=${c}`,sol:String(s)},steps:[
+      st({type:'num',title:`兩邊同加 ${b}`,prompt:`兩邊同加 ${b}，${a}x 等於多少？`,ans:String(cb),traps:[[String(c-b),`左邊是 −${b}，要消掉它，兩邊同加 ${b} 還是同減 ${b}？`]],hint:`${c}＋${b}＝？`,show:`${a}x-${b}+${b}=${c}+${b}`,cue:`−${b} → ＋${b}`,desc:`兩邊同加 ${b}，得到 ${a}x＝${cb}。`}),
+      st({type:'num',title:`兩邊同除以 ${a}`,prompt:`兩邊同除以 ${a}，x 等於多少？`,ans:String(s),traps:[[String(cb-a),`${a}x 是 ${a} 乘以 x。要消掉 ${a}，兩邊是減 ${a} 還是除以 ${a}？`],[String(cb*a),`${a}x 是 ${a} 乘以 x。要消掉 ${a}，是乘以 ${a} 還是除以 ${a}？`],[fr(a,cb),`x 是 ${cb} 除以 ${a}，還是 ${a} 除以 ${cb}？`]],hint:`${cb}÷${a}＝？`,show:`${a}x÷${a}=${cb}÷${a}`,cue:`×${a} → ÷${a}`,desc:`乘法的反向是除法：兩邊同除以 ${a}，x＝${s}。`})]}};
+
+  G['3-2-12']=rng=>{const a=R(2,9,rng),s=pick([-1,1],rng)*R(2,9,rng),c=-a*s;
+    return {q:`解方程式 $-${a}x=${c}$。`,check:{kind:'eq',eq:`-${a}x=${c}`,sol:String(s)},steps:[
+      st({type:'num',title:'兩邊同除以多少',prompt:'要讓 x 單獨留下，兩邊要同除以多少？',ans:String(-a),traps:[[String(a),`左邊是 −${a}x。兩邊除以 ${a} 會剩下 −x，要剩下 x 應該除以多少？`]],hint:'x 前面的係數是多少？',show:`-${a}x÷(-${a})=${c}÷(-${a})`,desc:`兩邊同除以 x 的係數 −${a}，正負號也要一起除。`}),
+      st({type:'num',title:'求 x',prompt:'x 等於多少？',ans:String(s),traps:[[String(-s),`${Z(c)} 除以 −${a}，結果是正還是負？`],[String(c+a),`−${a}x 是乘法，不能用加 ${a} 消掉。`],[String(c-a),`−${a}x 是乘法，不能用加減消掉。`]],hint:`${Z(c)}÷(−${a})＝？`,show:`x=${c}÷(-${a})=${s}`,desc:`x＝${Z(s)}。檢驗：−${a}×${Z(sg(s))}＝${Z(c)}。`})]}};
+
+  G['3-2-8']=rng=>{let c,k,s,b,d;do{c=R(1,4,rng);k=R(2,5,rng);s=R(-6,6,rng);b=R(1,9,rng);d=k*s+b}while(s===0||d===0||d===b);const a=c+k,db=d-b;
+    return {q:`解方程式 $${lin(a,b)}=${lin(c,d)}$。`,check:{kind:'eq',eq:`${lin(a,b)}=${lin(c,d)}`,sol:String(s)},steps:[
+      st({type:'expr',title:'x 項集中到左邊',prompt:`兩邊同減 ${tm(c)}，左邊會變成什麼？`,ans:lin(k,b),simp:true,traps:[[lin(a+c,b),`右邊的 ${tm(c)} 要消掉，兩邊是同加 ${tm(c)} 還是同減 ${tm(c)}？`]],hint:`${a}x−${tm(c)}＝？`,show:`${lin(a,b)}-${tm(c)}=${lin(c,d)}-${tm(c)}`,cue:`＋${tm(c)} → −${tm(c)}`,desc:`兩邊同減 ${tm(c)}，得到 ${Z(lin(k,b))}＝${Z(d)}。`}),
+      st({type:'num',title:'常數項移到右邊',prompt:`兩邊再同減 ${b}，${k}x 等於多少？`,ans:String(db),traps:[[String(d+b),`左邊的 ＋${b} 移到右邊要變號。${Z(d)} 減 ${b} 是多少？`],[String(-db),`${Z(d)} 減 ${b}，結果是正還是負？`]],hint:`${Z(d)}−${b}＝？`,show:`${k}x=${d}-${b}`,cue:`＋${b} → −${b}`,desc:`${k}x＝${Z(db)}。`}),
+      st({type:'num',title:'求 x',prompt:'x 等於多少？',ans:String(s),traps:[[String(-s),`${Z(db)} 除以 ${k}，結果是正還是負？`],[String(db-k),`${k}x 是 ${k} 乘以 x，要消掉 ${k} 是減 ${k} 還是除以 ${k}？`]],hint:`${Z(sg(db))}÷${k}＝？`,show:`x=${sg(db)}÷${k}=${s}`,desc:`x＝${Z(s)}。檢驗：左邊 ${a}×${Z(sg(s))}＋${b}＝${Z(a*s+b)}，右邊 ${c===1?'':c+'×'}${Z(sg(s))}${Z(d>0?'+'+d:d)}＝${Z(c*s+d)}，相等。`})]}};
+
+  G['3-2-9']=rng=>{let a,b,s,c;do{a=R(3,5,rng);b=R(1,4,rng);s=R(2,9,rng);c=(a-1)*s-a*b}while(c===0);const ab=a*b,m=a-1,rhs=c+ab;
+    return {q:`解方程式 $${a}(x-${b})=${lin(1,c)}$。`,check:{kind:'eq',eq:`${a}(x-${b})=${lin(1,c)}`,sol:String(s)},steps:[
+      st({type:'expr',title:'去括號',prompt:`先去括號，左邊 ${a}(x−${b}) 變成什麼？`,ans:lin(a,-ab),simp:true,traps:[[lin(a,-b),`${a} 有沒有乘到 −${b}？`]],hint:`${a}×x＝？，${a}×(−${b})＝？`,show:`${lin(a,-ab)}=${lin(1,c)}`}),
+      st({type:'num',title:'移項整理',prompt:`把 x 項移到左邊、常數項移到右邊。整理之後，${m}x 等於多少？`,ans:String(rhs),traps:[[String(c-ab),`−${ab} 移到右邊要變號，是 ${Z(c)}＋${ab} 還是 ${Z(c)}−${ab}？`]],hint:`${a}x−x＝${m}x，${Z(c)}＋${ab}＝？`,show:`${a}x-x=${c}+${ab}`,cue:`＋x → −x，−${ab} → ＋${ab}`,desc:`${m}x＝${rhs}。`}),
+      st({type:'num',title:'求 x',prompt:'x 等於多少？',ans:String(s),traps:[[String(rhs-m),`${m}x 是 ${m} 乘以 x，要消掉 ${m} 是減 ${m} 還是除以 ${m}？`],[String(rhs*m),`${m}x 是 ${m} 乘以 x，要消掉 ${m}，是乘以 ${m} 還是除以 ${m}？`]],hint:`${rhs}÷${m}＝？`,show:`x=${rhs}÷${m}=${s}`,desc:`x＝${s}。檢驗：左邊 ${a}×(${s}−${b})＝${a*(s-b)}，右邊 ${s}${Z(c>0?'+'+c:c)}＝${s+c}，相等。`})]}};
+
+  G['3-2-10']=rng=>{const [a,c]=pick([[2,3],[2,5],[3,4],[3,5],[2,4]],rng),L=lcm(a,c),k=R(1,2,rng),b=R(1,5,rng),s=L*k,d=b+k*(L/a-L/c),p=L/a,q=L/c,lb=L*b,ld=L*d;
+    return {q:`解方程式 $x/${a}+${b}=x/${c}+${d}$。`,check:{kind:'eq',eq:`x/${a}+${b}=x/${c}+${d}`,sol:String(s)},steps:[
+      st({type:'expr',title:`左邊乘以 ${L}`,prompt:`${a} 和 ${c} 的最小公倍數是 ${L}。兩邊同乘以 ${L}，左邊 ${L}×(x/${a}＋${b}) 變成什麼？`,ans:lin(p,lb),simp:true,traps:[[lin(p,b),`${b} 也要乘以 ${L} 嗎？每一項都要乘。`]],hint:`${L}×(x/${a})＝？，${L}×${b}＝？`,show:`${L}*(x/${a}+${b})=${lin(p,lb)}`,desc:`左邊：${Z(lin(p,lb))}。`}),
+      st({type:'expr',title:`右邊乘以 ${L}`,prompt:`右邊 ${L}×(x/${c}＋${d}) 變成什麼？`,ans:lin(q,ld),simp:true,traps:[[lin(q,d),`${d} 也要乘以 ${L} 嗎？每一項都要乘。`]],hint:`${L}×(x/${c})＝？，${L}×${d}＝？`,show:`${L}*(x/${c}+${d})=${lin(q,ld)}`,desc:`右邊：${Z(lin(q,ld))}。`}),
+      st({type:'num',title:'求 x',prompt:`解 ${Z(lin(p,lb))}＝${Z(lin(q,ld))}，x 等於多少？`,ans:String(s),traps:[[fr(ld+lb,p-q),`＋${lb} 移到右邊要變號，是 ${ld}＋${lb} 還是 ${ld}−${lb}？`]],hint:`${tm(p)}−${tm(q)}＝${ld}−${lb}。`,show:`${p}x-${q}x=${ld}-${lb}`,cue:`＋${tm(q)} → −${tm(q)}，＋${lb} → −${lb}`,desc:`x＝${s}。檢驗：左邊 ${s}/${a}＋${b}＝${s/a+b}，右邊 ${s}/${c}＋${d}＝${s/c+d}，相等。`})]}};
+
+  G['3-2-13']=rng=>{const [a,c]=pick([[3,2],[4,3],[5,4]],rng),L=a*c,p=R(1,5,rng),q=R(1,5,rng),s=c*p+a*q;
+    return {q:`解方程式 $(x+${p})/${a}=(x-${q})/${c}$。`,check:{kind:'eq',eq:`(x+${p})/${a}=(x-${q})/${c}`,sol:String(s)},steps:[
+      st({type:'expr',title:`左邊乘以 ${L}`,prompt:`${a} 和 ${c} 的最小公倍數是 ${L}。兩邊同乘以 ${L}，左邊會變成什麼？`,ans:`${c}(x+${p})`,traps:[[`${c}x+${p}`,`分子 x＋${p} 要整個乘以 ${c}，${p} 也要乘到。`]],hint:`${L}÷${a}＝${c}，分子 x＋${p} 要整個加括號。`,show:`${L}*(x+${p})/${a}=${c}(x+${p})`,desc:`左邊：${c}(x＋${p})。分子是一個整體，要加括號。`}),
+      st({type:'expr',title:`右邊乘以 ${L}`,prompt:'右邊會變成什麼？',ans:`${a}(x-${q})`,traps:[[`${a}x-${q}`,`分子 x−${q} 要整個乘以 ${a}，−${q} 也要乘到。`]],hint:`${L}÷${c}＝${a}，分子 x−${q} 要整個加括號。`,show:`${L}*(x-${q})/${c}=${a}(x-${q})`,desc:`右邊：${a}(x−${q})。`}),
+      st({type:'num',title:'求 x',prompt:`解 ${c}(x＋${p})＝${a}(x−${q})，x 等於多少？`,ans:String(s),traps:[[String(a*q-c*p),`去括號後是 ${c}x＋${c*p}＝${a}x−${a*q}。移項時 −${a*q} 要變號，${c*p} 和 ${a*q} 要相加還是相減？`],[String(-s),`${c*p}＋${a*q}＝${a}x−${c}x，x 是正還是負？`]],hint:`${c}x＋${c*p}＝${a}x−${a*q}，再移項。`,show:`${c}x+${c*p}=${a}x-${a*q}, ${c*p}+${a*q}=${a}x-${c}x, x=${s}`,desc:`x＝${s}。檢驗：左邊 ${s+p}/${a}＝${(s+p)/a}，右邊 ${s-q}/${c}＝${(s-q)/c}，相等。`})]}};
+
+  G['3-3-9']=rng=>{let k,n,s,m,p;do{k=R(2,6,rng);n=R(k+1,9,rng);s=R(2,15,rng);m=R(1,20,rng);p=(n-k)*s-m}while(p<=0);
+    return {set:'設某數為 $x$。',answer:`某數是 ${s}`,q:`某數的 ${k} 倍加上 ${m}，等於某數的 ${n} 倍減去 ${p}。某數是多少？`,check:{kind:'eq',eq:`${k}x+${m}=${n}x-${p}`,sol:String(s),ok:true},steps:[
+      st({type:'expr',title:'前半句',prompt:`「某數的 ${k} 倍加上 ${m}」用 x 怎麼寫？`,ans:`${k}x+${m}`,traps:[[`${k}(x+${m})`,`是先乘 ${k} 再加 ${m}，還是先加 ${m} 再乘 ${k}？`]],hint:`某數的 ${k} 倍是 ${k}x。`,show:`${k}x+${m}`}),
+      st({type:'expr',title:'後半句',prompt:`「某數的 ${n} 倍減去 ${p}」用 x 怎麼寫？`,ans:`${n}x-${p}`,traps:[[`${p}-${n}x`,`是 ${n}x 減 ${p}，還是 ${p} 減 ${n}x？`]],hint:`某數的 ${n} 倍是 ${n}x。`,show:`${n}x-${p}`}),
+      st({type:'eq',title:'列出方程式',prompt:'兩個說法相等，請列出方程式。',ans:`${k}x+${m}=${n}x-${p}`,hint:'前半句＝後半句。',show:`${k}x+${m}=${n}x-${p}`}),
+      st({type:'num',title:'解方程式',prompt:'x 等於多少？',ans:String(s),traps:[[fr(p-m,n-k),`−${p} 移到左邊要變號，${m} 和 ${p} 要相加還是相減？`],[String(-s),`${m}＋${p}＝${n}x−${k}x，x 是正還是負？`]],hint:`${m}＋${p}＝${n}x−${k}x。`,show:`${m}+${p}=${n}x-${k}x, ${n-k}x=${m+p}, x=${s}`,desc:`x＝${s}。檢查：${k}×${s}＋${m}＝${k*s+m}，${n}×${s}−${p}＝${n*s-p}。`})]}};
+
+  G['3-3-1']=rng=>{let S,x,m,F;do{S=R(5,15,rng);x=R(2,10,rng);m=R(2,4,rng);F=m*(S+x)-x}while(F-S<22||F-S>40||F>55);
+    const [f,k]=pick([['爸爸','兒子'],['媽媽','女兒'],['爸爸','女兒'],['媽媽','兒子']],rng);
+    return {set:`設 $x$ 年後，${f}的年齡是${k}的 ${m} 倍。`,answer:`${x} 年後`,q:`${f}今年 ${F} 歲，${k}今年 ${S} 歲。幾年後，${f}的年齡會是${k}的 ${m} 倍？`,check:{kind:'eq',eq:`${F}+x=${m}(${S}+x)`,sol:String(x),ok:true},steps:[
+      st({type:'expr',title:`${f}的年齡`,prompt:`x 年後，${f}幾歲？`,ans:`${F}+x`,traps:[[String(F),`過了 x 年，${f}也長大了喔。`]],hint:`今年 ${F} 歲，再過 x 年。`,show:`${F}+x`}),
+      st({type:'expr',title:`${k}的年齡`,prompt:`x 年後，${k}幾歲？`,ans:`${S}+x`,traps:[[String(S),`過了 x 年，${k}也長大了喔。兩個人都要加。`]],hint:`今年 ${S} 歲，再過 x 年。`,show:`${S}+x`}),
+      st({type:'eq',title:'列出方程式',prompt:`「${f}的年齡是${k}的 ${m} 倍」，請列出方程式。`,ans:`${F}+x=${m}(${S}+x)`,traps:[[`${F}+x=${m}*${S}+x`,`${k}的年齡 ${S}＋x 要整個乘以 ${m}，記得加括號。`],[`${m}(${F}+x)=${S}+x`,`是誰的 ${m} 倍？${f}和${k}，誰的年齡比較大？`],[`${F}+x=${m}*${S}`,`x 年後${k}的年齡也要加 x 喔。`]],hint:`${f}的年齡＝${m}×(${k}的年齡)。`,show:`${F}+x=${m}(${S}+x)`}),
+      st({type:'num',title:'解方程式',prompt:'解方程式，x 等於多少？',ans:String(x),hint:`${F}＋x＝${m*S}＋${m}x，再移項。`,show:`${F}+x=${m*S}+${m}x, ${F-m*S}=${m-1}x, x=${x}`,desc:`x＝${x}。檢查：${x} 年後${f} ${F+x} 歲、${k} ${S+x} 歲，${F+x}＝${m}×${S+x}。`})]}};
+
+  G['3-3-2']=rng=>{const C=pick([{a:'筆記本',au:'本',b:'原子筆',bu:'枝',x:[10,30],d:[5,25]},{a:'便當',au:'個',b:'飲料',bu:'瓶',x:[20,40],d:[40,70]},{a:'蛋糕',au:'塊',b:'餅乾',bu:'包',x:[15,35],d:[20,50]}],rng);
+    const x=R(C.x[0],C.x[1],rng),d=R(C.d[0]/5,C.d[1]/5,rng)*5,n1=R(2,4,rng),n2=R(2,6,rng),T=n1*(x+d)+n2*x;
+    return {set:`設${C.b}一${C.bu} $x$ 元。`,answer:`${C.b}一${C.bu} ${x} 元`,q:`${C.a}一${C.au}比${C.b}一${C.bu}貴 ${d} 元。買 ${n1} ${C.au}${C.a}和 ${n2} ${C.bu}${C.b}，一共 ${T} 元。${C.b}一${C.bu}幾元？`,check:{kind:'eq',eq:`${n1}(x+${d})+${n2}x=${T}`,sol:String(x),ok:true},steps:[
+      st({type:'expr',title:`${C.a}的價錢`,prompt:`${C.a}一${C.au}幾元？用 x 表示。`,ans:`x+${d}`,traps:[[`x-${d}`,`${C.a}比較貴，是加 ${d} 還是減 ${d}？`],[`${d}x`,`「貴 ${d} 元」是多 ${d} 元，還是 ${d} 倍？`]],hint:`比${C.b}貴 ${d} 元。`,show:`x+${d}`,desc:`${C.a}一${C.au} (x＋${d}) 元。`}),
+      st({type:'eq',title:'列出方程式',prompt:`${n1} ${C.au}${C.a}加上 ${n2} ${C.bu}${C.b}一共 ${T} 元，請列出方程式。`,ans:`${n1}(x+${d})+${n2}x=${T}`,traps:[[`${n1}x+${d}+${n2}x=${T}`,`${n1} ${C.au}${C.a}，每一${C.au}都是 x＋${d}，要加括號。`]],hint:`${n1}×(${C.a}的價錢)＋${n2}×(${C.b}的價錢)＝${T}。`,show:`${n1}(x+${d})+${n2}x=${T}`}),
+      st({type:'num',title:'解方程式',prompt:'解方程式，x 等於多少？',ans:String(x),hint:`去括號：${n1}x＋${n1*d}＋${n2}x＝${T}。`,show:`${n1+n2}x+${n1*d}=${T}, ${n1+n2}x=${T-n1*d}, x=${x}`,desc:`x＝${x}。檢查：${C.a} ${x+d} 元，${n1}×${x+d}＋${n2}×${x}＝${T}。`})]}};
+
+  G['3-3-3']=rng=>{const N=R(10,35,rng),x=R(3,N-3,rng),Lg=4*x+2*(N-x);
+    return {set:'設兔子有 $x$ 隻。',answer:`兔子有 ${x} 隻`,q:`籠子裡有雞和兔子共 ${N} 隻，腳一共有 ${Lg} 隻。兔子有幾隻？`,check:{kind:'eq',eq:`4x+2(${N}-x)=${Lg}`,sol:String(x),ok:true},steps:[
+      st({type:'expr',title:'雞有幾隻',prompt:'雞有幾隻？用 x 表示。',ans:`${N}-x`,traps:[[`x-${N}`,'雞的隻數是總數減兔子，還是兔子減總數？'],[String(N),`${N} 隻是雞和兔子加起來，不只是雞。`]],hint:`總數 ${N} 隻，扣掉兔子的 x 隻。`,show:`${N}-x`,desc:`雞有 (${N}−x) 隻。`}),
+      st({type:'eq',title:'列出方程式',prompt:`兔子 4 隻腳、雞 2 隻腳，腳一共 ${Lg} 隻。請列出方程式。`,ans:`4x+2(${N}-x)=${Lg}`,traps:[[`2x+4(${N}-x)=${Lg}`,'x 代表兔子。每隻兔子有幾隻腳？每隻雞呢？']],hint:`兔腳＋雞腳＝${Lg}。`,show:`4x+2(${N}-x)=${Lg}`}),
+      st({type:'num',title:'解方程式',prompt:'解方程式，x 等於多少？',ans:String(x),traps:N-x!==x?[[String(N-x),'這是兔子的隻數嗎？題目設 x 是兔子，再算一次。']]:[],hint:`去括號：4x＋${2*N}−2x＝${Lg}。`,show:`2x+${2*N}=${Lg}, 2x=${Lg-2*N}, x=${x}`,desc:`x＝${x}。檢查：兔 ${x} 隻、雞 ${N-x} 隻，4×${x}＋2×${N-x}＝${Lg}。`})]}};
+
+  G['3-3-4']=rng=>{let v1,v2,L,D,T,k;do{v1=pick([150,200,240,300],rng);v2=pick([50,60,75,80,100],rng);L=lcm(v1,v2);k=R(1,8,rng);D=L*k;T=D/v1+D/v2}while(D<600||D>3600||T>60);
+    const p=L/v1,q=L/v2,s=p+q,[go,back,gv,bv]=pick([['騎腳踏車','走路','騎','走'],['騎腳踏車','走路','騎','走'],['坐公車','走路','前進','走']],rng);
+    return {set:'設家到學校有 $x$ 公尺。',answer:`${D} 公尺`,q:`小安從家${go}到學校，每分鐘${gv} ${v1} 公尺；放學${back}回家，每分鐘${bv} ${v2} 公尺。來回一共花了 ${T} 分鐘。家到學校有多少公尺？`,check:{kind:'eq',eq:`x/${v1}+x/${v2}=${T}`,sol:String(D),ok:true},steps:[
+      st({type:'expr',title:'去程時間',prompt:`${go}到學校花了幾分鐘？用 x 表示。`,ans:`x/${v1}`,traps:[[`${v1}x`,'時間＝距離÷速率，還是距離×速率？']],hint:'時間＝距離÷速率。',show:`x/${v1}`,desc:`去程花 x/${v1} 分鐘。`}),
+      st({type:'expr',title:'回程時間',prompt:`${back}回家花了幾分鐘？用 x 表示。`,ans:`x/${v2}`,traps:[[`${v2}x`,'時間＝距離÷速率。']],hint:'時間＝距離÷速率。',show:`x/${v2}`,desc:`回程花 x/${v2} 分鐘。`}),
+      st({type:'eq',title:'列出方程式',prompt:`來回一共 ${T} 分鐘，請列出方程式。`,ans:`x/${v1}+x/${v2}=${T}`,hint:`去程時間＋回程時間＝${T}。`,show:`x/${v1}+x/${v2}=${T}`}),
+      st({type:'num',title:'去分母',prompt:`${v1} 和 ${v2} 的最小公倍數是 ${L}。兩邊同乘以 ${L}，整理後 ${s}x 等於多少？`,ans:String(L*T),traps:[[String(T),`右邊的 ${T} 也要乘以 ${L} 喔。`]],hint:`${L}×(x/${v1})＝${tm(p)}，${L}×(x/${v2})＝${tm(q)}，右邊 ${L}×${T}＝？`,show:`${tm(p)}+${tm(q)}=${L*T}`,desc:`${s}x＝${L*T}。`}),
+      st({type:'num',title:'求 x',prompt:'x 等於多少？',ans:String(D),hint:`${L*T}÷${s}＝？`,show:`x=${L*T}÷${s}=${D}`,desc:`x＝${D}。檢查：去程 ${D/v1} 分鐘、回程 ${D/v2} 分鐘，共 ${T} 分鐘。`})]}};
+
+  G['3-3-10']=rng=>{let a,b;do{a=R(12,18,rng)*5;b=R(12,18,rng)*5}while(a===b);const x=R(5,20,rng),D=(a+b)*x,[p1,p2]=pick([['小美','小華'],['小明','小玉'],['阿哲','小芸']],rng);
+    return {set:'設 $x$ 分鐘後兩人相遇。',answer:`${x} 分鐘後相遇`,q:`甲、乙兩地相距 ${D} 公尺。${p1}和${p2}同時從兩地出發，面對面走過來。${p1}每分鐘走 ${a} 公尺，${p2}每分鐘走 ${b} 公尺。幾分鐘後兩人會相遇？`,check:{kind:'eq',eq:`${a}x+${b}x=${D}`,sol:String(x),ok:true},steps:[
+      st({type:'expr',title:`${p1}走的路`,prompt:`x 分鐘內，${p1}走了幾公尺？`,ans:`${a}x`,traps:[[`${a}+x`,'距離＝速率×時間，是相乘還是相加？']],hint:'距離＝速率×時間。',show:`${a}x`}),
+      st({type:'expr',title:`${p2}走的路`,prompt:`x 分鐘內，${p2}走了幾公尺？`,ans:`${b}x`,traps:[[`${b}+x`,'距離＝速率×時間。']],hint:'距離＝速率×時間。',show:`${b}x`}),
+      st({type:'eq',title:'列出方程式',prompt:'相遇時，兩人走的路合起來是多少？請列出方程式。',ans:`${a}x+${b}x=${D}`,traps:[[`${Math.max(a,b)}x-${Math.min(a,b)}x=${D}`,'面對面走過來，兩人走的路是加起來，還是相減？']],hint:`${p1}走的路＋${p2}走的路＝兩地距離。`,show:`${a}x+${b}x=${D}`}),
+      st({type:'num',title:'解方程式',prompt:'x 等於多少？',ans:String(x),hint:`${a+b}x＝${D}。`,show:`${a+b}x=${D}, x=${x}`,desc:`x＝${x}。檢查：${a}×${x}＋${b}×${x}＝${a*x}＋${b*x}＝${D}。`})]}};
+
+  G['3-3-5']=rng=>{let p1,k,x,s,t;do{p1=R(2,5,rng);k=R(1,2,rng);x=R(8,40,rng);s=R(1,k*x-1,rng);t=k*x-s}while(s>20||t>20||t<1);const p2=p1+k,N=p1*x+s;
+    const [it,un]=pick([['鉛筆','枝'],['橡皮擦','個'],['糖果','顆'],['貼紙','張']],rng);
+    const tr=[];if(s-t>0&&(s-t)/k!==x&&(s-t)%k===0)tr.push([String((s-t)/k),`−${t} 移到左邊要變號，${s} 和 ${t} 是相加還是相減？`]);
+    return {set:'設學生有 $x$ 人。',answer:`學生有 ${x} 人（${it} ${N} ${un}）`,q:`老師發${it}給學生。每人發 ${p1} ${un}，會多出 ${s} ${un}；每人發 ${p2} ${un}，會少 ${t} ${un}。學生有幾人？`,check:{kind:'eq',eq:`${p1}x+${s}=${p2}x-${t}`,sol:String(x),ok:true},steps:[
+      st({type:'expr',title:'第一種發法',prompt:`用「每人 ${p1} ${un}，多 ${s} ${un}」表示${it}總數。`,ans:`${p1}x+${s}`,traps:[[`${p1}x-${s}`,`多出 ${s} ${un}，${it}總數比 ${p1}x 多還是少？`]],hint:`發出去的 ${p1}x ${un}，再加上剩下的。`,show:`${p1}x+${s}`,desc:`${it}總數是 ${p1}x＋${s}。`}),
+      st({type:'expr',title:'第二種發法',prompt:`用「每人 ${p2} ${un}，少 ${t} ${un}」表示${it}總數。`,ans:`${p2}x-${t}`,traps:[[`${p2}x+${t}`,`少 ${t} ${un}代表${it}不夠發，總數比 ${p2}x 多還是少？`]],hint:`要發 ${p2}x ${un}，但不夠 ${t} ${un}。`,show:`${p2}x-${t}`,desc:`${it}總數是 ${p2}x−${t}。`}),
+      st({type:'eq',title:'列出方程式',prompt:`${it}總數不變，請列出方程式。`,ans:`${p1}x+${s}=${p2}x-${t}`,traps:[[`${p1}x-${s}=${p2}x+${t}`,'「多出」和「不夠」的正負號，再對照一次。']],hint:`兩種算法算的都是${it}總數。`,show:`${p1}x+${s}=${p2}x-${t}`}),
+      st({type:'num',title:'解方程式',prompt:'解方程式，x 等於多少？',ans:String(x),traps:tr,hint:`${s}＋${t}＝${p2}x−${p1}x。`,show:`${s}+${t}=${p2}x-${p1}x, ${k===1?'':k}x=${s+t}, x=${x}`.replace(', x=',', x=').replace(' x=',' x='),desc:`x＝${x}。檢查：${p1}×${x}＋${s}＝${N}，${p2}×${x}−${t}＝${N}。`})]}};
+
+  G['3-3-6']=rng=>{let r,nm,X,c,F;const D=[[0.9,'九折','九成','十分之九'],[0.8,'八折','八成','十分之八'],[0.7,'七折','七成','十分之七'],[0.6,'六折','六成','十分之六'],[0.75,'七五折','七成五','百分之七十五'],[0.85,'八五折','八成五','百分之八十五']];let cn,fz;
+    do{[r,nm,cn,fz]=pick(D,rng);X=R(5,30,rng)*100;c=R(1,6,rng)*50;F=Math.round(r*X-c)}while(F<=0||c>0.25*r*X||Math.abs(r*X-c-F)>1e-9);
+    const [it,mw]=pick([['外套','件'],['球鞋','雙'],['背包','個'],['電扇','台'],['書桌','張']],rng),rs=String(r),o=String(+(1-r).toFixed(2)),tr=[[`${o}x`,`打${nm}是付原價的${cn}，還是少掉${cn}？`],[`${Math.round(r*(r===0.75||r===0.85?100:10))}x`,`${nm}是原價的${fz}，寫成小數是多少？`]];
+    const t2=(F-c)/r,ntr=Number.isInteger(t2)&&t2>0&&t2!==X?[[String(t2),`−${c} 移到右邊要變號，是 ${F}＋${c} 還是 ${F}−${c}？`]]:[];
+    return {set:`設${it}原價 $x$ 元。`,answer:`原價 ${X} 元`,q:`一${mw}${it}先打${nm}，再便宜 ${c} 元，最後賣 ${F} 元。${it}的原價是多少元？`,check:{kind:'eq',eq:`${rs}x-${c}=${F}`,sol:String(X),ok:true},steps:[
+      st({type:'expr',title:`打${nm}`,prompt:`打${nm}之後是多少元？用 x 表示。`,ans:`${rs}x`,traps:tr,hint:`${nm}＝原價×${rs}。`,show:`${rs}x`,desc:`打${nm}後是 ${rs}x 元。`}),
+      st({type:'eq',title:'列出方程式',prompt:`再便宜 ${c} 元後是 ${F} 元，請列出方程式。`,ans:`${rs}x-${c}=${F}`,traps:[[`${rs}(x-${c})=${F}`,`是先打折再便宜 ${c}，還是先便宜 ${c} 再打折？`]],hint:`打折後的價錢−${c}＝${F}。`,show:`${rs}x-${c}=${F}`}),
+      st({type:'num',title:'解方程式',prompt:'解方程式，x 等於多少？',ans:String(X),traps:ntr,hint:`${rs}x＝${F+c}。`,show:`${rs}x=${F+c}, x=${F+c}÷${rs}=${X}`,desc:`x＝${X}。檢查：${X}×${rs}＝${F+c}，${F+c}−${c}＝${F}。`})]}};
+
+  G['3-3-7']=rng=>{const ev=rng()<.4,g=ev?2:1,x=ev?R(4,40,rng)*2:R(5,60,rng),S=3*x+3*g,kd=ev?'偶數':'整數';
+    return {set:'設最小的數是 $x$。',answer:`最小的數是 ${x}（三數是 ${x}、${x+g}、${x+2*g}）`,q:`三個連續${kd}的和是 ${S}，最小的數是多少？`,check:{kind:'eq',eq:`x+(x+${g})+(x+${2*g})=${S}`,sol:String(x),ok:true},steps:[
+      st({type:'expr',title:'中間的數',prompt:'中間的數是多少？用 x 表示。',ans:`x+${g}`,traps:ev?[['x+1','連續偶數一個比一個多 1，還是多 2？'],['2x','連續偶數是一個比一個多 2，還是多一倍？']]:[['2x','連續整數是一個比一個多 1，還是多一倍？']],hint:`連續${kd}一個比一個多 ${g}。`,show:`x+${g}`,desc:`中間的數是 x＋${g}。`}),
+      st({type:'expr',title:'最大的數',prompt:'最大的數是多少？用 x 表示。',ans:`x+${2*g}`,traps:[[`x+${g}`,`最大的數比中間的數再多 ${g}，比最小的數多幾？`]],hint:`比中間的數再多 ${g}。`,show:`x+${2*g}`,desc:`最大的數是 x＋${2*g}。`}),
+      st({type:'eq',title:'列出方程式',prompt:`三數的和是 ${S}，請列出方程式。`,ans:`x+(x+${g})+(x+${2*g})=${S}`,hint:`三個數加起來＝${S}。`,show:`x+(x+${g})+(x+${2*g})=${S}`}),
+      st({type:'num',title:'解方程式',prompt:'解方程式，x 等於多少？',ans:String(x),traps:[[String(x+g),'這是中間的數嗎？題目問的是最小的數。'],[String((S+3*g)/3),`3x＋${3*g}＝${S}，＋${3*g} 移到右邊要變號喔。`]],hint:`3x＋${3*g}＝${S}。`,show:`3x+${3*g}=${S}, 3x=${S-3*g}, x=${x}`,desc:`x＝${x}。檢查：${x}＋${x+g}＋${x+2*g}＝${S}。`})]}};
+
+  G['3-3-8']=rng=>{const d=R(2,8,rng),ok=rng()<.5;let N;do{N=R(20,36,rng)}while(((N-d)%2===0)!==ok);const x=(N-d)/2,xs=Number.isInteger(x)?String(x):x.toFixed(1);
+    const [g,b,u]=pick([['女生','男生','人'],['紅球','白球','顆'],['兒童票','成人票','張']],rng),grp={人:'某班',顆:'袋子裡',張:'賣出的票中，'}[u];
+    const tw=((N+d)/2),tws=Number.isInteger(tw)?String(tw):tw.toFixed(1);
+    return {set:`設${g}有 $x$ ${u}。`,answer:ok?`${g}有 ${x} ${u}`:`解出 x＝${xs} 不是整數，${u==='人'?'人數':'個數'}不合理，題目的條件不可能同時成立。`,q:`${grp}${b}比${g}多 ${d} ${u}，一共 ${N} ${u}。${g}有幾${u}？`,check:{kind:'eq',eq:`x+(x+${d})=${N}`,sol:fr(N-d,2),ok},steps:[
+      st({type:'expr',title:`${b}的數量`,prompt:`${b}有幾${u}？用 x 表示。`,ans:`x+${d}`,traps:[[`x-${d}`,`${b}比${g}多，是加 ${d} 還是減 ${d}？`]],hint:`比${g}多 ${d} ${u}。`,show:`x+${d}`,desc:`${b}有 (x＋${d}) ${u}。`}),
+      st({type:'eq',title:'列出方程式',prompt:`一共 ${N} ${u}，請列出方程式。`,ans:`x+(x+${d})=${N}`,hint:`${g}＋${b}＝${N}。`,show:`x+(x+${d})=${N}`}),
+      st({type:'num',title:'解方程式',prompt:'解方程式，x 等於多少？',ans:xs,traps:[[tws,`＋${d} 移到右邊要變號，是 ${N}＋${d} 還是 ${N}−${d}？`]],hint:`2x＋${d}＝${N}，2x＝${N-d}。`,show:`2x+${d}=${N}, 2x=${N-d}, x=${xs}`,desc:`x＝${xs}。`}),
+      st({type:'choice',title:'回到題目檢查',prompt:`${g} ${xs} ${u}，這個解合理嗎？`,ans:ok?'合理':'不合理',opts:['合理','不合理'],hint:`${u==='人'?'人數':'個數'}可以是小數嗎？`,desc:ok?`${xs} 是整數，${g} ${xs} ${u}、${b} ${x+d} ${u}，加起來 ${N} ${u}，合理。解出答案後，一定要回到題目檢查。`:`${u==='人'?'人數':'個數'}一定是整數，${xs} ${u}不合理。代表題目的條件不可能同時成立。解出答案後，一定要回到題目檢查。`})]}};
+
+  function make(id,seed){
+    let s=(seed>>>0)||1;const rng=()=>{s=(s*1103515245+12345)>>>0;return ((s>>>8)&0xffff)/65536};
+    rng();rng();const it=G[id](rng);
+    const nv=t=>{const m=String(t).match(/^(-?\d+(?:\.\d+)?)(?:\/(-?\d+))?$/);return m?(+m[1])/(m[2]?+m[2]:1):NaN};
+    it.steps.forEach(st=>{if(st.type==='num'&&st.traps){const a=nv(st.ans);st.traps=st.traps.filter(([t])=>Math.abs(nv(t)-a)>1e-9)}
+      if(st.traps){const seen=new Set();st.traps=st.traps.filter(([t])=>t!==st.ans&&!seen.has(t)&&seen.add(t))}});
+    it.id=id+'~'+seed;it.base=id;it.extra=true;
+    return it;
+  }
+  return {has:id=>!!G[id],make,ids:Object.keys(G)};
+})();
+
+/* ---------- 多練幾題：每種題型先給 3 題精選題，之後換數字無限練；另外計數，不算進 34 題進度 ---------- */
+const XTR=JSON.parse(localStorage.getItem('eq7-extra')||'{}'); // {原題id:{n:做完幾題, i:下一題序號}}
+const saveX=()=>localStorage.setItem('eq7-extra',JSON.stringify(XTR));
+const XC={};
+function extraItem(base,i){
+  const fx=(D.fixed||{})[base]||[];const used=new Set([ITEMS[base].q,...fx.map(sd=>GEN.make(base,sd).q)]);
+  let it;
+  if(i<fx.length)it=GEN.make(base,fx[i]);
+  else{let sd=(Date.now()%900000)+i*7919;for(let t=0;t<40;t++){it=GEN.make(base,sd+t*104729);if(!used.has(it.q))break}}
+  it.name=ITEMS[base].name;it.xi=i;it.fixed=i<fx.length;return it;
+}
+function openExtra(base){
+  if(!GEN.has(base)||!ALL[base])return;
+  const x=XTR[base]||(XTR[base]={n:0,i:0});const it=extraItem(base,x.i);
+  XC[it.id]={it,S:ALL[base].S,L:ALL[base].L,g:ALL[base].g};openPractice(it.id,false);
+}
 /* ---------- 步驟練習／詳解 ---------- */
 let P=null;
 function openPractice(id,full){
-  const {it,S,g}=ALL[id];
-  P={it,k:0,wrong:0,full,notes:{},strict:S.id==='3-1'&&S.levels.indexOf(ALL[id].L)===0};TRK.where(id,full?'詳解':'步驟練習');
-  openDlg(`${S.id}　${g.label}｜${it.name}｜${full?'詳解':'步驟練習'}`);
+  const E=ALL[id]||XC[id],{it,S,g}=E;
+  P={it,k:0,wrong:0,full,notes:{},strict:S.id==='3-1'&&S.levels.indexOf(E.L)===0,extra:!!it.extra};TRK.where(it.extra?it.base:id,it.extra?'多練':full?'詳解':'步驟練習');
+  openDlg(`${S.id}　${g.label}｜${it.name}｜${it.extra?`多練第 ${it.xi+1} 題（${it.fixed?'精選題':'換數字'}）`:full?'詳解':'步驟練習'}`);
   $('#dbody').innerHTML=`<div id="dq"><span class="lab">題目</span>${rich(it.q)}${it.set?`<span class="set">${rich(it.set)}</span>`:''}</div><div id="dsteps" aria-live="polite"></div><div id="dpad"></div>`;
   if(full){P.k=it.steps.length}
   drawSteps();
@@ -3426,8 +933,10 @@ function drawSteps(fb){
     }
   }else{
     h+=`<div class="fin">${it.answer?'答：'+esc(it.answer):'完成！'}${P.full?'':'　全部步驟都做完了。'}</div>`;
-    pad.innerHTML=`<div class="left"><div class="acts"><button class="btn ghost" type="button" id="again">再做一次</button><button class="btn" type="button" id="next">下一題 ›</button></div></div>`;
-    if(!P.full){DONE[it.id]=1;saveDone();TRK.done(it.id)}
+    const more=GEN.has(it.base||it.id)?`<button class="btn${it.extra?'':' ghost'}" type="button" id="more">${it.extra?'再練一題 ›':'＋ 同類型多練一題'}</button>`:'';
+    pad.innerHTML=`<div class="left"><div class="acts"><button class="btn ghost" type="button" id="again">再做一次</button>${it.extra?more+'<button class="btn ghost" type="button" id="back2">回到題目列表</button>':more+'<button class="btn" type="button" id="next">下一題 ›</button>'}</div></div>`;
+    if(it.extra){if(!P.full&&!P.counted){P.counted=1;const x=XTR[it.base]||(XTR[it.base]={n:0,i:0});x.n++;x.i=Math.max(x.i,it.xi+1);saveX()}}
+    else if(!P.full){DONE[it.id]=1;saveDone();TRK.done(it.id)}
   }
   const box=$('#dsteps');box.innerHTML=h;box.scrollTop=P.full?0:box.scrollHeight;
 }
@@ -3440,16 +949,18 @@ function check(){
     if(P.strict){keep=MI.model();return drawSteps({ok:false,soft:true,msg:'答案的值正確，負號習慣寫在分數最前面。請把負號移到分數前面再按檢查。'})}
     P.notes[P.k]='✓ 答對了！習慣上負號寫在分數最前面：'+conv;
   }
-  if(r.ok){TRK.step(1);P.k++;P.wrong=0;drawSteps();}
-  else{TRK.step(0);P.wrong++;keep=MI.model();drawSteps({ok:false,msg:r.msg});}
+  if(r.ok){if(!P.extra)TRK.step(1);P.k++;P.wrong=0;drawSteps();}
+  else{if(!P.extra)TRK.step(0);P.wrong++;keep=MI.model();drawSteps({ok:false,msg:r.msg});}
 }
 $('#dbody').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!P)return;
   if(b.id==='chk')return check();
-  if(b.id==='reveal'){TRK.reveal();P.k++;P.wrong=0;return drawSteps()}
+  if(b.id==='reveal'){if(!P.extra)TRK.reveal();P.k++;P.wrong=0;return drawSteps()}
+  if(b.id==='more'){const base=P.it.base||P.it.id;if(P.it.extra){const x=XTR[base]||(XTR[base]={n:0,i:0});x.i=Math.max(x.i,P.it.xi+1);saveX()}openExtra(base);return}
+  if(b.id==='back2')return closeDlg();
   if(b.id==='again'){P.k=0;P.wrong=0;P.notes={};P.full=false;$('#dtitle').textContent=$('#dtitle').textContent.replace('詳解','步驟練習');return drawSteps()}
   if(b.id==='next'){const ids=Object.keys(ALL),i=ids.indexOf(P.it.id),nx=ids[i+1];if(nx&&ALL[nx].L===ALL[P.it.id].L){openPractice(nx,false)}else closeDlg();return}
-  if(b.dataset.ch!==undefined){const s=P.it.steps[P.k];if(b.dataset.ch===s.ans){TRK.step(1);P.k++;P.wrong=0;drawSteps()}else{TRK.step(0);P.wrong++;drawSteps({ok:false,msg:s.hint})}return}
+  if(b.dataset.ch!==undefined){const s=P.it.steps[P.k];if(b.dataset.ch===s.ans){if(!P.extra)TRK.step(1);P.k++;P.wrong=0;drawSteps()}else{if(!P.extra)TRK.step(0);P.wrong++;drawSteps({ok:false,msg:s.hint})}return}
   if(b.dataset.k)MI.key(b.dataset.k);
 });
 
