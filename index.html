@@ -128,8 +128,20 @@ table.rem th{color:var(--sub);font-size:15px}
 .fin{background:var(--okbg);border:2px solid #6EE7B7;border-radius:12px;padding:12px 16px;font-size:20px;color:#065F46;font-weight:700}
 #dpad{border-top:2px solid var(--line);background:#fff;padding:10px 18px;display:flex;gap:14px;align-items:stretch}
 #dpad .left{flex:1;display:flex;flex-direction:column;gap:8px;justify-content:center}
-#ans{height:56px;border:2px solid var(--line);border-radius:10px;font:26px "Times New Roman",serif;padding:0 14px;width:100%;background:#fff;color:var(--ink)}
-#ans:focus{outline:3px solid var(--pri);outline-offset:0;border-color:var(--pri)}
+#mi{min-height:56px;border:2px solid var(--line);border-radius:10px;padding:4px 14px;width:100%;background:#fff;color:var(--ink);display:flex;align-items:center;flex-wrap:nowrap;overflow-x:auto;cursor:text}
+#mi.tall{min-height:84px}
+#mi:focus-within{outline:3px solid var(--pri);outline-offset:0;border-color:var(--pri)}
+#mi input{border:0;outline:0;background:transparent;font:26px "Times New Roman",serif;color:var(--ink);padding:0 1px;min-width:0;height:40px}
+#mi input.seg{width:calc(var(--n,1) * 0.62em + 6px)}
+#mi input.seg.last{flex:1;min-width:30px}
+#mi .fr{display:inline-flex;flex-direction:column;align-items:center;margin:0 3px;flex:none}
+#mi .fr input{font-size:22px;height:32px;text-align:center;width:calc(var(--n,1) * 0.6em + 14px);min-width:28px;border:1.5px dashed transparent;border-radius:5px}
+#mi .fr input:placeholder-shown{border-color:#94A3B8;background:#F8FAFC}
+#mi .fr input:focus{border-color:var(--pri);background:#EFF6FF}
+#mi .fr .bar{align-self:stretch;height:2px;background:var(--ink);margin:1px 0}
+.key .fk{display:inline-flex;flex-direction:column;align-items:center;gap:2px;vertical-align:middle}
+.key .fk i{display:block;width:14px;height:12px;border:1.5px dashed var(--sub);border-radius:2px}
+.key .fk b{display:block;width:22px;height:2px;background:var(--ink)}
 #dpad .acts{display:flex;gap:10px}
 .keys{display:grid;grid-template-columns:repeat(9,52px);gap:6px}
 .key{height:46px;border-radius:9px;border:2px solid var(--line);background:#fff;font:22px "Times New Roman",serif;color:var(--ink)}
@@ -3263,6 +3275,83 @@ function playVideo(url,title,kind){
   v.src=url;v.play().catch(()=>{});
 }
 
+/* ---------- 答案輸入框：一般文字＋分數（上下兩格、中間橫線） ----------
+   模型：[文字, {n:分子,d:分母}, 文字, …]，一定以文字開頭、文字結尾。送出時轉成 x/5、(x+1)/2 這類字串給 judge。 */
+const MI=(()=>{
+  let box=null,M=[''],cur=null; // cur={el,pos}
+  const simple=t=>/^(\d+(\.\d+)?)?x?$/.test(norm(t))&&norm(t)!=='';
+  function value(){let out='',afterFrac=false;
+    for(const m of M){
+      if(typeof m==='string'){out+=(afterFrac&&/^[\s]*[0-9０-９.]/.test(m)?'*':'')+m;afterFrac=false;continue}
+      const n=simple(m.n)?norm(m.n):'('+m.n+')',d=simple(m.d)?norm(m.d):'('+m.d+')';
+      out+=(/[0-9.x)]$/.test(norm(out))?'*':'')+n+'/'+d;afterFrac=true}
+    return out;}
+  const incomplete=()=>M.some(m=>typeof m!=='string'&&(!m.n.trim()||!m.d.trim()));
+  function fields(){return [...box.querySelectorAll('input')]}
+  function size(el){el.style.setProperty('--n',Math.max(1,[...el.value].length))}
+  function render(focusIdx,pos){
+    const ph=box.dataset.ph||'';box.innerHTML='';let k=0;
+    M.forEach((m,i)=>{
+      if(typeof m==='string'){const el=document.createElement('input');el.className='seg'+(i===M.length-1?' last':'');el.value=m;el.dataset.i=i;el.dataset.p='t';
+        if(i===0)el.id='ans';if(M.length===1)el.placeholder=ph;box.appendChild(el)}
+      else{const f=document.createElement('span');f.className='fr';
+        for(const p of ['n','d']){const el=document.createElement('input');el.value=m[p];el.dataset.i=i;el.dataset.p=p;el.placeholder=' ';el.setAttribute('aria-label',p==='n'?'分子':'分母');f.appendChild(el);if(p==='n'){const b=document.createElement('span');b.className='bar';f.appendChild(b)}}
+        box.appendChild(f)}
+    });
+    box.classList.toggle('tall',M.length>1);
+    fields().forEach(el=>{el.autocomplete='off';el.spellcheck=false;el.inputMode='none';size(el)});
+    const F=fields(),t=F[Math.min(focusIdx??F.length-1,F.length-1)];
+    if(t){setTimeout(()=>{t.focus();const q=pos??t.value.length;try{t.setSelectionRange(q,q)}catch(_){}},0)}
+  }
+  function sync(el){const i=+el.dataset.i,p=el.dataset.p;if(p==='t')M[i]=el.value;else M[i][p]=el.value;size(el)}
+  function active(){const a=document.activeElement;if(a&&box&&box.contains(a)&&a.tagName==='INPUT')return a;
+    return cur&&box.contains(cur.el)?cur.el:fields().pop()}
+  function idxOf(el){return fields().indexOf(el)}
+  function insertFrac(el){
+    const a=el.selectionStart??el.value.length,z=el.selectionEnd??a;
+    if(el.dataset.p!=='t'){ins(el,'/');return}
+    const i=+el.dataset.i,L=el.value.slice(0,a),R=el.value.slice(z),sel=el.value.slice(a,z);
+    M.splice(i,1,L,{n:sel,d:''},R);render(idxOf(el)+(sel?2:1),sel?0:0)}
+  function ins(el,t){const a=el.selectionStart??el.value.length,z=el.selectionEnd??a;el.value=el.value.slice(0,a)+t+el.value.slice(z);el.setSelectionRange(a+t.length,a+t.length);sync(el);el.focus()}
+  function removeFrac(i,focusPrevEnd){ // 刪掉第 i 個分數（空的），前後文字合併
+    const L=M[i-1],R=M[i+1];M.splice(i-1,3,L+R);
+    const idx=M.slice(0,i-1).reduce((n,m)=>n+(typeof m==='string'?1:2),0);render(idx,L.length)}
+  function back(el){
+    const a=el.selectionStart??0,z=el.selectionEnd??a;
+    if(a!==z||a>0){if(a===z){el.value=el.value.slice(0,a-1)+el.value.slice(z);el.setSelectionRange(a-1,a-1)}else{el.value=el.value.slice(0,a)+el.value.slice(z);el.setSelectionRange(a,a)}sync(el);return true}
+    const i=+el.dataset.i,p=el.dataset.p,F=fields(),k=F.indexOf(el);
+    if(p==='d'){F[k-1].focus();F[k-1].setSelectionRange(F[k-1].value.length,F[k-1].value.length);return true}
+    if(p==='n'){if(!M[i].n&&!M[i].d){removeFrac(i);return true}F[k-1].focus();F[k-1].setSelectionRange(F[k-1].value.length,F[k-1].value.length);return true}
+    if(p==='t'&&i>0){const f=M[i-1];if(!f.n&&!f.d){removeFrac(i-1);return true}F[k-1].focus();F[k-1].setSelectionRange(F[k-1].value.length,F[k-1].value.length);return true}
+    return false}
+  function key(k){const el=active();if(!el)return;
+    if(k==='分數')return insertFrac(el);
+    if(k==='⌫'){back(el);el.isConnected&&el.focus();return}
+    if(k==='清除'){M=[''];return render(0,0)}
+    if(k==='←'||k==='→'){const F=fields(),i=F.indexOf(el),a=el.selectionStart??el.value.length;
+      if(k==='←'){if(a>0)el.setSelectionRange(a-1,a-1);else if(i>0){F[i-1].focus();F[i-1].setSelectionRange(F[i-1].value.length,F[i-1].value.length);return}}
+      else{if(el.dataset.p==='n'){F[i+1].focus();F[i+1].setSelectionRange(F[i+1].value.length,F[i+1].value.length);return}
+        if(a<el.value.length&&el.dataset.p==='t')el.setSelectionRange(a+1,a+1);else if(i<F.length-1){const t=F[el.dataset.p==='d'?i+1:i+1];t.focus();t.setSelectionRange(0,0);return}}
+      el.focus();return}
+    ins(el,k)}
+  function mount(el,model){box=el;M=model?JSON.parse(JSON.stringify(model)):[''];
+    let fi=null;if(model){let n=0;for(const m of M){if(typeof m==='string'){n++;continue}if(!m.n.trim()){fi=n;break}if(!m.d.trim()){fi=n+1;break}n+=2}}
+    render(fi);
+    box.addEventListener('input',e=>{if(e.target.tagName==='INPUT')sync(e.target)});
+    box.addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')cur={el:e.target}});
+    box.addEventListener('mousedown',e=>{if(e.target===box){e.preventDefault();const F=fields(),t=F[F.length-1];t.focus();t.setSelectionRange(t.value.length,t.value.length)}});
+    box.addEventListener('keydown',e=>{const t=e.target;if(t.tagName!=='INPUT')return;
+      if(e.key==='Enter'){e.preventDefault();sync(t);return check()}
+      const F=fields(),k=F.indexOf(t),a=t.selectionStart,z=t.selectionEnd;
+      if(e.key==='Backspace'&&a===0&&z===0){if(back(t))e.preventDefault();return}
+      if(e.key==='ArrowRight'&&a===t.value.length&&k<F.length-1){e.preventDefault();F[k+1].focus();F[k+1].setSelectionRange(0,0)}
+      if(e.key==='ArrowLeft'&&a===0&&k>0){e.preventDefault();F[k-1].focus();F[k-1].setSelectionRange(F[k-1].value.length,F[k-1].value.length)}
+      if(e.key==='ArrowDown'&&t.dataset.p==='n'){e.preventDefault();F[k+1].focus()}
+      if(e.key==='ArrowUp'&&t.dataset.p==='d'){e.preventDefault();F[k-1].focus()}});
+  }
+  return {mount,key,value,incomplete,model:()=>JSON.parse(JSON.stringify(M))};
+})();
+
 /* ---------- 步驟練習／詳解 ---------- */
 let P=null;
 function openPractice(id,full){
@@ -3286,11 +3375,9 @@ function drawSteps(fb){
     if(s.type==='choice'){
       pad.innerHTML=`<div class="left"><div class="choices">${s.opts.map(o=>`<button class="btn ghost" type="button" data-ch="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>${P.wrong>=2?'<div class="acts" style="align-items:center"><button class="btn ghost" type="button" id="reveal">直接看這一步</button></div>':''}`;
     }else{
-      pad.innerHTML=`<div class="left"><label class="sr" for="ans">你的答案</label><input id="ans" autocomplete="off" inputmode="none" spellcheck="false" placeholder="${s.type==='num'?'填一個數':s.type==='eq'?'寫出方程式，例如 2x+3=11':'寫出式子'}"><div class="acts"><button class="btn" type="button" id="chk">檢查</button>${P.wrong>=2?'<button class="btn ghost" type="button" id="reveal">直接看這一步</button>':''}</div></div>
-       <div class="keys" role="group" aria-label="輸入鍵盤">${['7','8','9','+','−','(',')','⌫','清除','4','5','6','×','/','=','.','x','空','1','2','3','0'].map(k=>k==='空'?'<span></span>':`<button class="key${k.length>1?' w':''}" type="button" data-k="${k}" aria-label="${k==='⌫'?'刪除一格':k==='/'?'分數線':k}">${k==='/'?'⁄':k}</button>`).join('')}</div>`;
-      const inp=$('#ans');
-      inp.addEventListener('keydown',e=>{if(e.key==='Enter')check()});
-      setTimeout(()=>inp.focus(),0);
+      pad.innerHTML=`<div class="left"><label class="sr" for="ans">你的答案</label><div id="mi" data-ph="${s.type==='num'?'填一個數':s.type==='eq'?'寫出方程式，例如 2x+3=11':'寫出式子'}"></div><div class="acts"><button class="btn" type="button" id="chk">檢查</button>${P.wrong>=2?'<button class="btn ghost" type="button" id="reveal">直接看這一步</button>':''}</div></div>
+       <div class="keys" role="group" aria-label="輸入鍵盤">${['7','8','9','+','−','(',')','⌫','清除','4','5','6','×','/','=','.','x','分數','1','2','3','0','←','→'].map(k=>k==='分數'?'<button class="key" type="button" data-k="分數" aria-label="輸入分數（上下兩格）" title="輸入分數"><span class="fk" aria-hidden="true"><i></i><b></b><i></i></span></button>':`<button class="key${k.length>1?' w':''}" type="button" data-k="${k}" aria-label="${k==='⌫'?'刪除一格':k==='/'?'斜線':k==='←'?'游標往左':k==='→'?'游標往右（跳出分數）':k}">${k==='/'?'⁄':k}</button>`).join('')}</div>`;
+      MI.mount($('#mi'),keep||null);keep=null;
     }
   }else{
     h+=`<div class="fin">${it.answer?'答：'+esc(it.answer):'完成！'}${P.full?'':'　全部步驟都做完了。'}</div>`;
@@ -3299,10 +3386,11 @@ function drawSteps(fb){
   }
   const box=$('#dsteps');box.innerHTML=h;box.scrollTop=P.full?0:box.scrollHeight;
 }
+let keep=null;
 function check(){
-  const s=P.it.steps[P.k];const r=judge(s,$('#ans').value);
+  const s=P.it.steps[P.k];const r=MI.incomplete()?{msg:'分數的上下兩格都要填。'}:judge(s,MI.value());
   if(r.ok){TRK.step(1);P.k++;P.wrong=0;drawSteps();}
-  else{TRK.step(0);P.wrong++;const v=$('#ans').value;drawSteps({ok:false,msg:r.msg});$('#ans').value=v;}
+  else{TRK.step(0);P.wrong++;keep=MI.model();drawSteps({ok:false,msg:r.msg});}
 }
 $('#dbody').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!P)return;
@@ -3311,11 +3399,7 @@ $('#dbody').addEventListener('click',e=>{
   if(b.id==='again'){P.k=0;P.wrong=0;P.full=false;$('#dtitle').textContent=$('#dtitle').textContent.replace('詳解','步驟練習');return drawSteps()}
   if(b.id==='next'){const ids=Object.keys(ALL),i=ids.indexOf(P.it.id),nx=ids[i+1];if(nx&&ALL[nx].L===ALL[P.it.id].L){openPractice(nx,false)}else closeDlg();return}
   if(b.dataset.ch!==undefined){const s=P.it.steps[P.k];if(b.dataset.ch===s.ans){TRK.step(1);P.k++;P.wrong=0;drawSteps()}else{TRK.step(0);P.wrong++;drawSteps({ok:false,msg:s.hint})}return}
-  if(b.dataset.k){const inp=$('#ans'),k=b.dataset.k;
-    if(k==='⌫'){const a=inp.selectionStart??inp.value.length,z=inp.selectionEnd??a;if(a===z&&a>0){inp.value=inp.value.slice(0,a-1)+inp.value.slice(z);inp.setSelectionRange(a-1,a-1)}else{inp.value=inp.value.slice(0,a)+inp.value.slice(z);inp.setSelectionRange(a,a)}}
-    else if(k==='清除'){inp.value=''}
-    else{const a=inp.selectionStart??inp.value.length,z=inp.selectionEnd??a;inp.value=inp.value.slice(0,a)+k+inp.value.slice(z);inp.setSelectionRange(a+k.length,a+k.length)}
-    inp.focus();}
+  if(b.dataset.k)MI.key(b.dataset.k);
 });
 
 /* ---------- 班級進度回傳（老師看板用；只在加入班級後、連得上網路時才傳） ---------- */
