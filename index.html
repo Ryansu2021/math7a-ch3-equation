@@ -77,6 +77,31 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}
 .ph{display:flex;align-items:center;gap:14px;margin:0 0 6px}.ph h2{flex:1;min-width:0}
 .ph .btn{min-height:44px;font-size:17px}
 .vlist{display:grid;gap:10px;margin-top:8px}.vlist.c2{grid-template-columns:1fr 1fr}
+.vg{display:grid;gap:14px;grid-auto-rows:1fr;margin-top:6px}
+.vc{display:flex;flex-direction:column;min-height:0;min-width:0;border:2px solid var(--line);border-radius:14px;background:#fff;padding:0;overflow:hidden;text-align:left;color:var(--ink);cursor:pointer;font:inherit}
+.vc:hover{border-color:var(--pri)}
+.vc .th{position:relative;flex:1;min-height:0;background:#1d4537}.vc .th.l{background:#F4F1EA}
+.vc .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}.vc .th.l img{object-fit:cover}
+.vc .pl{position:absolute;right:10px;bottom:10px;width:46px;height:46px;border-radius:50%;background:rgba(29,78,216,.9);color:#fff;display:grid;place-content:center;font-size:22px;padding-left:4px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.vc .bd{position:absolute;left:8px;top:8px;font-size:14px;font-weight:700;border-radius:6px;padding:3px 9px;background:#EEF2FF;color:var(--pri)}
+.vc .bd.s{background:#FFF7ED;color:#9A3412}.vc .bd.o{background:#F1F5F9;color:var(--sub)}
+.vc .sb{position:absolute;right:8px;top:8px;font-size:15px;font-weight:700;border-radius:999px;padding:3px 10px;background:#fff;color:var(--sub)}
+.vc .cap{flex:none;display:flex;align-items:center;gap:10px;padding:9px 12px;font-size:19px;line-height:1.3}
+.vc .cap .tt{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vc .cap .no{flex:none;display:inline-grid;place-content:center;width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--pri);font:700 17px Arial}
+.vc.seen .cap .no{background:var(--ok);color:#fff}.vc.seen .sb{background:var(--ok);color:#fff}
+.vc.next{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri) inset}.vc.next .cap{background:var(--soft)}.vc.next .cap .no,.vc.next .sb{background:var(--pri);color:#fff}
+.vc.off{opacity:.55;border-style:dashed;cursor:default}
+.intro{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;margin-top:6px}
+.intro .vc .cap{display:block;padding:12px 16px}.intro .vc .cap h3{margin:0 0 4px;font-size:22px}.intro .vc .cap p{margin:0;color:var(--sub);font-size:16px;line-height:1.5}
+.intro .vc .pl{right:auto;bottom:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:80px;height:80px;font-size:32px}
+.lvs{display:grid;grid-auto-rows:1fr;gap:14px;min-height:0}
+.lc{display:flex;align-items:stretch;gap:0;border:2px solid var(--line);border-radius:14px;background:#fff;padding:0;overflow:hidden;text-align:left;color:var(--ink);cursor:pointer;font:inherit;min-height:0}
+.lc:hover{border-color:var(--pri)}
+.lc .th{flex:none;aspect-ratio:16/9;height:100%;background:#F4F1EA;position:relative}.lc .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lc .tx{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:8px 16px}
+.lc .tx small{color:var(--pri);font-weight:700;font-size:16px}.lc .tx b{font-size:21px;line-height:1.35}.lc .tx i{font-style:normal;color:var(--sub);font-size:15px}
+.lc .go{align-self:center;flex:none;margin-right:14px;font-weight:700;color:var(--pri);font-size:18px;border:2px solid var(--pri);border-radius:10px;padding:6px 12px}
 .vi{display:flex;align-items:center;gap:12px;min-height:62px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:6px 14px;text-align:left;color:var(--ink);font-size:20px;line-height:1.35;width:100%}
 .vi .no{flex:none;display:inline-grid;place-content:center;width:36px;height:36px;border-radius:50%;background:var(--soft);color:var(--pri);font:700 18px Arial}
 .vi .ty{flex:none;font-size:14px;font-weight:700;border-radius:6px;padding:2px 8px;background:#EEF2FF;color:var(--pri)}
@@ -412,11 +437,22 @@ $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab],[da
 const SEEN=JSON.parse(localStorage.getItem('eq7-seen')||'{}');
 const markSeen=k=>{SEEN[k]=1;localStorage.setItem('eq7-seen',JSON.stringify(SEEN))};
 function vItems(S,L){
-  const a=L.beats.map(b=>({k:'b:'+S.course+':'+b[0],ty:'課程段落',t:b[1],beat:b[0]}));
+  const a=L.beats.map(b=>({k:'b:'+S.course+':'+b[0],ty:'課程段落',t:b[1],beat:b[0],course:S.course}));
   const sh=L.shorts.map(id=>({k:'v:'+id,ty:'短片',t:VID[id].t,vid:id,opt:/^h-/.test(id)}));
   const out=a.concat(sh.filter(x=>!x.opt),sh.filter(x=>x.opt));
   out.forEach(x=>x.seen=!!SEEN[x.k]);return out;
 }
+/* 縮圖卡片：thumbs/ 資料夾裡的影片截圖（本機與線上共用） */
+const THB='thumbs/';
+const thumbOf=x=>x.beat?THB+'b_'+x.course+'_'+x.beat+'.jpg':x.lesson?THB+'c_'+x.lesson+'.jpg':THB+'v_'+x.vid+'.jpg';
+const isLand=x=>!!(x.beat||x.lesson||/^(ov|m\d|h-)/.test(x.vid||''));
+function vcard(x,o){ // o:{no,badge,bcls,st,cls,attrs,title}
+  return `<button class="vc ${o.cls||''}" type="button" ${o.attrs||''}><div class="th${isLand(x)?' l':''}"><img src="${thumbOf(x)}" alt="" loading="lazy" onerror="this.remove()">${o.badge?`<span class="bd ${o.bcls||''}">${o.badge}</span>`:''}${o.st?`<span class="sb">${o.st}</span>`:''}<span class="pl" aria-hidden="true">▶</span></div><div class="cap">${o.no!=null?`<span class="no">${o.no}</span>`:''}<span class="tt">${esc(o.title)}</span></div></button>`;
+}
+const gcols=n=>n<=4?Math.max(n,3):n<=6?3:n<=8?4:5;
+function vidCard(id,badge,bcls){const v=VID[id],r=vid(v),miss=v.pending||!r;
+  return vcard({vid:id},{title:v.t,badge,bcls,cls:miss?'off':'',st:miss?(v.pending?'製作中':SRC==='online'?'線上版尚未上傳':'沒有本機檔'):'',attrs:miss?'disabled':r.kind!=='link'?`data-play="${esc(r.url)}" data-kind="${r.kind}" data-title="${esc(v.t)}"`:`data-vlink="${esc(r.url)}"`})}
+function fitFill(el,P){if(!el)return;el.style.height=Math.max(240,P.clientHeight-el.offsetTop-22)+'px'}
 $('#back').addEventListener('click',()=>{cur=null;setTimeout(()=>TRK.where(),0);$('#sec').classList.remove('on');$('#home').classList.add('on');history.replaceState(null,'',location.pathname);renderCards()});
 function vbtn(id,cls){
   const v=VID[id],r=vid(v);
@@ -481,14 +517,17 @@ function renderTab(){
   if(cur.special){
     const X=D[cur.special];
     P.innerHTML=`<h2>${esc(X.title)}</h2><p class="tip">${esc(X.tip)}</p>`+
-     (X.shorts?`<div class="rows">${X.shorts.map(vrow).join('')}</div>`:`<div class="sgrid">${X.groups.map(([t,ids])=>`<div class="blk"><h3>${esc(t)}</h3><div class="rows">${ids.map(vrow).join('')}</div></div>`).join('')}</div>`);
+     (X.shorts?`<div class="vg" id="vg" style="grid-template-columns:repeat(${gcols(X.shorts.length)},1fr)">${X.shorts.map(id=>vidCard(id,'短片','s')).join('')}</div>`
+      :(()=>{const all=X.groups.flatMap(([t,ids])=>ids.map(id=>[t,id]));return `<div class="vg" id="vg" style="grid-template-columns:repeat(${gcols(all.length)},1fr)">${all.map(([t,id])=>vidCard(id,esc(t.replace(/（.*）/,'')),/^h-|^s/.test(id)?'s':'')).join('')}</div>`})());
+    fitFill($('#vg'),P);
     return;
   }
   const S=cur;
   if(tab===0){
     P.innerHTML=`<h2>${S.id} ${esc(S.title)}：開頭</h2><p class="tip">${esc(S.tip)}</p>
-     <div class="two"><div class="blk"><h3>整節旁白課程</h3><p class="note">動畫＋旁白＋隨堂練習，約 8～9 分鐘，適合第一次學。需要網路。</p><a class="btn" href="${lessonUrl(S,0)}" target="_blank" rel="noopener">開啟 ${S.id} 旁白課程</a></div>
-     <div class="blk"><h3>本節三關</h3><div class="rows">${S.levels.map((L,k)=>`<div class="row"><div class="t">第 ${k+1} 關　${esc(L.name)}</div><button class="btn ghost" type="button" data-go="${k+1}">進入第 ${k+1} 關</button></div>`).join('')}</div></div></div>`;
+     <div class="intro" id="intro"><button class="vc" type="button" data-lesson="1"><div class="th l"><img src="${thumbOf({lesson:S.course})}" alt="" onerror="this.remove()"><span class="pl" aria-hidden="true">▶</span></div><div class="cap"><h3>整節旁白課程（${S.id}）</h3><p>動畫＋旁白＋隨堂練習，約 8～9 分鐘，適合第一次學。需要網路。</p></div></button>
+     <div class="lvs">${S.levels.map((L,k)=>{const rq=REQ(L),dn=rq.filter(id=>DONE[id]).length;return `<button class="lc" type="button" data-go="${k+1}"><div class="th"><img src="${thumbOf({beat:L.beats[0][0],course:S.course})}" alt="" onerror="this.remove()"></div><div class="tx"><small>第 ${k+1} 關</small><b>${esc(L.name)}</b><i>${dn===rq.length?'✓ 必做題完成':'必做 '+dn+'／'+rq.length+' 題'}</i></div><span class="go">進入 ›</span></button>`}).join('')}</div></div>`;
+    fitFill($('#intro'),P);
     return;
   }
   const L=S.levels[tab-1],segName=L.name,NM=['看觀念','步驟練習','小檢核','依迷思補救'];
@@ -497,8 +536,9 @@ function renderTab(){
   if(step===1){
     const v=vItems(S,L),nx=v.find(x=>!x.seen&&!x.opt);
     P.innerHTML=head+`<p class="tip">照編號從 1 開始看。「課程段落」是旁白課程裡的一段，看完這段按右上角 × 回來；「短片」約半分鐘；標「選看」的有空再看。</p>
-     <div class="vlist${v.length>5?' c2':''}">${v.map((x,i)=>{const miss=x.vid&&(VID[x.vid].pending||!vid(VID[x.vid]));
-       return `<button class="vi${x.seen?' seen':''}${x===nx?' next':''}${miss?' off':''}" type="button" data-vi="${i}"${miss?' disabled':''}><span class="no">${i+1}</span><span class="ty${x.opt?' o':x.vid?' s':''}">${x.opt?'選看':x.ty}</span><span class="tt">${esc(x.t)}</span><span class="st">${miss?(SRC==='online'?'線上版尚未上傳':'沒有本機檔'):x.seen?'✓ 看過':x===nx?'下一支 ▶':'▶'}</span></button>`}).join('')}</div>`;
+     <div class="vg" id="vg" style="grid-template-columns:repeat(${gcols(v.length)},1fr)">${v.map((x,i)=>{const miss=x.vid&&(VID[x.vid].pending||!vid(VID[x.vid]));
+       return vcard(x,{no:i+1,title:x.t,badge:x.opt?'選看':x.ty,bcls:x.opt?'o':x.vid?'s':'',cls:(x.seen?'seen ':'')+(x===nx?'next ':'')+(miss?'off':''),st:miss?(SRC==='online'?'線上版尚未上傳':'沒有本機檔'):x.seen?'✓ 看過':x===nx?'下一支':'',attrs:`data-vi="${i}"${miss?' disabled':''}`})}).join('')}</div>`;
+    fitFill($('#vg'),P);
     return;
   }
   if(step===2){
@@ -526,6 +566,8 @@ $('#panel').addEventListener('click',e=>{
   if(b.dataset.step){setStep(+b.dataset.step);return}
   if(b.dataset.pg){pg+=+b.dataset.pg;renderTab();return}
   if(b.dataset.more){openExtra(b.dataset.more);return}
+  if(b.dataset.lesson){openFrame(lessonUrl(cur,0),cur.id+'｜整節旁白課程');return}
+  if(b.dataset.vlink){window.open(b.dataset.vlink,'_blank','noopener');return}
   if(b.dataset.vi!==undefined){const L=cur.levels[tab-1],x=vItems(cur,L)[+b.dataset.vi];if(!x)return;markSeen(x.k);
     if(x.beat)openFrame(lessonUrl(cur,x.beat),`第 ${tab} 關｜${x.t}`);
     else{const r=vid(VID[x.vid]);if(!r)return;if(r.kind==='link'){window.open(r.url,'_blank','noopener');renderNav();renderTab()}else playVideo(r.url,VID[x.vid].t,r.kind)}
