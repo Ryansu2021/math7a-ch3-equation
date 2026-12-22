@@ -124,6 +124,7 @@ table.rem th{color:var(--sub);font-size:15px}
 .step.cur .think{font-size:21px;font-weight:700;margin:2px 0 2px}
 .fb{margin-top:8px;border-radius:10px;padding:8px 12px;font-size:18px;line-height:1.5}
 .fb.bad{background:var(--badbg);color:var(--bad);border:2px solid #FCA5A5}
+.fb.soft{background:#FFFBEB;color:#92400E;border:2px solid #FCD34D}
 .fb.ok{background:var(--okbg);color:var(--ok);border:2px solid #6EE7B7}
 .fin{background:var(--okbg);border:2px solid #6EE7B7;border-radius:12px;padding:12px 16px;font-size:20px;color:#065F46;font-weight:700}
 #dpad{border-top:2px solid var(--line);background:#fff;padding:10px 18px;display:flex;gap:14px;align-items:stretch}
@@ -3107,7 +3108,7 @@ function judge(step,raw){
   try{
     if(step.type==='num'){
       if(/x/.test(s))return {msg:'這一步要填一個數，不用寫 x。'};
-      if(!/^-?\d+(\.\d+)?(\/\d+)?$/.test(s))return {msg:'請直接填算出來的數（可以是負數、小數或分數，例如 −3、0.5、5/6）。'};
+      if(!/^-?\d+(\.\d+)?(\/-?\d+)?$/.test(s))return {msg:'請直接填算出來的數（可以是負數、小數或分數，例如 −3、0.5、5/6）。'};
       const v=compile(s)(0),want=compile(norm(step.ans))(0);
       if(close(v,want))return {ok:true};
       for(const [t,m] of step.traps||[])if(close(v,compile(norm(t))(0)))return {msg:m};
@@ -3279,13 +3280,14 @@ function playVideo(url,title,kind){
    模型：[文字, {n:分子,d:分母}, 文字, …]，一定以文字開頭、文字結尾。送出時轉成 x/5、(x+1)/2 這類字串給 judge。 */
 const MI=(()=>{
   let box=null,M=[''],cur=null; // cur={el,pos}
-  const simple=t=>/^(\d+(\.\d+)?)?x?$/.test(norm(t))&&norm(t)!=='';
+  const simple=t=>/^[+-]?(\d+(\.\d+)?)?x?$/.test(norm(t))&&!/^[+-]?$/.test(norm(t));
   function value(){let out='',afterFrac=false;
     for(const m of M){
       if(typeof m==='string'){out+=(afterFrac&&/^[\s]*[0-9０-９.]/.test(m)?'*':'')+m;afterFrac=false;continue}
       const n=simple(m.n)?norm(m.n):'('+m.n+')',d=simple(m.d)?norm(m.d):'('+m.d+')';
       out+=(/[0-9.x)]$/.test(norm(out))?'*':'')+n+'/'+d;afterFrac=true}
     return out;}
+  const signInside=()=>M.some(m=>typeof m!=='string'&&(/^[+-]/.test(norm(m.n))||/^[+-]/.test(norm(m.d))))||M.some(m=>typeof m==='string'&&/\/\(?[-−－]/.test(m));
   const incomplete=()=>M.some(m=>typeof m!=='string'&&(!m.n.trim()||!m.d.trim()));
   function fields(){return [...box.querySelectorAll('input')]}
   function size(el){el.style.setProperty('--n',Math.max(1,[...el.value].length))}
@@ -3349,21 +3351,21 @@ const MI=(()=>{
       if(e.key==='ArrowDown'&&t.dataset.p==='n'){e.preventDefault();F[k+1].focus()}
       if(e.key==='ArrowUp'&&t.dataset.p==='d'){e.preventDefault();F[k-1].focus()}});
   }
-  return {mount,key,value,incomplete,model:()=>JSON.parse(JSON.stringify(M))};
+  return {mount,key,value,incomplete,signInside,model:()=>JSON.parse(JSON.stringify(M))};
 })();
 
 /* ---------- 步驟練習／詳解 ---------- */
 let P=null;
 function openPractice(id,full){
   const {it,S,g}=ALL[id];
-  P={it,k:0,wrong:0,full};TRK.where(id,full?'詳解':'步驟練習');
+  P={it,k:0,wrong:0,full,notes:{},strict:S.id==='3-1'&&S.levels.indexOf(ALL[id].L)===0};TRK.where(id,full?'詳解':'步驟練習');
   openDlg(`${S.id}　${g.label}｜${it.name}｜${full?'詳解':'步驟練習'}`);
   $('#dbody').innerHTML=`<div id="dq"><span class="lab">題目</span>${rich(it.q)}${it.set?`<span class="set">${rich(it.set)}</span>`:''}</div><div id="dsteps" aria-live="polite"></div><div id="dpad"></div>`;
   if(full){P.k=it.steps.length}
   drawSteps();
 }
 function stepCard(s,j){
-  return `<div class="step"><span class="n">${j+1}</span><div><h3>${esc(s.title)}</h3>${s.show?`<div class="f">${fmt(s.show)}</div>`:''}${s.cue?`<div class="cue">移項：${esc(s.cue)}</div>`:''}${s.desc?`<p>${esc(s.desc)}</p>`:''}</div></div>`;
+  return `<div class="step"><span class="n">${j+1}</span><div><h3>${esc(s.title)}</h3>${s.show?`<div class="f">${fmt(s.show)}</div>`:''}${s.cue?`<div class="cue">移項：${esc(s.cue)}</div>`:''}${s.desc?`<p>${esc(s.desc)}</p>`:''}${P&&P.notes&&P.notes[j]?`<div class="fb ok">${P.notes[j]}</div>`:''}</div></div>`;
 }
 function drawSteps(fb){
   const it=P.it,st=it.steps;
@@ -3371,7 +3373,7 @@ function drawSteps(fb){
   const pad=$('#dpad');
   if(P.k<st.length){
     const s=st[P.k];
-    h+=`<div class="step cur"><span class="n">${P.k+1}</span><div><h3>想一想</h3><div class="think">${esc(s.prompt)}</div>${fb?`<div class="fb ${fb.ok?'ok':'bad'}">${fb.ok?'✓ ':'✗ '}${esc(fb.msg)}</div>`:''}</div></div>`;
+    h+=`<div class="step cur"><span class="n">${P.k+1}</span><div><h3>想一想</h3><div class="think">${esc(s.prompt)}</div>${fb?`<div class="fb ${fb.ok?'ok':fb.soft?'soft':'bad'}">${fb.ok?'✓ ':fb.soft?'💡 ':'✗ '}${esc(fb.msg)}</div>`:''}</div></div>`;
     if(s.type==='choice'){
       pad.innerHTML=`<div class="left"><div class="choices">${s.opts.map(o=>`<button class="btn ghost" type="button" data-ch="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>${P.wrong>=2?'<div class="acts" style="align-items:center"><button class="btn ghost" type="button" id="reveal">直接看這一步</button></div>':''}`;
     }else{
@@ -3389,6 +3391,12 @@ function drawSteps(fb){
 let keep=null;
 function check(){
   const s=P.it.steps[P.k];const r=MI.incomplete()?{msg:'分數的上下兩格都要填。'}:judge(s,MI.value());
+  if(r.ok&&MI.signInside()){
+    // 值正確，只是負號寫在分子或分母：不算答錯。練「簡記」的關卡請學生改寫；其他關卡直接通過並顯示習慣寫法
+    const conv=s.type==='num'||s.type==='expr'||s.type==='eq'?fmt(s.ans):esc(s.ans);
+    if(P.strict){keep=MI.model();return drawSteps({ok:false,soft:true,msg:'答案的值正確，負號習慣寫在分數最前面。請把負號移到分數前面再按檢查。'})}
+    P.notes[P.k]='✓ 答對了！習慣上負號寫在分數最前面：'+conv;
+  }
   if(r.ok){TRK.step(1);P.k++;P.wrong=0;drawSteps();}
   else{TRK.step(0);P.wrong++;keep=MI.model();drawSteps({ok:false,msg:r.msg});}
 }
@@ -3396,7 +3404,7 @@ $('#dbody').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!P)return;
   if(b.id==='chk')return check();
   if(b.id==='reveal'){TRK.reveal();P.k++;P.wrong=0;return drawSteps()}
-  if(b.id==='again'){P.k=0;P.wrong=0;P.full=false;$('#dtitle').textContent=$('#dtitle').textContent.replace('詳解','步驟練習');return drawSteps()}
+  if(b.id==='again'){P.k=0;P.wrong=0;P.notes={};P.full=false;$('#dtitle').textContent=$('#dtitle').textContent.replace('詳解','步驟練習');return drawSteps()}
   if(b.id==='next'){const ids=Object.keys(ALL),i=ids.indexOf(P.it.id),nx=ids[i+1];if(nx&&ALL[nx].L===ALL[P.it.id].L){openPractice(nx,false)}else closeDlg();return}
   if(b.dataset.ch!==undefined){const s=P.it.steps[P.k];if(b.dataset.ch===s.ans){TRK.step(1);P.k++;P.wrong=0;drawSteps()}else{TRK.step(0);P.wrong++;drawSteps({ok:false,msg:s.hint})}return}
   if(b.dataset.k)MI.key(b.dataset.k);
