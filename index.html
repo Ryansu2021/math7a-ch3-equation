@@ -118,7 +118,8 @@ a.chip{text-decoration:none}a.btn{text-decoration:none}
 .prob .q{flex:1;font-size:22px;line-height:1.55}
 .prob .q .num{font:700 20px Arial;margin-right:8px;color:var(--pri)}
 .phd{display:flex;align-items:baseline;gap:10px;padding:10px 4px 6px;font-size:16px;color:var(--sub);border-bottom:1.5px dashed var(--line)}.phd b{font-size:17px;color:#fff;background:var(--pri);border-radius:6px;padding:2px 10px}.phd.opt b{background:#fff;color:var(--pri);border:1.5px solid var(--pri)}.phd span{margin-left:auto;font-size:14px}
-.prob.opt .q .num{color:var(--sub);font-size:16px}
+.prob .no{flex:none;align-self:flex-start;margin-top:4px;width:34px;height:34px;border-radius:50%;background:var(--pri);color:#fff;font:700 17px Arial;display:flex;align-items:center;justify-content:center}
+.prob.opt .no{border-radius:8px;background:#fff;color:var(--pri);border:2px dashed var(--pri)}
 .done{color:var(--ok);font-weight:700;font-size:15px;white-space:nowrap}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .box{border:2px solid var(--line);border-radius:14px;padding:18px}
@@ -432,7 +433,7 @@ function vrow(id){
 const lessonUrl=(S,beat)=>CONFIG.lessonsBase+S.course+'/'+(beat?`?beat=${beat}`:'');
 function probRows(S,L){
   const rq=REQ(L),ex=L.probs.filter(id=>!rq.includes(id));
-  const row=(id,n,opt)=>{const it=ITEMS[id],x=XTR[id];return `<div class="prob${opt?' opt':''}" id="p-${id}"><div class="q"><span class="num">${opt?'加'+(n+1):n+1}.</span>${rich(it.q)}</div>${DONE[id]?'<span class="done">✓ 完成</span>':''}${x&&x.n?`<span class="xn">多練 ${x.n} 題</span>`:''}<button class="btn" type="button" data-prac="${id}">步驟練習</button><button class="btn ghost" type="button" data-sol="${id}">詳解</button><button class="btn ghost" type="button" data-more="${id}" title="同一種題型，再練一題">＋ 多練一題</button></div>`};
+  const row=(id,n,opt)=>{const it=ITEMS[id],x=XTR[id];return `<div class="prob${opt?' opt':''}" id="p-${id}"><span class="no" aria-label="${opt?'加練第 '+(n+1)+' 題':'第 '+(n+1)+' 題'}">${n+1}</span><div class="q">${rich(it.q)}</div>${DONE[id]?'<span class="done">✓ 完成</span>':''}${x&&x.n?`<span class="xn">多練 ${x.n} 題</span>`:''}<button class="btn" type="button" data-prac="${id}">步驟練習</button><button class="btn ghost" type="button" data-sol="${id}">詳解</button><button class="btn ghost" type="button" data-more="${id}" title="同一種題型，再練一題">＋ 多練一題</button></div>`};
   const rd=rq.filter(id=>DONE[id]).length;
   return (ex.length?`<div class="phd"><b>必做</b>${rq.length} 題・已完成 ${rd} 題<span>做完必做題和 ③ 小檢核，就能看 ④ 依迷思補救</span></div>`:'')+rq.map((id,n)=>row(id,n,0)).join('')+
    (ex.length?`<div class="phd opt"><b>加練</b>${ex.length} 題・選做，不影響進度<span>想多挑戰再做；做完會算進「加練」</span></div>`+ex.map((id,n)=>row(id,n,1)).join(''):'');
