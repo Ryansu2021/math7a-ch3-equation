@@ -12,7 +12,7 @@
 - 影片來源可切換「本機」與「線上」；線上影片在網頁內嵌播放
 
 ## 老師進度看板
-- 看板網址：https://ryansu2021.github.io/math7a-ch3-equation/teacher.html （Google 登入）
+- 看板網址：https://ryansu2021.github.io/math7a-ch3-equation/teacher.html （需老師密碼＋Google 登入；學生版首頁左下角「🔒 老師看板」也能在同一頁打開）
 - 老師建立班級代碼 → 學生在單元入口按「加入班級」輸入代碼與座號 → 看板即時顯示每位學生目前所在的小節、關卡與完成題數
 - 資料存在 Firebase 專案 prime-challenge 的 eq_classes（規則見形成性檢核系統的 firestore.rules ③）
 - 示範畫面：teacher.html?demo=1

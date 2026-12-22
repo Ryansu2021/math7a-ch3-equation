@@ -23,6 +23,10 @@ button{font:inherit;cursor:pointer}
 /* 登入／班級列表 */
 #v-login .panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:560px;text-align:center}
 #v-login p{color:var(--sub);line-height:1.7}
+#v-gate .panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:520px;text-align:center}
+#v-gate p{color:var(--sub);line-height:1.7}
+#v-gate form{display:flex;gap:10px;justify-content:center;margin-top:10px}
+#v-gate input{font-size:20px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;width:260px}
 #v-list .panel{position:absolute;left:40px;right:40px;top:24px;bottom:24px;display:flex;flex-direction:column;gap:14px}
 #v-list .new{display:flex;gap:10px;align-items:center}
 #v-list input{font-size:18px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;width:240px}
@@ -80,6 +84,12 @@ button{font:inherit;cursor:pointer}
 <div id="stage">
  <div class="bar"><h1 id="title">七上第三章｜老師進度看板</h1><span class="who" id="who"></span><span id="barbtn"></span></div>
 
+ <section class="view" id="v-gate"><div class="panel">
+  <h2 style="margin:4px 0 6px">老師專用</h2>
+  <p>請輸入老師密碼才能進入進度看板。</p>
+  <form id="gatef" autocomplete="off"><input id="gpw" type="password" aria-label="老師密碼" placeholder="老師密碼"><button class="btn" type="submit">進入</button></form>
+  <p class="note err" id="gmsg" role="alert" style="min-height:22px"></p>
+ </div></section>
  <section class="view" id="v-login"><div class="panel">
   <h2 style="margin-top:0">老師登入</h2>
   <p>用 Google 帳號登入後，建立班級代碼給學生。學生在單元入口按「加入班級」、輸入代碼和座號，你就能在這裡即時看到每位學生練習到哪一節、哪一關。</p>
@@ -128,6 +138,22 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);$('#stage').style.transform=`translate(-50%,-50%) scale(${s})`}
 addEventListener('resize',fit);fit();
+/* ---------- 老師密碼（入口第一道門；學生資料另由 Google 登入與 Firebase 規則保護） ---------- */
+const GATE_SALT='eq7-teacher-gate:',GATE_HASH='19a39d42954f3e1002a10c4b3050c9273c4124c466181c9e4d27900b1b761f9e';
+function sha256(str){const b=new TextEncoder().encode(str),K=[],H=[1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225];
+  for(let i=0,n=2;i<64;n++){let p=1;for(let d=2;d*d<=n;d++)if(n%d===0){p=0;break}if(p){K[i++]=(Math.pow(n,1/3)%1)*4294967296|0}}
+  const l=b.length,m=new Uint8Array(((l+9+63)>>6)<<6);m.set(b);m[l]=128;const dv=new DataView(m.buffer);dv.setUint32(m.length-4,l*8);dv.setUint32(m.length-8,Math.floor(l/536870912));
+  const W=new Array(64),r=(x,n)=>(x>>>n)|(x<<(32-n));
+  for(let o=0;o<m.length;o+=64){for(let i=0;i<16;i++)W[i]=dv.getUint32(o+i*4);
+    for(let i=16;i<64;i++){const a=W[i-15],c=W[i-2];W[i]=(W[i-16]+(r(a,7)^r(a,18)^(a>>>3))+W[i-7]+(r(c,17)^r(c,19)^(c>>>10)))|0}
+    let [a,b2,c,d,e,f,g,h]=H;
+    for(let i=0;i<64;i++){const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+W[i])|0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&b2)^(a&c)^(b2&c)))|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b2;b2=a;a=(t1+t2)|0}
+    H[0]=(H[0]+a)|0;H[1]=(H[1]+b2)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0}
+  return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
+function gateOK(){return false} /* 每次打開看板都要輸入密碼，避免老師離開後學生直接進入 */
+document.addEventListener('submit',e=>{if(e.target.id!=='gatef')return;e.preventDefault();
+  const pw=$('#gpw').value;if(sha256(GATE_SALT+pw)===GATE_HASH){$('#gmsg').textContent='';$('#gpw').value='';start()}
+  else{$('#gmsg').textContent='密碼不對，請再試一次。';$('#gpw').select()}});
 function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v))}
 
 /* ---------- 計算（看板與測試共用的純函式） ---------- */
@@ -243,10 +269,10 @@ document.addEventListener('click',async e=>{
   if(b.id==='shareb'){$('#sh-code').textContent=CLS.code;$('#sh-url').textContent=UNIT_URL+'?c='+CLS.code;$('#share').classList.add('on');return}
   if(b.id==='sh-close')return $('#share').classList.remove('on');
   if(b.id==='csv')return csv();
-  if(b.id==='logout'){await FB.Au.signOut(FB.auth);return}
+  if(b.id==='logout'){await FB.Au.signOut(FB.auth);location.reload();return}
   if(b.dataset.reset){const seat=+b.dataset.reset;if(armed!==seat){armed=seat;render();setTimeout(()=>{if(armed===seat){armed=null;render()}},4000);return}
     armed=null;if(DEMO){LIST=LIST.filter(s=>s.seat!==seat);return render()}
-    const {F,db}=FB;try{await F.deleteDoc(F.doc(db,COL,CLS.code,'students',String(seat)))}catch(err){alert}}
+    const {F,db}=FB;try{await F.deleteDoc(F.doc(db,COL,CLS.code,'students',String(seat)))}catch(err){$('#cards').insertAdjacentHTML('afterbegin',`<p class="err" style="grid-column:1/-1">重設失敗：${esc(err.code||err.message)}</p>`)}}
 });
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#share').classList.remove('on')});
 
@@ -259,6 +285,9 @@ if(DEMO){
     return {seat:i+1,where:{s:S.id,lv,v:'步驟練習',it},done,doneN:n,ok,wrong,reveal:Math.floor(rnd()*5),wrongBy:by,lastMs:now-Math.floor(rnd()*(i%9===0?900:200))*1000}});
   $('#who').textContent='示範模式（假資料）';openBoard('DEMO01','示範班');
 }else{
+  if(gateOK())start();else{show('v-gate');setTimeout(()=>$('#gpw').focus(),50)}
+}
+function start(){
   show('v-login');
   core().then(({Au,auth})=>{Au.getRedirectResult(auth).catch(()=>{});Au.onAuthStateChanged(auth,u=>{
     if(!u||u.isAnonymous){show('v-login');$('#who').textContent='';$('#barbtn').innerHTML='';return}

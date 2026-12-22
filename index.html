@@ -51,6 +51,7 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}
 .card .go{margin-top:12px;display:flex;justify-content:space-between;align-items:center;background:var(--soft);border-radius:999px;padding:8px 16px;color:var(--pri);font-weight:700}
 #home footer{position:absolute;left:64px;right:64px;bottom:22px;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--sub)}
 .src{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 6px 4px 14px;font-weight:700;color:var(--ink)}
+#home .tch{font-size:15px;padding:4px 14px;min-height:40px}
 .src button{border:0;border-radius:999px;padding:6px 14px;background:transparent;color:var(--pri);font-weight:700;min-height:36px}
 .src button[aria-pressed=true]{background:var(--pri);color:#fff}
 
@@ -104,6 +105,7 @@ table.rem th{color:var(--sub);font-size:15px}
 /* dialog */
 #dlg{position:absolute;inset:0;background:#0f172a8c;display:none;z-index:10}
 #dlg.on{display:block}
+#dlg.full .win{left:0;right:0;top:0;bottom:0;border-radius:0;border:0}
 #dlg .win{position:absolute;left:40px;right:40px;top:24px;bottom:24px;background:var(--bg);border-radius:18px;display:flex;flex-direction:column;overflow:hidden;border:2px solid var(--line)}
 #dlg .top{display:flex;align-items:center;gap:12px;padding:10px 18px;background:#fff;border-bottom:2px solid var(--line)}
 #dlg .top h2{flex:1;margin:0;font-size:20px}
@@ -165,7 +167,7 @@ table.rem th{color:var(--sub);font-size:15px}
  <div class="path" aria-hidden="true">每一關：<span class="s">① 看觀念</span>→<span class="s">② 步驟練習</span>→<span class="s">③ 小檢核</span>→<span class="s">④ 依迷思補救</span></div>
  <nav id="cards" aria-label="選擇小節"></nav>
  <footer>
-  <span></span>
+  <span><button class="btn ghost tch" type="button" id="tch">🔒 老師看板</button></span>
   <span class="src" role="group" aria-label="影片來源">影片來源
    <button type="button" data-src="local">本機</button><button type="button" data-src="online">線上</button></span>
  </footer>
@@ -3233,10 +3235,15 @@ $('#panel').addEventListener('click',e=>{
 /* ---------- 對話框 ---------- */
 let lastFocus=null;
 function openDlg(title){lastFocus=document.activeElement;$('#dtitle').textContent=title;$('#dlg').classList.add('on');setTimeout(()=>$('#dclose').focus(),0)}
-function closeDlg(){setTimeout(()=>TRK.where(),0);const v=$('#dbody video');if(v){v.pause();v.removeAttribute('src');v.load()}$('#dlg').classList.remove('on');$('#dbody').innerHTML='';if(cur&&!cur.special&&tab>0){const st=$('#panel').scrollTop;renderNav();renderTab();$('#panel').scrollTop=st}lastFocus&&lastFocus.focus&&lastFocus.focus()}
+function closeDlg(){setTimeout(()=>TRK.where(),0);const v=$('#dbody video');if(v){v.pause();v.removeAttribute('src');v.load()}$('#dlg').classList.remove('on','full');$('#dbody').innerHTML='';if(cur&&!cur.special&&tab>0){const st=$('#panel').scrollTop;renderNav();renderTab();$('#panel').scrollTop=st}lastFocus&&lastFocus.focus&&lastFocus.focus()}
 $('#dclose').addEventListener('click',closeDlg);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#dlg').classList.contains('on'))closeDlg()});
 /* 站內課程／評量在框內開啟，關掉就回到原本的關卡 */
+function openTeacher(){
+  openDlg('老師進度看板');$('#dlg').classList.add('full');
+  $('#dbody').innerHTML=`<div id="vwrap" style="background:#fff"><iframe src="teacher.html" title="老師進度看板" allow="clipboard-write" style="background:#fff"></iframe></div><div style="padding:6px 12px;color:var(--sub);font-size:15px;background:#fff;border-top:2px solid var(--line)">老師用完請按右上角 × 關閉，再把平板交給學生。登入視窗跳不出來時，可以<a data-ext href="teacher.html" target="_blank" rel="noopener">在新分頁開啟看板</a>。</div>`;
+}
+document.addEventListener('click',e=>{if(e.target.closest('#tch'))openTeacher()});
 function openFrame(url,title){
   openDlg(title);
   $('#dbody').innerHTML=`<div id="vwrap" style="background:#fff"><iframe src="${esc(url)}" title="${esc(title)}" allow="autoplay; fullscreen; clipboard-write" style="background:#fff"></iframe></div><div style="padding:6px 12px;color:var(--sub);font-size:15px;background:#fff;border-top:2px solid var(--line)">${/math7a-lessons/.test(url)?'畫面空白時，按左下角 ▶ 開始播放。':''}看完按右上角 × 回到單元入口。框內顯示不完整時，可以<a data-ext href="${esc(url)}" target="_blank" rel="noopener">在新分頁開啟</a>。</div>`;
