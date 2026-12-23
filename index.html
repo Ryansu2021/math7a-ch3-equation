@@ -1262,19 +1262,20 @@ function drawSteps(fb){
   const box=$('#dsteps');box.innerHTML=h;box.scrollTop=P.full?0:box.scrollHeight;
 }
 let keep=null;
+const ansTxt=()=>MI.model().map(m=>typeof m==='string'?m:'{'+m.n+'/'+m.d+'}').join('').trim();
 function check(){
   const s=P.it.steps[P.k];
-  if(P.it.v&&/x/i.test(MI.value())){keep=MI.model();return drawSteps({ok:false,soft:true,msg:`這一題的文字符號是 ${P.it.v}，請用 ${P.it.v}，不要用 x。`})}
+  if(P.it.v&&/x/i.test(MI.value())){keep=MI.model();TRK.log('s',ansTxt());return drawSteps({ok:false,soft:true,msg:`這一題的文字符號是 ${P.it.v}，請用 ${P.it.v}，不要用 x。`})}
   const r=MI.incomplete()?{msg:'分數的上下兩格都要填。'}:judge(s,MI.value());
-  if(r.soft){keep=MI.model();return drawSteps({ok:false,soft:true,msg:r.msg})}  // 值對、寫法不是這一關要練的：不算答錯，請學生改寫
+  if(r.soft){TRK.log('s',ansTxt());keep=MI.model();return drawSteps({ok:false,soft:true,msg:r.msg})}  // 值對、寫法不是這一關要練的：不算答錯，請學生改寫
   if(r.ok&&MI.signInside()){
     // 值正確，只是負號寫在分子或分母：不算答錯。練「簡記」的關卡請學生改寫；其他關卡直接通過並顯示習慣寫法
     const conv=s.type==='num'||s.type==='expr'||s.type==='eq'?fmt(s.ans):esc(s.ans);
-    if(P.strict){keep=MI.model();return drawSteps({ok:false,soft:true,msg:'答案的值正確，負號習慣寫在分數最前面。請把負號移到分數前面再按檢查。'})}
+    if(P.strict){TRK.log('s',ansTxt());keep=MI.model();return drawSteps({ok:false,soft:true,msg:'答案的值正確，負號習慣寫在分數最前面。請把負號移到分數前面再按檢查。'})}
     P.notes[P.k]='✓ 答對了！習慣上負號寫在分數最前面：'+conv;
   }
-  if(r.ok){if(!P.extra)TRK.step(1);P.k++;P.wrong=0;drawSteps();}
-  else{if(!P.extra)TRK.step(0);P.wrong++;keep=MI.model();drawSteps({ok:false,msg:r.msg});}
+  if(r.ok){if(!P.extra)TRK.step(1,ansTxt());P.k++;P.wrong=0;drawSteps();}
+  else{if(!P.extra)TRK.step(0,ansTxt());P.wrong++;keep=MI.model();drawSteps({ok:false,msg:r.msg});}
 }
 $('#dbody').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!P)return;
@@ -1282,9 +1283,9 @@ $('#dbody').addEventListener('click',e=>{
   if(b.id==='reveal'){if(!P.extra)TRK.reveal();P.k++;P.wrong=0;return drawSteps()}
   if(b.id==='more'){const base=P.it.base||P.it.id;if(P.it.extra){const x=XTR[base]||(XTR[base]={n:0,i:0});x.i=Math.max(x.i,P.it.xi+1);saveX()}openExtra(base);return}
   if(b.id==='back2')return closeDlg();
-  if(b.id==='again'){P.k=0;P.wrong=0;P.notes={};P.full=false;$('#dtitle').textContent=$('#dtitle').textContent.replace('詳解','步驟練習');return drawSteps()}
+  if(b.id==='again'){P.rd=null;P.k=0;P.wrong=0;P.notes={};P.full=false;$('#dtitle').textContent=$('#dtitle').textContent.replace('詳解','步驟練習');return drawSteps()}
   if(b.id==='next'){const ids=Object.keys(ALL),i=ids.indexOf(P.it.id),nx=ids[i+1];if(nx&&ALL[nx].L===ALL[P.it.id].L){openPractice(nx,false)}else closeDlg();return}
-  if(b.dataset.ch!==undefined){const s=P.it.steps[P.k];if(b.dataset.ch===s.ans){if(!P.extra)TRK.step(1);P.k++;P.wrong=0;drawSteps()}else{if(!P.extra)TRK.step(0);P.wrong++;drawSteps({ok:false,msg:s.hint})}return}
+  if(b.dataset.ch!==undefined){const s=P.it.steps[P.k];if(b.dataset.ch===s.ans){if(!P.extra)TRK.step(1,b.dataset.ch);P.k++;P.wrong=0;drawSteps()}else{if(!P.extra)TRK.step(0,b.dataset.ch);P.wrong++;drawSteps({ok:false,msg:s.hint})}return}
   if(b.dataset.k)MI.key(b.dataset.k);
 });
 
@@ -1294,6 +1295,9 @@ const FB_V='10.12.2',EQ_COL='eq_classes';
 const TRK=(()=>{
   let C=JSON.parse(localStorage.getItem('eq7-class')||'null'); // {code,seat}
   let st=JSON.parse(localStorage.getItem('eq7-stat')||'{"ok":0,"wrong":0,"reveal":0}');
+  // 作答明細（老師看板「每題作答」用）：每題一串字串「第幾回|第幾步|結果|時間|學生寫的」，結果 1 對、0 錯、s 寫法提示（不算錯）、v 看這一步
+  let LG={};try{LG=JSON.parse(localStorage.getItem('eq7-log')||'{}')||{}}catch(_){LG={}}
+  const LG_PER=60,LG_ALL=2400;
   let W={s:'home',lv:0,v:'首頁',it:'',t:''},fb=null,timer=null,state=C?'wait':'off',hb=null;
   const saveSt=()=>localStorage.setItem('eq7-stat',JSON.stringify(st));
   async function core(){
@@ -1313,7 +1317,7 @@ const TRK=(()=>{
   function payload(){
     const done={};Object.keys(DONE).forEach(id=>{if(ITEMS[id])done[id]=1});
     const xb={};let xn=0;Object.entries(XTR).forEach(([id,x])=>{if(ITEMS[id]&&x.n>0){xb[id]=x.n;xn+=x.n}});
-    return {seat:+C.seat,where:{...W,x:{n:xn,b:xb}},done,doneN:Object.keys(done).length,total:Object.keys(ITEMS).length,ok:st.ok,wrong:st.wrong,reveal:st.reveal,wrongBy:st.by||{}};
+    return {seat:+C.seat,where:{...W,x:{n:xn,b:xb},a:LG},done,doneN:Object.keys(done).length,total:Object.keys(ITEMS).length,ok:st.ok,wrong:st.wrong,reveal:st.reveal,wrongBy:st.by||{}};
   }
   async function push(){
     timer=null;if(!C)return;
@@ -1362,7 +1366,15 @@ const TRK=(()=>{
   document.addEventListener('click',e=>{if(e.target.closest('#cls-join'))openJoin()});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')soon(300)});
   ui();if(C){startHB();soon(500)}else if(new URLSearchParams(location.search).get('c'))setTimeout(openJoin,300);
-  return {where,step(ok){if(ok)st.ok++;else{st.wrong++;const id=P&&P.it&&P.it.id;if(id){st.by=st.by||{};st.by[id]=(st.by[id]||0)+1}}saveSt();soon()},reveal(){st.reveal++;saveSt();soon()},done(){soon(300)},_state:()=>({C,W,st,state})};
+  function log(r,ans){
+    if(!P||!P.it||P.extra||P.full||!ITEMS[P.it.id])return;const id=P.it.id,a=LG[id]||(LG[id]=[]);
+    if(P.rd==null){const l=a[a.length-1];P.rd=l?(+l.split('|')[0]||0)+1:1}
+    a.push([P.rd,P.k+1,r,Math.round(Date.now()/1000),String(ans||'').slice(0,80)].join('|'));if(a.length>LG_PER)a.splice(0,a.length-LG_PER);
+    let n=0;for(const k in LG)n+=LG[k].length;
+    while(n>LG_ALL){let ok=null,ot=1e12;for(const k in LG){const t=+(LG[k][0]||'').split('|')[3];if(LG[k].length&&t<ot){ot=t;ok=k}}if(!ok)break;LG[ok].shift();if(!LG[ok].length)delete LG[ok];n--}
+    try{localStorage.setItem('eq7-log',JSON.stringify(LG))}catch(_){}soon();
+  }
+  return {where,log,step(ok,ans){if(ok)st.ok++;else{st.wrong++;const id=P&&P.it&&P.it.id;if(id){st.by=st.by||{};st.by[id]=(st.by[id]||0)+1}}log(ok?1:0,ans);saveSt();soon()},reveal(){log('v','');st.reveal++;saveSt();soon()},done(){soon(300)},_state:()=>({C,W,st,state})};
 })();
 
 setSrc(SRC);

@@ -83,6 +83,54 @@ body.board #navcls{display:flex}
 #share .url{font-size:20px;word-break:break-all;background:#F8FAFC;border:2px solid var(--line);border-radius:10px;padding:10px}
 .note{font-size:14px;color:var(--sub)}
 .err{color:var(--bad)}
+
+/* 作答明細 */
+.card{cursor:pointer}.card:hover{box-shadow:0 0 0 3px #BFDBFE}.card:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+#dt{position:absolute;left:0;right:0;top:64px;bottom:0;background:var(--bg);display:none;z-index:4}
+#dt.on{display:block}
+#dt .dh{position:absolute;left:16px;right:16px;top:10px;height:48px;display:flex;align-items:center;gap:10px;white-space:nowrap}
+#dt .dh h2{margin:0;font-size:22px;flex:1;overflow:hidden;text-overflow:ellipsis}
+#dt .seg{display:inline-flex;border:2px solid var(--pri);border-radius:10px;overflow:hidden}
+#dt .seg button{border:0;background:#fff;color:var(--pri);font-weight:700;padding:6px 14px;min-height:40px}
+#dt .seg button.on{background:var(--pri);color:#fff}
+#dt .tabs{position:absolute;left:16px;right:16px;top:64px;height:44px;display:flex;gap:6px;align-items:center}
+#dt .tabs button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:4px 12px;min-height:40px;font-weight:700;color:var(--sub)}
+#dt .tabs button.on{border-color:var(--pri);color:var(--pri);background:#EFF6FF}
+#dt .tabs .gap{width:14px}
+#dt .tabs .lvn{font-size:13px;color:var(--sub);font-weight:400;margin-left:6px;overflow:hidden;text-overflow:ellipsis}
+#dt .db{position:absolute;left:16px;right:16px;top:114px;bottom:12px;display:flex;gap:12px}
+#dt .il{width:250px;flex:none;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:2px}
+#dt .il button{text-align:left;border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;display:flex;gap:8px;align-items:center;min-height:44px}
+#dt .il button.on{border-color:var(--pri);background:#EFF6FF}
+#dt .il .nm{flex:1;font-size:14px;line-height:1.3}
+#dt .il .st{font-size:12px;color:var(--sub);white-space:nowrap}
+#dt .main{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px}
+.no{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--pri);color:#fff;font:700 15px/1 Arial,sans-serif}
+.no.x{border-radius:6px;background:#fff;color:var(--pri);border:2px dashed var(--pri)}
+.qb{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 14px}
+.qb .qh{display:flex;align-items:center;gap:10px}
+.qb .qh .nm{font-weight:700;font-size:17px}
+.qb .qh .stt{margin-left:auto;font-size:13px;color:var(--sub);white-space:nowrap}
+.qb .q{font-size:15px;color:var(--sub);margin:4px 0 6px;line-height:1.5}
+.rd{border-top:1px dashed var(--line);padding:6px 0 2px;display:grid;grid-template-columns:88px 1fr;gap:4px 8px}
+.rd .rl{font-size:13px;color:var(--sub);font-weight:700;line-height:1.3;padding-top:4px}
+.rd .rl small{display:block;font-weight:400}
+.sr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:14px;margin-bottom:4px}
+.sr .sl{color:var(--ink);font-weight:700;margin-right:2px}
+.sr .sl small{color:var(--sub);font-weight:400}
+.ch{display:inline-flex;align-items:center;gap:4px;border-radius:8px;padding:2px 8px;font:600 15px/1.4 "Noto Sans TC",Arial,sans-serif;border:1.5px solid}
+.ch.ok{background:#F0FDF4;border-color:#86EFAC;color:#166534}
+.ch.ng{background:#FEF2F2;border-color:#FCA5A5;color:#991B1B}
+.ch.sf{background:#FFFBEB;border-color:#FCD34D;color:#92400E}
+.ch.rv{background:#F1F5F9;border-color:#94A3B8;color:#334155}
+.ch .ar{color:var(--sub);font-weight:400}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:12px;line-height:1.05;margin:0 1px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 2px}
+.nolog{font-size:14px;color:var(--sub);padding:4px 0}
+.old{font-size:13px;color:#92400E;background:#FFFBEB;border:1px solid #FCD34D;border-radius:8px;padding:4px 8px;margin-top:4px}
+.srow{display:grid;grid-template-columns:64px 1fr;gap:8px;border-top:1px dashed var(--line);padding:8px 0 4px}
+.srow .sn{font:700 22px/1 Arial,sans-serif;padding-top:4px}
+.srow .sn small{display:block;font:400 12px/1.4 "Noto Sans TC",sans-serif;color:var(--sub)}
 </style>
 </head>
 <body>
@@ -113,13 +161,24 @@ body.board #navcls{display:flex}
   <div class="tools">
    <button class="btn ghost" id="shareb" type="button">給學生的代碼</button>
    <button class="btn ghost" id="csv" type="button">匯出 CSV</button>
+   <button class="btn ghost" id="csv2" type="button">匯出作答明細</button>
+   <button class="btn ghost" id="byq" type="button">依題目看全班</button>
+   <span style="font-size:14px;color:var(--ink)">點學生圖卡＝看他每一題的作答</span>
    <span class="sp"></span>
    <span class="lg"><span><i style="border:3px solid var(--acc)"></i>需關注（錯≥3 且答對率&lt;60%）</span><span><i style="border:2px dashed #64748B"></i>久未作答（&gt;5 分鐘）</span><span><i style="border:2px solid var(--pri)"></i>目前小節</span></span>
   </div>
   <div id="cards" aria-live="polite"></div>
  </section>
 
- <div id="share" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="panel">
+ 
+ <section id="dt" aria-label="作答明細">
+  <div class="dh"><button class="btn ghost" id="dt-x" type="button">‹ 回到全班圖卡</button><h2 id="dt-t"></h2>
+   <span class="seg" role="group" aria-label="檢視方式"><button type="button" data-dm="s">依學生</button><button type="button" data-dm="q">依題目（全班）</button></span>
+   <button class="btn ghost" id="dt-p" type="button">‹ 上一位</button><button class="btn ghost" id="dt-n" type="button">下一位 ›</button></div>
+  <div class="tabs" id="dt-tabs"></div>
+  <div class="db"><div class="il" id="dt-il"></div><div class="main" id="dt-main"></div></div>
+ </section>
+<div id="share" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="panel">
   <h2 id="sh-t" style="margin:0">請學生加入班級</h2>
   <p style="margin:6px 0;color:var(--sub)">在單元入口首頁右上角按「加入班級」，輸入這個代碼和自己的座號。</p>
   <div class="big" id="sh-code"></div>
@@ -129,7 +188,7 @@ body.board #navcls{display:flex}
  </div></div>
 </div>
 
-<script type="application/json" id="meta">{"sections":[{"id":"3-1","title":"代數式的化簡","levels":["用字母表示數、簡記與代入","同類項合併","去括號、分配律與分式化簡"],"probs":[["3-1-16","3-1-9","3-1-10","3-1-11","3-1-22","3-1-18","3-1-19","3-1-17","3-1-27","3-1-26","3-1-25","3-1-23","3-1-24"],["3-1-1","3-1-2","3-1-3","3-1-20","3-1-8"],["3-1-4","3-1-5","3-1-6","3-1-7","3-1-15","3-1-14","3-1-21"]],"req":[["3-1-16","3-1-9","3-1-10","3-1-11","3-1-22"],["3-1-1","3-1-2","3-1-3","3-1-20","3-1-8"],["3-1-4","3-1-5","3-1-6","3-1-7","3-1-15"]]},{"id":"3-2","title":"一元一次方程式","levels":["方程式與解","等量公理與移項","含括號與分數的方程式"],"probs":[["3-2-11","3-2-1","3-2-3","3-2-4","3-2-5","3-2-2","3-2-14"],["3-2-6","3-2-7","3-2-12","3-2-8","3-2-17","3-2-16","3-2-15","3-2-19","3-2-18"],["3-2-9","3-2-10","3-2-13","3-2-20","3-2-21"]],"req":[["3-2-11","3-2-1","3-2-3","3-2-4","3-2-5"],["3-2-6","3-2-7","3-2-12","3-2-8","3-2-17"],["3-2-9","3-2-10","3-2-13","3-2-20"]]},{"id":"3-3","title":"應用問題","levels":["找出相等關係","年齡、折扣與盈虧","速率與解的合理性"],"probs":[["3-3-9","3-3-2","3-3-3","3-3-7","3-3-11","3-3-12","3-3-13"],["3-3-1","3-3-5","3-3-6","3-3-15","3-3-16","3-3-17"],["3-3-4","3-3-10","3-3-8","3-3-19","3-3-20"]],"req":[["3-3-9","3-3-2","3-3-3","3-3-7","3-3-11"],["3-3-1","3-3-5","3-3-6","3-3-15","3-3-16"],["3-3-4","3-3-10","3-3-8","3-3-19"]]}],"items":{"3-1-9":"除法的簡記","3-1-10":"列式再代入","3-1-11":"代入負數","3-1-1":"三個同類項","3-1-2":"x 項和常數項分開合併","3-1-3":"負係數的同類項","3-1-4":"正數乘括號","3-1-5":"負數乘括號","3-1-6":"括號前面是負號","3-1-7":"整個式子除以 3","3-1-8":"分數係數的同類項","3-2-11":"哪一個是一元一次方程式","3-2-1":"買雞蛋和醬油","3-2-2":"長方形周長","3-2-3":"兄弟的年齡","3-2-4":"檢驗 x＝−2","3-2-5":"檢驗 x＝3","3-2-6":"兩邊同減","3-2-7":"先加再除","3-2-12":"同除以負數","3-2-8":"兩邊都有 x","3-2-9":"有括號的方程式","3-2-10":"有分數的方程式","3-2-13":"分子要加括號","3-3-9":"數字問題","3-3-1":"年齡的倍數","3-3-2":"筆記本與原子筆","3-3-3":"雞兔同籠","3-3-4":"騎車去、走路回","3-3-10":"面對面相遇","3-3-5":"發鉛筆","3-3-6":"打折再降價","3-3-7":"三個連續整數","3-3-8":"這個解合理嗎","3-1-14":"分數乘括號","3-1-15":"兩個分式相減","3-1-16":"乘法的簡記","3-1-17":"除以分數再乘","3-1-18":"同一個文字連加","3-1-19":"連續乘除","3-1-20":"先簡記再合併","3-1-21":"括號與分式並存","3-1-22":"代入分數係數","3-1-23":"代入分式","3-1-24":"代入後比大小","3-1-25":"代入公式求值","3-1-26":"年齡列式再代入","3-1-27":"平分列式再代入","3-2-14":"哪一個方程式的解","3-2-15":"兩邊同乘同除，解會變嗎","3-2-16":"除法的移項","3-2-17":"互為相反數","3-2-18":"相同的解求 a","3-2-19":"已知解求 k","3-2-20":"小數係數的方程式","3-2-21":"兩邊都有括號","3-3-11":"硬幣的個數與錢數","3-3-12":"全票與優惠票","3-3-13":"五個連續奇數（偶數）","3-3-15":"年齡和","3-3-16":"成本加成再打折","3-3-17":"買完剩下的錢","3-3-19":"追趕問題","3-3-20":"來回的時間差"}}</script>
+<script type="application/json" id="meta">{"sections":[{"id":"3-1","title":"代數式的化簡","levels":["用字母表示數、簡記與代入","同類項合併","去括號、分配律與分式化簡"],"probs":[["3-1-16","3-1-9","3-1-10","3-1-11","3-1-22","3-1-18","3-1-19","3-1-17","3-1-27","3-1-26","3-1-25","3-1-23","3-1-24"],["3-1-1","3-1-2","3-1-3","3-1-20","3-1-8"],["3-1-4","3-1-5","3-1-6","3-1-7","3-1-15","3-1-14","3-1-21"]],"req":[["3-1-16","3-1-9","3-1-10","3-1-11","3-1-22"],["3-1-1","3-1-2","3-1-3","3-1-20","3-1-8"],["3-1-4","3-1-5","3-1-6","3-1-7","3-1-15"]]},{"id":"3-2","title":"一元一次方程式","levels":["方程式與解","等量公理與移項","含括號與分數的方程式"],"probs":[["3-2-11","3-2-1","3-2-3","3-2-4","3-2-5","3-2-2","3-2-14"],["3-2-6","3-2-7","3-2-12","3-2-8","3-2-17","3-2-16","3-2-15","3-2-19","3-2-18"],["3-2-9","3-2-10","3-2-13","3-2-20","3-2-21"]],"req":[["3-2-11","3-2-1","3-2-3","3-2-4","3-2-5"],["3-2-6","3-2-7","3-2-12","3-2-8","3-2-17"],["3-2-9","3-2-10","3-2-13","3-2-20"]]},{"id":"3-3","title":"應用問題","levels":["找出相等關係","年齡、折扣與盈虧","速率與解的合理性"],"probs":[["3-3-9","3-3-2","3-3-3","3-3-7","3-3-11","3-3-12","3-3-13"],["3-3-1","3-3-5","3-3-6","3-3-15","3-3-16","3-3-17"],["3-3-4","3-3-10","3-3-8","3-3-19","3-3-20"]],"req":[["3-3-9","3-3-2","3-3-3","3-3-7","3-3-11"],["3-3-1","3-3-5","3-3-6","3-3-15","3-3-16"],["3-3-4","3-3-10","3-3-8","3-3-19"]]}],"items":{"3-1-9":"除法的簡記","3-1-10":"列式再代入","3-1-11":"代入負數","3-1-1":"三個同類項","3-1-2":"x 項和常數項分開合併","3-1-3":"負係數的同類項","3-1-4":"正數乘括號","3-1-5":"負數乘括號","3-1-6":"括號前面是負號","3-1-7":"整個式子除以 3","3-1-8":"分數係數的同類項","3-2-11":"哪一個是一元一次方程式","3-2-1":"買雞蛋和醬油","3-2-2":"長方形周長","3-2-3":"兄弟的年齡","3-2-4":"檢驗 x＝−2","3-2-5":"檢驗 x＝3","3-2-6":"兩邊同減","3-2-7":"先加再除","3-2-12":"同除以負數","3-2-8":"兩邊都有 x","3-2-9":"有括號的方程式","3-2-10":"有分數的方程式","3-2-13":"分子要加括號","3-3-9":"數字問題","3-3-1":"年齡的倍數","3-3-2":"筆記本與原子筆","3-3-3":"雞兔同籠","3-3-4":"騎車去、走路回","3-3-10":"面對面相遇","3-3-5":"發鉛筆","3-3-6":"打折再降價","3-3-7":"三個連續整數","3-3-8":"這個解合理嗎","3-1-14":"分數乘括號","3-1-15":"兩個分式相減","3-1-16":"乘法的簡記","3-1-17":"除以分數再乘","3-1-18":"同一個文字連加","3-1-19":"連續乘除","3-1-20":"先簡記再合併","3-1-21":"括號與分式並存","3-1-22":"代入分數係數","3-1-23":"代入分式","3-1-24":"代入後比大小","3-1-25":"代入公式求值","3-1-26":"年齡列式再代入","3-1-27":"平分列式再代入","3-2-14":"哪一個方程式的解","3-2-15":"兩邊同乘同除，解會變嗎","3-2-16":"除法的移項","3-2-17":"互為相反數","3-2-18":"相同的解求 a","3-2-19":"已知解求 k","3-2-20":"小數係數的方程式","3-2-21":"兩邊都有括號","3-3-11":"硬幣的個數與錢數","3-3-12":"全票與優惠票","3-3-13":"五個連續奇數（偶數）","3-3-15":"年齡和","3-3-16":"成本加成再打折","3-3-17":"買完剩下的錢","3-3-19":"追趕問題","3-3-20":"來回的時間差"},"q":{"3-1-9":"把 $x÷(-5)+2$ 用簡記的方式寫出來。","3-1-10":"一張電影票 $x$ 元。買 4 張電影票，再買一份 30 元的爆米花，一共要付多少元？先用代數式表示，再算出 $x=250$ 時要付多少元。","3-1-11":"當 $x=-2$ 時，求 $5-3x$ 的值。","3-1-1":"化簡 $4x+7x-3x$。","3-1-2":"化簡 $5x+3-2x+6$。","3-1-3":"化簡 $-2x+9-7x-4$。","3-1-4":"化簡 $3(2x-5)$。","3-1-5":"化簡 $-4(x-3)$。","3-1-6":"化簡 $2(3x+1)-(x-4)$。","3-1-7":"化簡 $(6x-9)÷3$。","3-1-8":"化簡 $x/2+x/3$。","3-2-11":"下面哪一個是一元一次方程式？（A）3x＋5　（B）2x＋1＝7　（C）x＋y＝10　（D）x²＝9","3-2-1":"一盒雞蛋 $x$ 元。媽媽買 2 盒雞蛋和一瓶 45 元的醬油，一共付了 165 元。請列出方程式。","3-2-2":"長方形的長比寬多 4 公分。設寬是 $x$ 公分，周長是 36 公分。請列出方程式。","3-2-3":"哥哥今年 $x$ 歲，弟弟比哥哥小 3 歲，兩人的年齡加起來是 29 歲。請列出方程式。","3-2-4":"$x=-2$ 是不是方程式 $3x+5=x+1$ 的解？","3-2-5":"$x=3$ 是不是方程式 $2(x-1)=5x-6$ 的解？","3-2-6":"解方程式 $x+8=3$。","3-2-7":"解方程式 $4x-7=13$。","3-2-12":"解方程式 $-4x=28$。","3-2-8":"解方程式 $5x+2=2x-10$。","3-2-9":"解方程式 $3(x-2)=x+4$。","3-2-10":"解方程式 $x/2+1=x/3+2$。","3-2-13":"解方程式 $(x+1)/4=(x-2)/3$。","3-3-9":"某數的 3 倍加上 8，等於某數的 5 倍減去 12。某數是多少？","3-3-1":"爸爸今年 44 歲，兒子今年 12 歲。幾年後，爸爸的年齡會是兒子的 3 倍？","3-3-2":"筆記本一本比原子筆一枝貴 15 元。買 2 本筆記本和 5 枝原子筆，一共 170 元。原子筆一枝幾元？","3-3-3":"籠子裡有雞和兔子共 20 隻，腳一共有 56 隻。兔子有幾隻？","3-3-4":"小安從家騎腳踏車到學校，每分鐘騎 200 公尺；放學走路回家，每分鐘走 80 公尺。來回一共花了 28 分鐘。家到學校有多少公尺？","3-3-10":"甲、乙兩地相距 1800 公尺。小美和小華同時從兩地出發，面對面走過來。小美每分鐘走 70 公尺，小華每分鐘走 80 公尺。幾分鐘後兩人會相遇？","3-3-5":"老師發鉛筆給學生。每人發 3 枝，會多出 8 枝；每人發 4 枝，會少 5 枝。學生有幾人？","3-3-6":"一件外套先打八折，再便宜 100 元，最後賣 700 元。外套的原價是多少元？","3-3-7":"三個連續整數的和是 87，最小的數是多少？","3-3-8":"某班男生比女生多 3 人，全班共 30 人。女生有幾人？","3-1-14":"化簡 $-2/3(12x+3)-5$。","3-1-15":"化簡 $(x+1)/2-(x-5)/5$。","3-1-16":"把 $y×(-2/5)-5$ 用簡記的方式寫出來。","3-1-17":"把 $x÷(-3/4)×(-9)$ 用簡記的方式寫出來。","3-1-18":"把 $y+y+y+y+y+y$ 用簡記的方式寫出來。","3-1-19":"把 $48×a÷6$ 用簡記的方式寫出來。","3-1-20":"化簡 $x×(-8)-1×x$。","3-1-21":"化簡 $(x+1)×3-(3x-1)÷5$。","3-1-22":"當 $x=-6$ 時，求 $4-5/3x$ 的值。","3-1-23":"當 $y=-3$ 時，求 $9-(y-7)/5$ 的值。","3-1-24":"若 $x=-3$，下列哪一個式子的值最大？　(A) $2-4x$　(B) $-4x-5$　(C) $x/3+6$","3-1-25":"攝氏 $x$ 度換成華氏，是 $(9/5x+32)$ 度。某天清晨氣溫是攝氏 $-10$ 度，換成華氏是幾度？","3-1-26":"小芸今年 $x$ 歲。舅舅今年的年齡，比小芸 3 年前年齡的 2 倍多 5 歲。用 $x$ 表示舅舅今年的年齡；再算出 $x=12$ 時，舅舅今年幾歲。","3-1-27":"買 5 杯一樣的飲料，付了 $x$ 元，找回 50 元。每杯飲料幾元？先用 $x$ 表示，再算出 $x=200$ 時的答案。","3-2-14":"$x=4$ 是下列哪一個方程式的解？　(A) $-2x+3=-7$　(B) $5x-6=17$　(C) $-3x+9=-3$","3-2-15":"方程式 $5x+2=27$ 的等號兩邊同乘以 4，得到 $20x+8=108$。x 的值會怎樣改變？","3-2-16":"解方程式 $x÷8+2=5$。","3-2-17":"若 $4x+3$ 與 $x-8$ 互為相反數，求 $x$ 的值。","3-2-18":"x 的方程式 $ax+5=3a+11$ 與 $5x+2=3x+14$ 有相同的解，求 $a$ 的值。","3-2-19":"已知 $x=5$ 是 x 的方程式 $5x+k=3k+19$ 的解，求 $k$ 的值。","3-2-20":"解方程式 $0.7x-0.7=0.4x+2$。","3-2-21":"解方程式 $2(x-5)=-(x-9)-4$。","3-3-11":"撲滿裡只有 5 元和 50 元硬幣。50 元硬幣的個數比 5 元硬幣的 4 倍多 6 個，兩種硬幣一共 101 個。撲滿裡一共有多少元？","3-3-12":"小湘和同學去美術館，買了 7 張全票和 6 張學生票，一共付了 1410 元。全票每張比學生票貴 25 元。學生票每張多少元？","3-3-13":"五個連續偶數的和，比其中最小數的 7 倍少 16。最小的數是多少？","3-3-15":"今年小芸和阿姨的年齡和是 54 歲。7 年後，阿姨的年齡是小芸的 2 倍多 5 歲。小芸今年幾歲？","3-3-16":"一件商品照成本加 4 成作為定價，再照定價打七五折賣出，每件賺 130 元。這件商品的成本是多少元？","3-3-17":"哥哥帶 520 元、弟弟帶 320 元，一起去各買一個相同的模型。買完後，哥哥剩下的錢是弟弟的 3 倍。模型一個多少元？","3-3-19":"妹妹以每分鐘 260 公尺騎腳踏車出發，11 分鐘後，姊姊沿著同一條路，以每分鐘 390 公尺追過去。姊姊出發幾分鐘後可以追上妹妹？","3-3-20":"小樂沿著同一條自行車道騎車來回。去程每小時騎 10 公里，回程順風，每小時騎 15 公里，回程比去程少花 54 分鐘。這條自行車道長幾公里？"},"steps":{"3-1-9":[["除法寫成分數","-x/5","expr"],["寫出結果","-x/5+2","expr"]],"3-1-10":[["電影票的錢","4x","expr"],["列出代數式","4x+30","expr"],["代入求值","1030","num"]],"3-1-11":[["先算 3x","-6","num"],["再算 5−3x","11","num"]],"3-1-1":[["係數相加","8","num"],["寫出結果","8x","expr"]],"3-1-2":[["合併 x 項","3x","expr"],["合併常數項","9","num"],["寫出結果","3x+9","expr"]],"3-1-3":[["合併 x 項","-9x","expr"],["合併常數項","5","num"],["寫出結果","-9x+5","expr"]],"3-1-4":[["乘第一項","6x","expr"],["乘第二項","-15","num"],["寫出結果","6x-15","expr"]],"3-1-5":[["乘第一項","-4x","expr"],["乘第二項","12","num"],["寫出結果","-4x+12","expr"]],"3-1-6":[["展開第一個括號","6x+2","expr"],["展開第二個括號","-x+4","expr"],["合併同類項","5x+6","expr"]],"3-1-7":[["除第一項","2x","expr"],["除第二項","-3","num"],["寫出結果","2x-3","expr"]],"3-1-8":[["係數相加","5/6","num"],["寫出結果","5x/6","expr"]],"3-2-11":[["看等號","不是方程式","choice"],["數未知數","兩種","choice"],["看次數","2","choice"],["下結論","（B）","choice"]],"3-2-1":[["雞蛋的錢","2x","expr"],["列出方程式","2x+45=165","eq"]],"3-2-2":[["長是多少","x+4","expr"],["列出方程式","2(x+4+x)=36","eq"]],"3-2-3":[["弟弟幾歲","x-3","expr"],["列出方程式","x+(x-3)=29","eq"]],"3-2-4":[["算左邊","-1","num"],["算右邊","-1","num"],["下結論","是","choice"]],"3-2-5":[["算左邊","4","num"],["算右邊","9","num"],["下結論","不是","choice"]],"3-2-6":[["兩邊同減 8","-5","num"],["檢驗","3","num"]],"3-2-7":[["兩邊同加 7","20","num"],["兩邊同除以 4","5","num"]],"3-2-12":[["兩邊同除以多少","-4","num"],["求 x","-7","num"]],"3-2-8":[["x 項集中到左邊","3x+2","expr"],["常數項移到右邊","-12","num"],["求 x","-4","num"]],"3-2-9":[["去括號","3x-6","expr"],["移項整理","10","num"],["求 x","5","num"]],"3-2-10":[["左邊乘以 6","3x+6","expr"],["右邊乘以 6","2x+12","expr"],["求 x","6","num"]],"3-2-13":[["左邊乘以 12","3(x+1)","expr"],["右邊乘以 12","4(x-2)","expr"],["求 x","11","num"]],"3-3-9":[["前半句","3x+8","expr"],["後半句","5x-12","expr"],["列出方程式","3x+8=5x-12","eq"],["解方程式","10","num"]],"3-3-1":[["爸爸的年齡","44+x","expr"],["兒子的年齡","12+x","expr"],["列出方程式","44+x=3(12+x)","eq"],["解方程式","4","num"]],"3-3-2":[["筆記本的價錢","x+15","expr"],["列出方程式","2(x+15)+5x=170","eq"],["解方程式","20","num"]],"3-3-3":[["雞有幾隻","20-x","expr"],["列出方程式","4x+2(20-x)=56","eq"],["解方程式","8","num"]],"3-3-4":[["去程時間","x/200","expr"],["回程時間","x/80","expr"],["列出方程式","x/200+x/80=28","eq"],["去分母","11200","num"],["求 x","1600","num"]],"3-3-10":[["小美走的路","70x","expr"],["小華走的路","80x","expr"],["列出方程式","70x+80x=1800","eq"],["解方程式","12","num"]],"3-3-5":[["第一種發法","3x+8","expr"],["第二種發法","4x-5","expr"],["列出方程式","3x+8=4x-5","eq"],["解方程式","13","num"]],"3-3-6":[["打八折","0.8x","expr"],["列出方程式","0.8x-100=700","eq"],["解方程式","1000","num"]],"3-3-7":[["中間的數","x+1","expr"],["最大的數","x+2","expr"],["列出方程式","x+(x+1)+(x+2)=87","eq"],["解方程式","28","num"]],"3-3-8":[["男生人數","x+3","expr"],["列出方程式","x+(x+3)=30","eq"],["解方程式","13.5","num"],["回到題目檢查","不合理","choice"]],"3-1-14":[["乘第一項","-8x","expr"],["乘第二項","-2","num"],["寫出結果","-8x-7","expr"]],"3-1-15":[["找公分母","10","num"],["分子去括號、合併","3x+15","expr"],["寫出結果","(3x+15)/10","expr"]],"3-1-16":[["乘法的簡記","-2y/5","expr"],["寫出結果","-2y/5-5","expr"]],"3-1-17":[["找倒數","-4/3","num"],["數字相乘","12","num"],["寫成簡記","12x","expr"]],"3-1-18":[["數一數","6","num"],["寫成簡記","6y","expr"]],"3-1-19":[["先算數字","8","num"],["寫成簡記","8a","expr"]],"3-1-20":[["先簡記","-8x","expr"],["1×x","x","expr"],["合併同類項","-9x","expr"]],"3-1-21":[["去括號","3x+3","expr"],["通分","15x+15","expr"],["分子合併","12x+16","expr"],["寫出結果","(12x+16)/5","expr"]],"3-1-22":[["先算 5/3x","-10","num"],["再算 4 減去它","14","num"]],"3-1-23":[["先算分子","-10","num"],["算出分式的值","-2","num"],["再算 9 減去它","11","num"]],"3-1-24":[["算 (A)","14","num"],["算 (B)","7","num"],["算 (C)","5","num"],["比較最大","(A)","choice"]],"3-1-25":[["先算 9/5x","-18","num"],["再加 32","14","num"]],"3-1-26":[["3 年前","x-3","expr"],["列出舅舅的年齡","2(x-3)+5","expr"],["代入求值","23","num"]],"3-1-27":[["飲料錢","x-50","expr"],["平分","(x-50)/5","expr"],["代入求值","30","num"]],"3-2-14":[["代入 (A)","-5","num"],["代入 (B)","14","num"],["代入 (C)","-3","num"],["找出解","(C)","choice"]],"3-2-15":[["解原方程式","5","num"],["解新方程式","5","num"],["下結論","不變","choice"]],"3-2-16":[["先把 ＋2 移項","3","num"],["再把 ÷8 移項","24","num"]],"3-2-17":[["列出方程式","4x+3+(x-8)=0","eq"],["合併同類項","5x-5","expr"],["求 x","1","num"]],"3-2-18":[["先解第二個方程式","6","num"],["代入第一個方程式","6a＋5=3a＋11","choice"],["求 a","2","num"]],"3-2-19":[["把解代入","25＋k=3k＋19","choice"],["求 k","3","num"]],"3-2-20":[["左邊乘以 10","7x-7","expr"],["右邊乘以 10","4x+20","expr"],["求 x","9","num"]],"3-2-21":[["左邊去括號","2x-10","expr"],["右邊去括號","-x+5","expr"],["求 x","5","num"]],"3-3-11":[["50 元硬幣的個數","4x+6","expr"],["列出方程式","x+4x+6=101","eq"],["解方程式","19","num"],["算出總錢數","4195","num"]],"3-3-12":[["全票的票價","x+25","expr"],["列出方程式","7(x+25)+6x=1410","eq"],["解方程式","95","num"]],"3-3-13":[["最大的數","x+8","expr"],["五個數的和","5x+20","expr"],["列出方程式","5x+20=7x-16","eq"],["解方程式","18","num"]],"3-3-15":[["阿姨今年幾歲","54-x","expr"],["7 年後阿姨的年齡","54-x+7","expr"],["列出方程式","54-x+7=2(x+7)+5","eq"],["解方程式","14","num"]],"3-3-16":[["定價","1.4x","expr"],["售價","1.05x","expr"],["列出方程式","1.05x-x=130","eq"],["解方程式","2600","num"]],"3-3-17":[["哥哥剩下的錢","520-x","expr"],["弟弟剩下的錢","320-x","expr"],["列出方程式","520-x=3(320-x)","eq"],["解方程式","220","num"]],"3-3-19":[["妹妹走的路","260(x+11)","expr"],["姊姊走的路","390x","expr"],["列出方程式","390x=260(x+11)","eq"],["解方程式","22","num"]],"3-3-20":[["去程時間","x/10","expr"],["回程時間","x/15","expr"],["換單位","9/10","num"],["列出方程式","x/10-x/15=9/10","eq"],["解方程式","27","num"]]}}</script>
 <script type="module">
 const M=JSON.parse(document.getElementById('meta').textContent);
 const REQS=new Set(M.sections.flatMap(S=>(S.req||S.probs).flat()));  // 必做題；其他是加練
@@ -217,13 +276,86 @@ function render(){
   const cs=[...LIST].sort((a,b)=>a.seat-b.seat);
   $('#cards').innerHTML=cs.length?cs.map(s=>{const f=flags(s,now),r=rate(s),tw=topWrong(s.wrongBy),pct=Math.round(dn(s)*100/TOTAL);
     const tags=(f.att?'<span class="tag att">需關注</span>':'')+(f.idle?'<span class="tag idle">久未作答</span>':f.on?'<span class="tag on">作答中</span>':'');
-    return `<div class="card${f.att?' att':''}${f.idle?' idle':''}"><div class="hd"><span class="seat">${s.seat}</span>${tags}<span class="t">${ago(s.lastMs,now)}</span></div>
+    return `<div class="card${f.att?' att':''}${f.idle?' idle':''}" data-seat="${s.seat}" tabindex="0" role="button" aria-label="${s.seat} 號作答明細"><div class="hd"><span class="seat">${s.seat}</span>${tags}<span class="t">${ago(s.lastMs,now)}</span></div>
      <div class="loc">${esc(locText(s.where))}</div>
      <div class="tiles">${M.sections.map(S=>{const all=(S.req||S.probs).flat(),d=all.filter(id=>(s.done||{})[id]).length;return `<div class="tl${d===all.length?' full':''}${s.where&&s.where.s===S.id?' cur':''}"><div class="a">${S.id}${d===all.length?' ✓':''}</div><div class="b">${d}<small>/${all.length}</small></div></div>`}).join('')}</div>
      <div class="nums"><span>必做 <b>${dn(s)}</b>/${TOTAL} 題</span><span>答對 <b>${r===null?'—':r+'%'}</b></span><span>錯 <b>${s.wrong||0}</b>・看 <b>${s.reveal||0}</b></span></div>
      <div class="ft"><span class="mis" title="${tw?esc(M.items[tw.id]||tw.id):''}">${tw?'最常錯：'+esc(M.items[tw.id]||tw.id)+'（'+tw.n+'）':'　'}</span>${xn(s)?`<span class="xp" title="加練題＋多練一題（另外計，不算進 ${TOTAL} 題必做）">加練 ${xn(s)}</span>`:''}<button class="btn warn rs" type="button" data-reset="${s.seat}">${armed===s.seat?'確認重設':'重設'}</button></div></div>`}).join('')
    :`<div class="empty">還沒有學生加入。<br>按上方「給學生的代碼」，請學生在單元入口按「加入班級」。</div>`;
 }
+
+/* ---------- 作答明細（每節、每關、每題、每一步） ---------- */
+// 學生端存在 where.a：{題號:["第幾回|第幾步|結果|時間(秒)|學生寫的", ...]}，結果 1 對、0 錯、s 寫法提示、v 看這一步
+function parseLog(s){const a=(s&&s.where&&s.where.a)||{},o={};
+  for(const id in a){if(!Array.isArray(a[id]))continue;o[id]=a[id].map(x=>{const p=String(x).split('|');return {rd:+p[0]||1,k:+p[1]||1,r:p[2],t:(+p[3]||0)*1000,a:p.slice(4).join('|')}})}
+  return o}
+const pm=t=>String(t??'').replace(/-/g,'−');
+function fmtAns(t){ // {分子/分母} 畫成上下分數
+  return esc(pm(t)).replace(/\{([^{}\/]*)\/([^{}]*)\}/g,(m,n,d)=>`<span class="fr"><span>${n||'&nbsp;'}</span><span>${d||'&nbsp;'}</span></span>`)||'<span class="ar">（空白）</span>'}
+const plainQ=q=>esc(String(q||'').replace(/\$/g,'')).replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,'$1/$2');
+const tstr=ms=>{if(!ms)return '';const d=new Date(ms);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const CN='①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
+function chip(e){const R={'1':['ok','✓'],'0':['ng','✗'],'s':['sf','寫法提示'],'v':['rv','看答案']}[e.r]||['rv','?'];
+  if(e.r==='v')return `<span class="ch rv" title="${tstr(e.t)}">看了這一步的答案</span>`;
+  return `<span class="ch ${R[0]}" title="${tstr(e.t)}">${fmtAns(e.a)} <b>${R[1]}</b></span>`}
+function roundsHTML(id,L){ // 一題的所有作答：每一回一列，每一步依序列出每一次輸入
+  const st=M.steps[id]||[],rds={};L.forEach(e=>{(rds[e.rd]=rds[e.rd]||[]).push(e)});
+  return Object.keys(rds).map(Number).sort((a,b)=>a-b).map((rd,i,arr)=>{const es=rds[rd],ks=[...new Set(es.map(e=>e.k))].sort((a,b)=>a-b);
+    const fin=es.some(e=>e.k===st.length&&(e.r==='1'||e.r==='v'));
+    return `<div class="rd"><div class="rl">第 ${i+1} 次${arr.length>1&&i===arr.length-1?'':''}<small>${tstr(es[0].t)}</small><small>${fin?'做完':'沒做完'}</small></div><div>${ks.map(k=>{const s=st[k-1]||['',''];
+      return `<div class="sr"><span class="sl">${CN[k-1]||k+'.'} ${esc(s[0])} <small>（答案 ${fmtAns(s[1])}）</small></span>${es.filter(e=>e.k===k).map(chip).join('<span class="ar">→</span>')}</div>`}).join('')}</div></div>`}).join('')}
+function lvItems(S,lv){const req=new Set((S.req||S.probs)[lv]);let a=0,b=0;return S.probs[lv].map(id=>({id,req:req.has(id),no:req.has(id)?++a:++b}))}
+const noTag=x=>`<span class="no${x.req?'':' x'}" title="${x.req?'必做':'加練'}">${x.no}</span>`;
+function itemStat(s,id,L){const w=L.filter(e=>e.r==='0').length,v=L.filter(e=>e.r==='v').length,done=!!(s.done||{})[id];
+  return {done,w,v,n:L.length,txt:(done?'✓ 完成':L.length?'作答中':'未作答')+(L.length?`・錯 ${w}${v?'・看 '+v:''}`:'')}}
+let DT={on:false,mode:'s',seat:null,sec:0,lv:0,item:null};
+function dtOpen(seat,mode){const s=LIST.find(x=>x.seat===seat);DT.on=true;DT.mode=mode||'s';
+  if(s){DT.seat=seat;const w=s.where||{},si=M.sections.findIndex(S=>S.id===w.s);if(si>=0&&w.lv){DT.sec=si;DT.lv=w.lv-1}}
+  else if(DT.seat==null&&LIST.length)DT.seat=[...LIST].sort((a,b)=>a.seat-b.seat)[0].seat;
+  $('#dt').classList.add('on');dtRender();$('#dt-x').focus()}
+function dtClose(){DT.on=false;$('#dt').classList.remove('on')}
+function dtRender(){if(!DT.on)return;const S=M.sections[DT.sec],its=lvItems(S,DT.lv),sorted=[...LIST].sort((a,b)=>a.seat-b.seat);
+  document.querySelectorAll('[data-dm]').forEach(b=>b.classList.toggle('on',b.dataset.dm===DT.mode));
+  $('#dt-tabs').innerHTML=M.sections.map((x,i)=>`<button type="button" data-dsec="${i}" class="${i===DT.sec?'on':''}">${x.id}</button>`).join('')+'<span class="gap"></span>'+
+    S.levels.map((n,i)=>`<button type="button" data-dlv="${i}" class="${i===DT.lv?'on':''}">第 ${i+1} 關</button>`).join('')+`<span class="lvn">${esc(S.id)} 第 ${DT.lv+1} 關　${esc(S.levels[DT.lv])}</span>`;
+  const showNav=DT.mode==='s';$('#dt-p').style.display=$('#dt-n').style.display=showNav?'':'none';
+  if(DT.mode==='s'){
+    const s=LIST.find(x=>x.seat===DT.seat);
+    if(!s){$('#dt-t').textContent='作答明細';$('#dt-il').innerHTML='';$('#dt-main').innerHTML='<div class="empty">還沒有學生資料。</div>';return}
+    const lg=parseLog(s),idx=sorted.indexOf(s);$('#dt-p').disabled=idx<=0;$('#dt-n').disabled=idx>=sorted.length-1;
+    $('#dt-t').textContent=`${s.seat} 號的作答明細`;
+    $('#dt-il').innerHTML=its.map(x=>{const t=itemStat(s,x.id,lg[x.id]||[]);return `<button type="button" data-dgo="${x.id}">${noTag(x)}<span class="nm">${esc(M.items[x.id]||x.id)}</span><span class="st">${t.done?'✓':''}${t.w?' 錯'+t.w:''}</span></button>`}).join('');
+    $('#dt-main').innerHTML=its.map(x=>{const L=lg[x.id]||[],t=itemStat(s,x.id,L),old=(s.wrongBy||{})[x.id]||0,oldW=Math.max(0,old-t.w);
+      return `<div class="qb" id="qb-${x.id}"><div class="qh">${noTag(x)}<span class="nm">${esc(M.items[x.id]||x.id)}</span><span class="stt">${t.txt}</span></div><div class="q">${plainQ(M.q[x.id])}</div>
+        ${L.length?roundsHTML(x.id,L):`<div class="nolog">${t.done?'已完成，但這是開始記錄作答內容之前做的，只知道完成。':'還沒有作答。'}</div>`}
+        ${oldW?`<div class="old">另有 ${oldW} 次答錯是開始記錄作答內容之前的，當時只記次數，沒有存學生寫了什麼。</div>`:''}</div>`}).join('');
+  }else{
+    if(!DT.item||!its.some(x=>x.id===DT.item))DT.item=its[0].id;
+    const id=DT.item,x=its.find(y=>y.id===id);
+    $('#dt-t').textContent='依題目看全班';
+    $('#dt-il').innerHTML=its.map(y=>{let n=0,w=0;LIST.forEach(s=>{const L=parseLog(s)[y.id]||[];if(L.length)n++;w+=L.filter(e=>e.r==='0').length});
+      return `<button type="button" data-dq="${y.id}" class="${y.id===id?'on':''}">${noTag(y)}<span class="nm">${esc(M.items[y.id]||y.id)}</span><span class="st">${n} 人${w?'・錯'+w:''}</span></button>`}).join('');
+    const rows=sorted.map(s=>{const L=parseLog(s)[id]||[],t=itemStat(s,id,L);return {s,L,t}});
+    const did=rows.filter(r=>r.L.length);
+    // 每一步最常見的錯誤答案
+    const st=M.steps[id]||[],cm=st.map(()=>({}));did.forEach(r=>r.L.forEach(e=>{if(e.r==='0'&&cm[e.k-1]){const k=e.a.trim();cm[e.k-1][k]=(cm[e.k-1][k]||0)+1}}));
+    const sum=st.map((y,i)=>{const top=Object.entries(cm[i]).sort((a,b)=>b[1]-a[1]).slice(0,4);return `<div class="sr"><span class="sl">${CN[i]} ${esc(y[0])} <small>（答案 ${fmtAns(y[1])}）</small></span>${top.length?'<span class="ar">常見錯誤：</span>'+top.map(([a,c])=>`<span class="ch ng">${fmtAns(a)} <b>× ${c} 次</b></span>`).join(''):'<span class="ar">沒有人答錯</span>'}</div>`}).join('');
+    $('#dt-main').innerHTML=`<div class="qb"><div class="qh">${noTag(x)}<span class="nm">${esc(M.items[id]||id)}</span><span class="stt">${did.length}／${LIST.length} 人有作答・${rows.filter(r=>r.t.done).length} 人完成</span></div><div class="q">${plainQ(M.q[id])}</div>${sum}</div>
+      <div class="qb">${did.map(r=>`<div class="srow"><div class="sn">${r.s.seat}<small>${r.t.txt.replace(/・/g,'<br>')}</small></div><div>${r.L.length?roundsHTML(id,r.L):''}</div></div>`).join('')}${(()=>{const od=rows.filter(r=>!r.L.length&&r.t.done).map(r=>r.s.seat),no=rows.filter(r=>!r.L.length&&!r.t.done).map(r=>r.s.seat);
+        return (od.length?`<div class="nolog">已完成、但是在開始記錄作答內容之前做的：${od.join('、')} 號</div>`:'')+(no.length?`<div class="nolog">還沒有作答：${no.join('、')} 號</div>`:'')+(!rows.length?'<div class="nolog">還沒有學生資料。</div>':'')})()}</div>`;
+  }
+}
+function csv2(){
+  const head=['座號','小節','關卡','題號','必做/加練','題目名稱','第幾次','第幾步','步驟','學生作答','結果','正確答案','時間'];const rows=[];
+  const R={'1':'對','0':'錯','s':'寫法提示（不算錯）','v':'看答案'},info={};
+  M.sections.forEach(S=>S.probs.forEach((ids,lv)=>lvItems(S,lv).forEach(x=>info[x.id]={S:S.id,lv:lv+1,req:x.req})));
+  const order=Object.keys(info);
+  [...LIST].sort((a,b)=>a.seat-b.seat).forEach(s=>{const lg=parseLog(s);order.forEach(id=>{const L=lg[id];if(!L)return;const rdn={};let c=0;L.forEach(e=>{if(!(e.rd in rdn))rdn[e.rd]=++c});
+    L.forEach(e=>{const st=(M.steps[id]||[])[e.k-1]||['',''];rows.push([s.seat,info[id].S,'第 '+info[id].lv+' 關',id,info[id].req?'必做':'加練',M.items[id]||id,rdn[e.rd],e.k,st[0],pm(e.a).replace(/\{([^{}\/]*)\/([^{}]*)\}/g,'($1)/($2)'),R[e.r]||e.r,pm(st[1]),e.t?new Date(e.t).toLocaleString('zh-TW'):''])})})});
+  const t='\ufeff'+[head,...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=`七上第三章作答明細_${CLS.code}_${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+window.__dt={parseLog,dtOpen,dtClose,csv2,state:()=>DT};
 setInterval(()=>{if($('#v-board').classList.contains('on'))render()},20000);
 
 /* ---------- Firebase ---------- */
@@ -262,10 +394,10 @@ async function createClass(){
   $('#nmsg').textContent='建立失敗，請再按一次。';
 }
 function openBoard(code,name){
-  CLS={code,name};try{if(!DEMO)localStorage.setItem('eq7t-last',code)}catch(_){}fillSel();$('#title').textContent=`七上第三章｜${name||'班級'}（代碼 ${code}）`;show('v-board');if(!DEMO)LIST=[];render();
+  dtClose();CLS={code,name};try{if(!DEMO)localStorage.setItem('eq7t-last',code)}catch(_){}fillSel();$('#title').textContent=`七上第三章｜${name||'班級'}（代碼 ${code}）`;show('v-board');if(!DEMO)LIST=[];render();
   if(DEMO)return;
   const {F,db}=FB;unsub&&unsub();
-  unsub=F.onSnapshot(F.collection(db,COL,code,'students'),snap=>{LIST=snap.docs.map(d=>{const x=d.data();return {...x,seat:+d.id,lastMs:x.last?.toMillis?.()||0}});render()},
+  unsub=F.onSnapshot(F.collection(db,COL,code,'students'),snap=>{LIST=snap.docs.map(d=>{const x=d.data();return {...x,seat:+d.id,lastMs:x.last?.toMillis?.()||0}});render();dtRender()},
     e=>{$('#cards').innerHTML=`<div class="empty err">讀不到學生資料：${esc(e.code||e.message)}</div>`});
 }
 function csv(){
@@ -275,12 +407,22 @@ function csv(){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=`七上第三章進度_${CLS.code}_${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 document.addEventListener('click',async e=>{
-  const b=e.target.closest('button');if(!b)return;
+  const b=e.target.closest('button');
+  if(!b){const c=e.target.closest('.card[data-seat]');if(c)dtOpen(+c.dataset.seat,'s');return}
+  if(b.id==='dt-x')return dtClose();
+  if(b.dataset.dm){DT.mode=b.dataset.dm;return dtRender()}
+  if(b.dataset.dsec){DT.sec=+b.dataset.dsec;DT.lv=0;DT.item=null;$('#dt-main').scrollTop=0;return dtRender()}
+  if(b.dataset.dlv){DT.lv=+b.dataset.dlv;DT.item=null;$('#dt-main').scrollTop=0;return dtRender()}
+  if(b.dataset.dq){DT.item=b.dataset.dq;$('#dt-main').scrollTop=0;return dtRender()}
+  if(b.dataset.dgo){const el=document.getElementById('qb-'+b.dataset.dgo);if(el)$('#dt-main').scrollTop=el.offsetTop-$('#dt-main').offsetTop;return}
+  if(b.id==='dt-p'||b.id==='dt-n'){const so=[...LIST].sort((a,c)=>a.seat-c.seat),i=so.findIndex(x=>x.seat===DT.seat),n=so[i+(b.id==='dt-n'?1:-1)];if(n){DT.seat=n.seat;$('#dt-main').scrollTop=0;dtRender()}return}
+  if(b.id==='byq')return dtOpen(null,'q');
+  if(b.id==='csv2')return csv2();
   if(b.id==='login')return login();
   if(b.id==='cnew')return createClass();
   if(b.dataset.open){const r=JSON.parse($('#clist').dataset.rows||'[]').find(c=>c.code===b.dataset.open);return openBoard(b.dataset.open,r?.name)}
   if(b.dataset.tog){const r=JSON.parse($('#clist').dataset.rows||'[]').find(c=>c.code===b.dataset.tog);const {F,db}=FB;await F.updateDoc(F.doc(db,COL,b.dataset.tog),{active:r?.active===false});return listClasses()}
-  if(b.id==='back'){unsub&&unsub();unsub=null;$('#title').textContent='七上第三章｜老師進度看板';show('v-list');if(!DEMO)listClasses().catch(e=>{$('#clist').innerHTML=`<p class="err">讀不到班級：${esc(e.code||e.message)}</p>`});return}
+  if(b.id==='back'){dtClose();unsub&&unsub();unsub=null;$('#title').textContent='七上第三章｜老師進度看板';show('v-list');if(!DEMO)listClasses().catch(e=>{$('#clist').innerHTML=`<p class="err">讀不到班級：${esc(e.code||e.message)}</p>`});return}
   if(b.id==='shareb'){$('#sh-code').textContent=CLS.code;$('#sh-url').textContent=UNIT_URL+'?c='+CLS.code;$('#share').classList.add('on');return}
   if(b.id==='sh-close')return $('#share').classList.remove('on');
   if(b.id==='csv')return csv();
@@ -290,7 +432,8 @@ document.addEventListener('click',async e=>{
     armed=null;if(DEMO){LIST=LIST.filter(s=>s.seat!==seat);return render()}
     const {F,db}=FB;try{await F.deleteDoc(F.doc(db,COL,CLS.code,'students',String(seat)))}catch(err){$('#cards').insertAdjacentHTML('afterbegin',`<p class="err" style="grid-column:1/-1">重設失敗：${esc(err.code||err.message)}</p>`)}}
 });
-addEventListener('keydown',e=>{if(e.key==='Escape')$('#share').classList.remove('on')});
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('#share').classList.remove('on');if(DT.on)dtClose()}
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.card[data-seat]')){e.preventDefault();dtOpen(+e.target.dataset.seat,'s')}});
 
 /* ---------- 啟動 ---------- */
 if(DEMO){
@@ -299,7 +442,17 @@ if(DEMO){
   LIST=Array.from({length:30},(_,i)=>{const n=Math.floor(rnd()*35),done={};ids.slice(0,n).forEach(id=>done[id]=1);const S=M.sections[Math.floor(rnd()*3)],lv=1+Math.floor(rnd()*3),pr=S.probs[lv-1],it=rnd()<.6?pr[Math.floor(rnd()*pr.length)]:'';
     const ok=Math.floor(rnd()*60),wrong=Math.floor(rnd()*(i%7===0?40:12)),by={};if(wrong){by[ids[Math.floor(rnd()*ids.length)]]=Math.ceil(wrong/2)}
     const xm=rnd()<.4?Math.floor(rnd()*9)+1:0;
-    return {seat:i+1,where:{s:S.id,lv,v:'步驟練習',it,x:{n:xm,b:{}}},done,doneN:n,ok,wrong,reveal:Math.floor(rnd()*5),wrongBy:by,lastMs:now-Math.floor(rnd()*(i%9===0?900:200))*1000}});
+    // 示範作答明細：已完成的題目隨機產生每一步的輸入（含答錯、寫法提示、看答案、重做）
+    const a={},bad=v=>{v=String(v);const r=rnd();return r<.4?(v.startsWith('-')?v.slice(1):'-'+v):r<.7?v.replace(/\d/,d=>String((+d+1)%10)):v+'+1'};
+    Object.keys(done).concat(it&&!done[it]?[it]:[]).forEach(id=>{const st=M.steps[id]||[],L=[];let t=Math.round(now/1000)-3600+Math.floor(rnd()*3000);const rounds=rnd()<.15?2:1;
+      for(let rd=1;rd<=rounds;rd++){const last=(id===it&&!done[id])?Math.max(1,Math.floor(rnd()*st.length)):st.length;
+        for(let k=1;k<=last;k++){const [,ans]=st[k-1];let tries=0;while(rnd()<(i%7===0?.45:.18)&&tries<3){L.push([rd,k,0,t+=20,bad(ans)].join('|'));tries++}
+          if(rnd()<.06)L.push([rd,k,'s',t+=15,ans].join('|'));
+          if(tries>=2&&rnd()<.5)L.push([rd,k,'v',t+=10,''].join('|'));else if(!(id===it&&!done[id]&&k===last))L.push([rd,k,1,t+=25,ans].join('|'))}}
+      if(L.length)a[id]=L});
+    const by2={};let ok2=0,wr2=0;for(const id in a)a[id].forEach(x=>{const r=x.split('|')[2];if(r==='0'){wr2++;by2[id]=(by2[id]||0)+1}else if(r==='1')ok2++});
+    if(i===4&&ids[0]){by2[ids[0]]=(by2[ids[0]]||0)+3;wr2+=3}  // 一位學生示範「記錄前的舊答錯」
+    return {seat:i+1,where:{s:S.id,lv,v:'步驟練習',it,x:{n:xm,b:{}},a},done,doneN:n,ok:ok2,wrong:wr2,reveal:Math.floor(rnd()*5),wrongBy:by2,lastMs:now-Math.floor(rnd()*(i%9===0?900:200))*1000}});
   $('#who').textContent='示範模式（假資料）';openBoard('DEMO01','示範班');
 }else{
   if(gateOK())start();else{show('v-gate');setTimeout(()=>$('#gpw').focus(),50)}
