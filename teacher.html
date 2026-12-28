@@ -61,6 +61,7 @@ body.board #navcls{display:flex}
 .tag.att{background:#FFF7ED;color:#9A3412;border:1px solid #FDBA74}
 .tag.idle{background:#F1F5F9;color:#334155;border:1px dashed #64748B}
 .tag.on{background:#F0FDF4;color:#166534;border:1px solid #86EFAC}
+.card .hd{flex-wrap:wrap}.card .nk{max-width:100%;font-size:15px;font-weight:700;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .hd .t{margin-left:auto;color:var(--sub);font-size:13px;white-space:nowrap}
 .card .loc{font-size:14px;line-height:1.35;min-height:38px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
@@ -163,6 +164,7 @@ body.board #navcls{display:flex}
    <button class="btn ghost" id="csv" type="button">匯出 CSV</button>
    <button class="btn ghost" id="csv2" type="button">匯出作答明細</button>
    <button class="btn ghost" id="byq" type="button">依題目看全班</button>
+   <a class="btn ghost" id="prl" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;font-size:16px">小檢核作答</a>
    <span style="font-size:14px;color:var(--ink)">點學生圖卡＝看他每一題的作答</span>
    <span class="sp"></span>
    <span class="lg"><span><i style="border:3px solid var(--acc)"></i>需關注（錯≥3 且答對率&lt;60%）</span><span><i style="border:2px dashed #64748B"></i>久未作答（&gt;5 分鐘）</span><span><i style="border:2px solid var(--pri)"></i>目前小節</span></span>
@@ -180,7 +182,7 @@ body.board #navcls{display:flex}
  </section>
 <div id="share" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="panel">
   <h2 id="sh-t" style="margin:0">請學生加入班級</h2>
-  <p style="margin:6px 0;color:var(--sub)">在單元入口首頁右上角按「加入班級」，輸入這個代碼和自己的座號。</p>
+  <p style="margin:6px 0;color:var(--sub)">在單元入口首頁右上角按「加入班級」，輸入這個代碼、座號和暱稱（或代號）。</p>
   <div class="big" id="sh-code"></div>
   <div class="url" id="sh-url"></div>
   <p class="note">或直接開這個網址，代碼會自動帶入。</p>
@@ -238,6 +240,7 @@ function locText(w){
   return t;
 }
 function locKey(w){if(!w||!w.s||w.s==='home')return '首頁';if(!SEC[w.s])return w.s==='opening'?'章首':w.s==='closing'?'章末':w.s;return w.lv?`${w.s} 第 ${w.lv} 關`:`${w.s} 開頭`}
+const nk=s=>(s&&s.where&&s.where.nick)||'';  // 暱稱或代號（2026-12-28）
 const xn=s=>((s.where&&s.where.x&&+s.where.x.n)||0)+Object.keys(s.done||{}).filter(id=>M.items[id]&&!REQS.has(id)).length;  // 加練題＋多練一題
 function rate(s){const n=(s.ok||0)+(s.wrong||0);return n?Math.round((s.ok||0)*100/n):null}
 function flags(s,now){
@@ -276,7 +279,7 @@ function render(){
   const cs=[...LIST].sort((a,b)=>a.seat-b.seat);
   $('#cards').innerHTML=cs.length?cs.map(s=>{const f=flags(s,now),r=rate(s),tw=topWrong(s.wrongBy),pct=Math.round(dn(s)*100/TOTAL);
     const tags=(f.att?'<span class="tag att">需關注</span>':'')+(f.idle?'<span class="tag idle">久未作答</span>':f.on?'<span class="tag on">作答中</span>':'');
-    return `<div class="card${f.att?' att':''}${f.idle?' idle':''}" data-seat="${s.seat}" tabindex="0" role="button" aria-label="${s.seat} 號作答明細"><div class="hd"><span class="seat">${s.seat}</span>${tags}<span class="t">${ago(s.lastMs,now)}</span></div>
+    return `<div class="card${f.att?' att':''}${f.idle?' idle':''}" data-seat="${s.seat}" tabindex="0" role="button" aria-label="${s.seat} 號作答明細"><div class="hd"><span class="seat">${s.seat}</span>${nk(s)?`<span class="nk">${esc(nk(s))}</span>`:''}${tags}<span class="t">${ago(s.lastMs,now)}</span></div>
      <div class="loc">${esc(locText(s.where))}</div>
      <div class="tiles">${M.sections.map(S=>{const all=(S.req||S.probs).flat(),d=all.filter(id=>(s.done||{})[id]).length;return `<div class="tl${d===all.length?' full':''}${s.where&&s.where.s===S.id?' cur':''}"><div class="a">${S.id}${d===all.length?' ✓':''}</div><div class="b">${d}<small>/${all.length}</small></div></div>`}).join('')}</div>
      <div class="nums"><span>必做 <b>${dn(s)}</b>/${TOTAL} 題</span><span>答對 <b>${r===null?'—':r+'%'}</b></span><span>錯 <b>${s.wrong||0}</b>・看 <b>${s.reveal||0}</b></span></div>
@@ -323,7 +326,7 @@ function dtRender(){if(!DT.on)return;const S=M.sections[DT.sec],its=lvItems(S,DT
     const s=LIST.find(x=>x.seat===DT.seat);
     if(!s){$('#dt-t').textContent='作答明細';$('#dt-il').innerHTML='';$('#dt-main').innerHTML='<div class="empty">還沒有學生資料。</div>';return}
     const lg=parseLog(s),idx=sorted.indexOf(s);$('#dt-p').disabled=idx<=0;$('#dt-n').disabled=idx>=sorted.length-1;
-    $('#dt-t').textContent=`${s.seat} 號的作答明細`;
+    $('#dt-t').textContent=`${s.seat} 號${nk(s)?'　'+nk(s):''}的作答明細`;
     $('#dt-il').innerHTML=its.map(x=>{const t=itemStat(s,x.id,lg[x.id]||[]);return `<button type="button" data-dgo="${x.id}">${noTag(x)}<span class="nm">${esc(M.items[x.id]||x.id)}</span><span class="st">${t.done?'✓':''}${t.w?' 錯'+t.w:''}</span></button>`}).join('');
     $('#dt-main').innerHTML=its.map(x=>{const L=lg[x.id]||[],t=itemStat(s,x.id,L),old=(s.wrongBy||{})[x.id]||0,oldW=Math.max(0,old-t.w);
       return `<div class="qb" id="qb-${x.id}"><div class="qh">${noTag(x)}<span class="nm">${esc(M.items[x.id]||x.id)}</span><span class="stt">${t.txt}</span></div><div class="q">${plainQ(M.q[x.id])}</div>
@@ -394,15 +397,15 @@ async function createClass(){
   $('#nmsg').textContent='建立失敗，請再按一次。';
 }
 function openBoard(code,name){
-  dtClose();CLS={code,name};try{if(!DEMO)localStorage.setItem('eq7t-last',code)}catch(_){}fillSel();$('#title').textContent=`七上第三章｜${name||'班級'}（代碼 ${code}）`;show('v-board');if(!DEMO)LIST=[];render();
+  dtClose();CLS={code,name};$('#prl').href='https://ryansu2021.github.io/formative-check/practice-teacher.html'+(DEMO?'?demo=1':'?class='+encodeURIComponent(code));try{if(!DEMO)localStorage.setItem('eq7t-last',code)}catch(_){}fillSel();$('#title').textContent=`七上第三章｜${name||'班級'}（代碼 ${code}）`;show('v-board');if(!DEMO)LIST=[];render();
   if(DEMO)return;
   const {F,db}=FB;unsub&&unsub();
   unsub=F.onSnapshot(F.collection(db,COL,code,'students'),snap=>{LIST=snap.docs.map(d=>{const x=d.data();return {...x,seat:+d.id,lastMs:x.last?.toMillis?.()||0}});render();dtRender()},
     e=>{$('#cards').innerHTML=`<div class="empty err">讀不到學生資料：${esc(e.code||e.message)}</div>`});
 }
 function csv(){
-  const now=Date.now(),head=['座號','目前位置','必做完成','必做題數','答對步驟','答錯步驟','看步驟次數','答對率%','需關注','久未作答','最常答錯','加練題數','最後活動'];
-  const rows=[...LIST].sort((a,b)=>a.seat-b.seat).map(s=>{const f=flags(s,now),tw=topWrong(s.wrongBy);return [s.seat,locText(s.where),dn(s),TOTAL,s.ok||0,s.wrong||0,s.reveal||0,rate(s)??'',f.att?'是':'',f.idle?'是':'',tw?(M.items[tw.id]||tw.id)+'（'+tw.n+'）':'',xn(s),s.lastMs?new Date(s.lastMs).toLocaleString('zh-TW'):'']});
+  const now=Date.now(),head=['座號','暱稱或代號','目前位置','必做完成','必做題數','答對步驟','答錯步驟','看步驟次數','答對率%','需關注','久未作答','最常答錯','加練題數','最後活動'];
+  const rows=[...LIST].sort((a,b)=>a.seat-b.seat).map(s=>{const f=flags(s,now),tw=topWrong(s.wrongBy);return [s.seat,nk(s).replace(/^[=+@-]/,"'$&"),locText(s.where),dn(s),TOTAL,s.ok||0,s.wrong||0,s.reveal||0,rate(s)??'',f.att?'是':'',f.idle?'是':'',tw?(M.items[tw.id]||tw.id)+'（'+tw.n+'）':'',xn(s),s.lastMs?new Date(s.lastMs).toLocaleString('zh-TW'):'']});
   const t='\ufeff'+[head,...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=`七上第三章進度_${CLS.code}_${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
@@ -452,7 +455,7 @@ if(DEMO){
       if(L.length)a[id]=L});
     const by2={};let ok2=0,wr2=0;for(const id in a)a[id].forEach(x=>{const r=x.split('|')[2];if(r==='0'){wr2++;by2[id]=(by2[id]||0)+1}else if(r==='1')ok2++});
     if(i===4&&ids[0]){by2[ids[0]]=(by2[ids[0]]||0)+3;wr2+=3}  // 一位學生示範「記錄前的舊答錯」
-    return {seat:i+1,where:{s:S.id,lv,v:'步驟練習',it,x:{n:xm,b:{}},a},done,doneN:n,ok:ok2,wrong:wr2,reveal:Math.floor(rnd()*5),wrongBy:by2,lastMs:now-Math.floor(rnd()*(i%9===0?900:200))*1000}});
+    return {seat:i+1,where:{nick:['小晴','K07','阿宇','星星','Leo','海苔'][i%6],s:S.id,lv,v:'步驟練習',it,x:{n:xm,b:{}},a},done,doneN:n,ok:ok2,wrong:wr2,reveal:Math.floor(rnd()*5),wrongBy:by2,lastMs:now-Math.floor(rnd()*(i%9===0?900:200))*1000}});
   $('#who').textContent='示範模式（假資料）';openBoard('DEMO01','示範班');
 }else{
   if(gateOK())start();else{show('v-gate');setTimeout(()=>$('#gpw').focus(),50)}

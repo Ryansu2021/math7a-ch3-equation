@@ -680,7 +680,7 @@ function paginate(box,pager){
 /* ---------- 小檢核結果（形成性檢核系統的自主練習與本頁同網域，交卷紀錄存在同一個 localStorage） ---------- */
 const CHK=JSON.parse(localStorage.getItem('eq7-chk')||'{}'); // {S-L: {u, n0, open, done, mis:[], n, ok, manual}}
 const saveChk=()=>localStorage.setItem('eq7-chk',JSON.stringify(CHK));
-function faHist(u){try{const c=JSON.parse(localStorage.getItem('fa-prac-class')||'""')||'';const h=JSON.parse(localStorage.getItem(c?'fa-prac-hist:'+c:'fa-prac-hist')||'{}');return h[u]||[]}catch(e){return []}}
+function faHist(u){try{const c=JSON.parse(localStorage.getItem('fa-prac-class')||'""')||'',m=JSON.parse(localStorage.getItem('eq7-class')||'null');/* 2026-12-28 小檢核紀錄改成依「班級代碼-座號」分開存；還沒用新版練過的讀舊的 */const h=JSON.parse((m&&localStorage.getItem('fa-prac-hist:'+m.code+'-'+m.seat))||localStorage.getItem(c?'fa-prac-hist:'+c:'fa-prac-hist')||'{}');return h[u]||[]}catch(e){return []}}
 function chkSync(key,u){const c=CHK[key];if(!c||!c.open)return c;const h=faHist(u);
   if(h.length>c.n0){const nw=h.slice(c.n0);c.done=true;c.open=false;c.manual=false;c.mis=[...new Set(nw.flatMap(r=>r.mis||[]))];c.n=nw.reduce((a,r)=>a+(r.n||0),0);c.ok=nw.reduce((a,r)=>a+(r.ok||0),0);saveChk()}
   else if(h.length<c.n0){c.n0=h.length;saveChk()}  // 紀錄只保留最近 20 筆，被擠掉時重新對齊
@@ -758,7 +758,7 @@ $('#panel').addEventListener('click',e=>{
   if(b.dataset.play)playVideo(b.dataset.play,b.dataset.title,b.dataset.kind);
   if(b.dataset.prac)openPractice(b.dataset.prac,false);
   if(b.dataset.chk){const key=b.dataset.chk,c=CHK[key]||{};CHK[key]={...c,u:cur.unit,n0:faHist(cur.unit).length,open:true,t:Date.now()};saveChk();chkOpened=1;
-    openFrame(CONFIG.formativePractice+'?unit='+encodeURIComponent(cur.unit)+'&seg='+encodeURIComponent(cur.levels[tab-1].seg),cur.id+' 第 '+tab+' 關｜小檢核（自主練習）');return}
+    openFrame(CONFIG.formativePractice+'?unit='+encodeURIComponent(cur.unit)+'&seg='+encodeURIComponent(cur.levels[tab-1].seg)+(()=>{const c=new URLSearchParams(location.search).get('c');return c?'&c='+encodeURIComponent(c):''})(),cur.id+' 第 '+tab+' 關｜小檢核（自主練習）');return}
   if(b.dataset.chkman){const c=CHK[b.dataset.chkman];if(c){c.done=true;c.open=false;c.manual=true;saveChk()}renderTab();return}
   if(b.dataset.sol)openPractice(b.dataset.sol,true);
   if(b.dataset.go){setTab(+b.dataset.go);return}
@@ -1474,7 +1474,7 @@ $('#dbody').addEventListener('click',e=>{
 const FB_CFG={apiKey:"AIzaSyD23OUzbSu2Je_ljhuzZHPnF8sKNw8Elow",authDomain:"prime-challenge-9dafb.firebaseapp.com",projectId:"prime-challenge-9dafb",storageBucket:"prime-challenge-9dafb.firebasestorage.app",messagingSenderId:"1046327881501",appId:"1:1046327881501:web:e33a3f1c08334fb796fbf4"};
 const FB_V='10.12.2',EQ_COL='eq_classes';
 const TRK=(()=>{
-  let C=JSON.parse(localStorage.getItem('eq7-class')||'null'); // {code,seat}
+  let C=JSON.parse(localStorage.getItem('eq7-class')||'null'); // {code,seat,nick,pc,name}；小檢核（自主練習）共用這一筆，在那邊加入也算加入
   let st=JSON.parse(localStorage.getItem('eq7-stat')||'{"ok":0,"wrong":0,"reveal":0}');
   // 作答明細（老師看板「每題作答」用）：每題一串字串「第幾回|第幾步|結果|時間|學生寫的」，結果 1 對、0 錯、s 寫法提示（不算錯）、v 看這一步
   let LG={};try{LG=JSON.parse(localStorage.getItem('eq7-log')||'{}')||{}}catch(_){LG={}}
@@ -1493,12 +1493,12 @@ const TRK=(()=>{
     if(!C){el.innerHTML=`<span>老師給了班級代碼？</span><button class="btn" type="button" id="cls-join">加入班級</button>`;return}
     const dot=state==='on'?'on':state==='err'?'err':'';
     const txt=msg||(state==='on'?'進度會自動傳給老師':state==='err'?'暫時連不上，進度先存在這台裝置':'連線中…');
-    el.innerHTML=`<span class="dot ${dot}" aria-hidden="true"></span><span>班級 ${esc(C.code)}・${esc(C.seat)} 號<br><span class="st">${esc(txt)}</span></span><button class="btn ghost" type="button" id="cls-join">更換</button>`;
+    el.innerHTML=`<span class="dot ${dot}" aria-hidden="true"></span><span>班級 ${esc(C.code)}・${esc(C.seat)} 號${C.nick?'　'+esc(C.nick):''}<br><span class="st">${esc(txt)}</span></span><button class="btn ghost" type="button" id="cls-join">更換</button>`;
   }
   function payload(){
     const done={};Object.keys(DONE).forEach(id=>{if(ITEMS[id])done[id]=1});
     const xb={};let xn=0;Object.entries(XTR).forEach(([id,x])=>{if(ITEMS[id]&&x.n>0){xb[id]=x.n;xn+=x.n}});
-    return {seat:+C.seat,where:{...W,x:{n:xn,b:xb},a:LG},done,doneN:Object.keys(done).length,total:Object.keys(ITEMS).length,ok:st.ok,wrong:st.wrong,reveal:st.reveal,wrongBy:st.by||{}};
+    return {seat:+C.seat,where:{...W,nick:C.nick||'',x:{n:xn,b:xb},a:LG},done,doneN:Object.keys(done).length,total:Object.keys(ITEMS).length,ok:st.ok,wrong:st.wrong,reveal:st.reveal,wrongBy:st.by||{}};
   }
   async function push(){
     timer=null;if(!C)return;
@@ -1515,7 +1515,7 @@ const TRK=(()=>{
     else W={s:cur.id,lv:tab,v:tab?'關卡':'開頭',it:'',t:''};
     soon();
   }
-  async function join(code,seat){
+  async function join(code,seat,nick){
     const {F,db,uid}=await core();
     const cs=await F.getDoc(F.doc(db,EQ_COL,code));
     if(!cs.exists())throw new Error('找不到這個班級代碼，請再確認一次。');
@@ -1523,7 +1523,7 @@ const TRK=(()=>{
     const ref=F.doc(db,EQ_COL,code,'students',String(seat));
     try{const ss=await F.getDoc(ref);if(ss.exists()&&ss.data().uid!==uid)throw 0}catch(e){throw new Error('這個座號已經有人用了。坐錯號碼就改一下；是自己換了平板，請老師在看板上「重設座號」。')}
     if(!C||C.code!==code||+C.seat!==+seat){st={ok:0,wrong:0,reveal:0};saveSt()}
-    C={code,seat:+seat};localStorage.setItem('eq7-class',JSON.stringify(C));state='wait';
+    C={code,seat:+seat,nick,pc:cs.data().pc||'',name:cs.data().name||''};localStorage.setItem('eq7-class',JSON.stringify(C));state='wait';
     await F.setDoc(ref,{...payload(),uid,joined:F.serverTimestamp(),last:F.serverTimestamp()},{merge:true});
     state='on';ui();startHB();
   }
@@ -1531,21 +1531,27 @@ const TRK=(()=>{
   function openJoin(){
     openDlg('加入班級');
     const pre=new URLSearchParams(location.search).get('c')||C?.code||'';
-    $('#dbody').innerHTML=`<form id="joinf" autocomplete="off"><p style="margin:0;color:var(--sub)">輸入老師給的班級代碼和你的座號。加入後，你練習到哪裡會自動傳給老師（只傳座號和進度，不傳姓名）。</p>
+    $('#dbody').innerHTML=`<form id="joinf" autocomplete="off"><p style="margin:0;color:var(--sub)">輸入班級代碼、座號和暱稱或代號。加入後，你練習到哪裡、每一題怎麼作答，都會傳給老師。</p>
       <label>班級代碼<input id="j-code" maxlength="8" value="${esc(pre)}" autocapitalize="characters" placeholder="例如 AB12CD"></label>
       <label>座號<input id="j-seat" inputmode="numeric" maxlength="2" value="${C?esc(C.seat):''}" placeholder="1～99"></label>
+      <label>暱稱或代號（不要寫真實姓名）<input id="j-nick" maxlength="12" value="${C?esc(C.nick||''):''}" placeholder="例如 小晴、K07"></label>
       <div class="msg" id="j-msg" role="alert"></div>
       <div class="acts" style="justify-content:flex-start">${C?'<button class="btn ghost" type="button" id="j-leave">離開班級</button>':''}<button class="btn" type="submit" id="j-go">加入</button></div></form>`;
     $('#joinf').addEventListener('submit',async e=>{e.preventDefault();
-      const code=$('#j-code').value.trim().toUpperCase(),seat=$('#j-seat').value.trim();
+      const code=$('#j-code').value.trim().toUpperCase(),seat=$('#j-seat').value.trim(),nick=$('#j-nick').value.replace(/\s+/g,' ').trim();
       if(!/^[A-Z0-9]{4,8}$/.test(code))return $('#j-msg').textContent='代碼是 4～8 個英文字母或數字。';
       if(!/^[1-9][0-9]?$/.test(seat))return $('#j-msg').textContent='座號請填 1～99。';
+      if(!nick)return $('#j-msg').textContent='請填暱稱或代號。';
       $('#j-msg').style.color='var(--sub)';$('#j-msg').textContent='連線中…';$('#j-go').disabled=true;
-      try{await join(code,seat);closeDlg()}catch(err){$('#j-msg').style.color='';$('#j-msg').textContent=err.message||'連不上網路，請稍後再試。';$('#j-go').disabled=false}});
+      try{await join(code,seat,nick);closeDlg()}catch(err){$('#j-msg').style.color='';$('#j-msg').textContent=err.message||'連不上網路，請稍後再試。';$('#j-go').disabled=false}});
     $('#j-leave')?.addEventListener('click',()=>{C=null;localStorage.removeItem('eq7-class');clearInterval(hb);state='off';closeDlg();ui()});
   }
   document.addEventListener('click',e=>{if(e.target.closest('#cls-join'))openJoin()});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')soon(300)});
+  // 在小檢核（自主練習）那邊加入或換人：這裡跟著換
+  addEventListener('storage',e=>{if(e.key!=='eq7-class')return;let n=null;try{n=JSON.parse(e.newValue||'null')}catch(_){}
+    if(n&&C&&(C.code!==n.code||+C.seat!==+n.seat)){st={ok:0,wrong:0,reveal:0};saveSt()}
+    C=n;clearInterval(hb);state=C?'wait':'off';ui();if(C){startHB();soon(500)}});
   ui();if(C){startHB();soon(500)}else if(new URLSearchParams(location.search).get('c'))setTimeout(openJoin,300);
   function log(r,ans){
     if(!P||!P.it||P.extra||P.full||!ITEMS[P.it.id])return;const id=P.it.id,a=LG[id]||(LG[id]=[]);
