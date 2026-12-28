@@ -199,12 +199,13 @@ details.allrem{margin-top:10px}details.allrem summary{cursor:pointer;color:var(-
 #guide .gc h3{display:inline;font-size:22px;vertical-align:middle}
 #guide .gc p{margin:8px 0 0;font-size:16px;line-height:1.55;color:var(--ink)}
 #guide .gc small{display:block;margin-top:6px;color:var(--sub);font-size:14px}
-#guide .g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+#guide .g2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:18px}
 #guide .gw{border:2px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 #guide .gw h4{margin:0;font-size:21px}
 #guide .gw p{margin:0;font-size:16px;line-height:1.6;color:var(--sub);flex:1}
 #guide .gw.a{border-color:var(--pri);background:#EFF6FF}
 #guide .gw .btn{align-self:flex-start;font-size:18px}
+#guide .gl{display:flex;gap:6px}#guide .gl .btn{font-size:16px;padding:0 10px}
 .ph .gh{font-size:16px;min-height:40px;padding:4px 12px}
 .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-8px 0 14px;font-size:17px;color:var(--ink)}
 .flow .s{background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:8px;padding:2px 10px;font-weight:700;color:var(--pri)}
@@ -644,7 +645,8 @@ function guideHtml(){const L=cur&&tab>0?cur.levels[tab-1]:null,rq=L?REQ(L).lengt
   <div class="gc"><b>3</b><h3>小檢核</h3><p>做幾題檢核，按「交卷」看自己是不是真的會了。</p><small>做完要按「交卷」</small></div><span class="ga">›</span>
   <div class="gc"><b>4</b><h3>依迷思補救</h3><p>依你在小檢核錯的地方，告訴你回去看哪支影片、練哪一題。</p><small>小檢核交卷後才打開</small></div></div>
   <div class="g2"><div class="gw a"><h4>第一次學、還不太會</h4><p>${L?'':'從第 1 關開始，'}照順序 ① → ② → ③ → ④，每一步做完按右上角的「下一步」。${L?'':'也可以先看開頭頁的整節旁白課程。'}</p><button class="btn" type="button" data-gstep="1">${L?'從 ① 看觀念開始':'從第 1 關 ① 看觀念開始'}</button></div>
-  <div class="gw"><h4>已經會了</h4><p>可以跳過 ①②，直接做 ③ 小檢核。全對就前往下一關；有錯，④ 會告訴你要補哪裡。</p>${L?'<button class="btn ghost" type="button" data-gstep="3">直接做 ③ 小檢核</button>':`<div style="display:flex;gap:8px;flex-wrap:wrap">${(cur?cur.levels:[]).map((x,i)=>`<button class="btn ghost" type="button" data-gstep="3" data-glv="${i+1}">第 ${i+1} 關 ③</button>`).join('')}</div>`}</div></div></div>`}
+  <div class="gw"><h4>觀念懂了，想先練習</h4><p>跳過 ①，從 ② 步驟練習開始，練熟了再做 ③ 小檢核。</p>${L?'<button class="btn ghost" type="button" data-gstep="2">從 ② 步驟練習開始</button>':`<div class="gl">${(cur?cur.levels:[]).map((x,i)=>`<button class="btn ghost" type="button" data-gstep="2" data-glv="${i+1}">第 ${i+1} 關 ②</button>`).join('')}</div>`}</div>
+  <div class="gw"><h4>已經會了</h4><p>可以跳過 ①②，直接做 ③ 小檢核。全對就前往下一關；有錯，④ 會告訴你要補哪裡。</p>${L?'<button class="btn ghost" type="button" data-gstep="3">直接做 ③ 小檢核</button>':`<div class="gl">${(cur?cur.levels:[]).map((x,i)=>`<button class="btn ghost" type="button" data-gstep="3" data-glv="${i+1}">第 ${i+1} 關 ③</button>`).join('')}</div>`}</div></div></div>`}
 function openGuide(){const g=$('#guide');g.innerHTML=guideHtml();g.classList.add('on');setTimeout(()=>{const b=g.querySelector('[data-gstep="1"]');b&&b.focus()},30)}
 function closeGuide(){$('#guide').classList.remove('on');try{if(cur&&!cur.special)localStorage.setItem('eq7-guide-'+cur.id,'1')}catch(_){}}
 $('#guide').addEventListener('click',e=>{const b=e.target.closest('button');if(e.target.id==='guide'){closeGuide();return}if(!b)return;
