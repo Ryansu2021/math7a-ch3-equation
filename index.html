@@ -301,10 +301,15 @@ details.allrem{margin-top:10px}details.allrem summary{cursor:pointer;color:var(-
 #game .gres.rv{color:var(--sub)}
 #game .gmsg{font-size:17px;color:var(--bad);background:var(--badbg);border:2px solid var(--bad);border-radius:12px;padding:10px 14px;line-height:1.45}
 #game .gq.bad .gin input{border-color:var(--bad)}
-#game .gside{width:480px;flex:none;display:flex;flex-direction:column;gap:10px}
-#game .gbd{width:480px;height:auto;display:block}
-#game .ghd.sh{animation:gsh .35s}
-@keyframes gsh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#game .gside{flex:none;display:flex;flex-direction:column;gap:8px}#game .gfig{width:100%;max-height:440px;display:block;border:2px solid var(--line);border-radius:18px}
+#game .gside{width:400px}
+#game .gths{display:flex;gap:6px}#game .gths button{flex:1;border:2px solid var(--pri);background:#fff;color:var(--pri);border-radius:10px;font-family:inherit;font-size:16px;font-weight:700;padding:4px 0;cursor:pointer}#game .gths button[aria-pressed="true"]{background:var(--pri);color:#fff}
+#game .gcls{font-size:17px;color:var(--sub)}#game .gcls b{color:var(--acc)}
+#game .gsw{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-2px;margin:0 4px}
+#game .gsc .gmy{font-size:20px;color:var(--ink)}
+#game .gsc span{font-size:15px}
+.gnw{animation:gpop .7s ease-out}@keyframes gpop{0%{opacity:0;transform:translateY(-14px)}100%{opacity:1;transform:none}}
+
 #game .gsc{font-size:18px;color:var(--sub);display:flex;align-items:baseline;gap:6px}
 #game .gsc b{font-size:34px;color:var(--acc)}
 #game .gsc span{margin-left:auto;font-size:16px}
@@ -340,7 +345,7 @@ details.allrem{margin-top:10px}details.allrem summary{cursor:pointer;color:var(-
  <div id="panel" role="tabpanel"></div>
 </section>
 
-<div id="guide"></div><div id="game" role="dialog" aria-modal="true" aria-label="解方程式・小蛇吃數字"></div>
+<div id="guide"></div><div id="game" role="dialog" aria-modal="true" aria-label="速解挑戰"></div>
 <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dtitle">
  <div class="win">
   <div class="top"><h2 id="dtitle"></h2><button class="x" id="dclose" type="button" aria-label="關閉">×</button></div>
@@ -361,7 +366,7 @@ const CONFIG={
 const D=JSON.parse(document.getElementById('data').textContent);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-// 解方程式小蛇：出題程式（原創；答案控制在整數或簡單分數，排除無解／無限多解）
+// 速解挑戰：出題程式（原創；答案控制在整數或簡單分數，排除無解／無限多解）
 const EQG=(()=>{
   const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
   const nz=(a,b)=>{let v;do{v=R(a,b)}while(v===0);return v};
@@ -401,58 +406,85 @@ const EQG=(()=>{
   const ansText=(p,d)=>M(d===1?String(p):(p<0?'-':'')+Math.abs(p)+'/'+d);
   return {page,parse,ansText,red,NAME,SUB,T,LV};
 })();
-/* ---------- 遊戲模式：解方程式小蛇（一頁 10 題，答對一題小蛇往前吃一顆數字） ---------- */
+/* ---------- 全班挑戰的圖形（學生端與老師看板共用）：平衡塔／火箭／魔豆，每答對一題長一格 ---------- */
+const GFIG=(()=>{
+  const TH={tower:{n:'平衡塔',goal:'🚩',top:'塔頂插旗'},rocket:{n:'火箭',goal:'🌕',top:'飛到月球'},bean:{n:'魔豆',goal:'🏰',top:'長到天空城堡'}};
+  const col=s=>s?`hsl(${Math.round((s*137.508)%360)} ${[72,60,80][s%3]}% ${[44,34,54][Math.floor(s/3)%3]}%)`:'#1D4ED8';  // 座號顏色：色相用黃金角分散，再錯開深淺
+  const VW=400,VH=540,TOP=70,BOT=468;
+  function layout(goal){const g=Math.max(1,goal);let cols=g<=12?1:g<=40?4:g<=100?8:g<=240?12:g<=480?16:24;const rows=Math.ceil(g/cols);return {cols,rows}}
+  // units: [{s:座號, me:是不是自己}]，依答對先後排；goal：目標格數；newest：最後幾格要閃
+  function svg(th,units,goal,o={}){
+    th=TH[th]?th:'tower';const n=units.length,{cols,rows}=layout(goal),H=BOT-TOP,ch=H/rows;
+    const W=th==='rocket'?Math.min(150,cols*26):th==='bean'?Math.min(240,cols*30):Math.min(230,cols*34),cw=cols===1?(th==='rocket'?60:th==='bean'?54:110):W/cols;
+    const x0=VW/2-cw*cols/2,full=n>=goal,hTop=BOT-Math.ceil(Math.min(n,goal)/cols)*ch;
+    let s=`<svg viewBox="0 0 ${VW} ${VH}" class="gfig" role="img" aria-label="${TH[th].n}：已完成 ${n} 格，目標 ${goal} 格">`;
+    if(th==='rocket'){s+=`<defs><linearGradient id="gsky" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#DBEAFE"/><stop offset=".55" stop-color="#6366F1"/><stop offset="1" stop-color="#1E1B4B"/></linearGradient></defs><rect x="0" y="0" width="${VW}" height="${VH}" rx="18" fill="url(#gsky)"/>`;
+      for(let i=0;i<26;i++){const x=(i*97)%VW,y=(i*53)%260+8;s+=`<circle cx="${x}" cy="${y}" r="${i%3?1.3:2}" fill="#fff" opacity=".8"/>`}}
+    else if(th==='bean')s+=`<rect x="0" y="0" width="${VW}" height="${VH}" rx="18" fill="#F0F9FF"/><ellipse cx="90" cy="120" rx="60" ry="18" fill="#fff"/><ellipse cx="320" cy="200" rx="54" ry="16" fill="#fff"/>`;
+    else s+=`<rect x="0" y="0" width="${VW}" height="${VH}" rx="18" fill="#fff"/>`;
+    // 目標線與終點
+    s+=`<line x1="30" y1="${TOP}" x2="${VW-30}" y2="${TOP}" stroke="${th==='rocket'?'#FDE68A':'#C2410C'}" stroke-width="2.5" stroke-dasharray="8 7"/><text x="${VW/2}" y="${TOP-14}" text-anchor="middle" font-size="40">${TH[th].goal}</text>`;
+    // 底座
+    if(th==='tower')s+=`<polygon points="${VW/2-34},${VH-20} ${VW/2+34},${VH-20} ${VW/2},${BOT+16}" fill="#475569"/><rect x="${Math.min(x0,VW/2-130)-14}" y="${BOT+4}" width="${Math.max(cw*cols,260)+28}" height="12" rx="6" fill="#334155"/>`;
+    else if(th==='rocket')s+=`<rect x="${VW/2-110}" y="${BOT+8}" width="220" height="14" rx="5" fill="#64748B"/><rect x="0" y="${BOT+22}" width="${VW}" height="${VH-BOT-22}" fill="#86EFAC" opacity=".7"/>`;
+    else s+=`<rect x="0" y="${BOT+6}" width="${VW}" height="${VH-BOT-6}" fill="#A16207" opacity=".55"/><path d="M${VW/2} ${BOT+6} L${VW/2} ${Math.min(BOT,hTop+ch/2)}" stroke="#15803D" stroke-width="${cols===1?8:12}" stroke-linecap="round"/>`;
+    const nw=o.newest||0;
+    for(let i=0;i<Math.min(n,goal*1.5|0);i++){const u=units[i],r=Math.floor(i/cols),c=i%cols,y=BOT-(r+1)*ch,ov=i>=goal;
+      if(y<TOP-ch*.2-(ov?999:0)&&!ov)continue;
+      const x=cols===1?VW/2-cw/2+(th==='bean'?(i%2?28:-28):0):x0+c*cw,cl=col(u.s),me=u.me?` stroke="#111827" stroke-width="3"`:` stroke="#fff" stroke-width="1.5"`,an=i>=n-nw?' class="gnw"':'',yy=ov?TOP-6-(Math.floor((i-goal)/cols)+1)*ch:y;
+      if(th==='tower')s+=`<rect${an} x="${x+1}" y="${yy+1}" width="${cw-2}" height="${ch-2}" rx="${Math.min(4,ch/4)}" fill="${cl}"${me}/>`;
+      else if(th==='rocket')s+=`<rect${an} x="${x+2}" y="${yy+1}" width="${cw-4}" height="${ch-2}" rx="${Math.min(ch,cw)/2.4}" fill="${cl}"${me}/>`;
+      else s+=`<ellipse${an} cx="${x+cw/2}" cy="${yy+ch/2}" rx="${cw/2-1}" ry="${Math.max(2,ch/2-1)}" fill="${cl}"${me} transform="rotate(${cols===1?(i%2?-20:20):0} ${x+cw/2} ${yy+ch/2})"/>`;
+      if(cols<=4&&ch>=22&&u.s)s+=`<text x="${x+cw/2}" y="${yy+ch/2+6}" text-anchor="middle" font-size="${Math.min(17,ch*.5)}" font-weight="700" fill="#fff" pointer-events="none">${u.s}</text>`}
+    if(th==='rocket'){const ry=Math.max(TOP-10,Math.min(n,goal)?hTop:BOT)-4;s+=`<g transform="translate(${VW/2} ${ry})"><path d="M0 -70 C22 -46 22 -16 18 0 L-18 0 C-22 -16 -22 -46 0 -70Z" fill="#F8FAFC" stroke="#1E293B" stroke-width="3"/><circle cx="0" cy="-38" r="8" fill="#38BDF8" stroke="#1E293B" stroke-width="2.5"/><path d="M-18 -14 L-32 4 L-16 2Z M18 -14 L32 4 L16 2Z" fill="#EF4444" stroke="#1E293B" stroke-width="2"/></g>`}
+    if(full)s+=`<g class="gnw"><rect x="${VW/2-130}" y="${VH-66}" width="260" height="64" rx="14" fill="#15803D"/><text x="${VW/2}" y="${VH-23}" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">🎉 ${TH[th].top}！</text></g>`;
+    return s+'</svg>'}
+  return {svg,col,TH,layout};
+})();
+/* ---------- 速解挑戰：一頁 10 題，答對一題圖形長一格；有全班挑戰時大家一起蓋 ---------- */
 const SNK=(()=>{
-  const COLS=8,ROWS=6,CELL=58,GAP=4,STEP=4,LEN0=3;   // 蛇形路線 48 格，每 4 格一顆數字，共 10 顆＋終點
-  const PATH=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)PATH.push([r%2?COLS-1-c:c,r]);
-  let S=null,busy=false,anim=null;
+  let S=null,CH=null,unw=null,nw=0;
+  let TH=localStorage.getItem('eq7-gth')||'tower';
   const fracHtml=q=>esc(q).replace(/\(([^()]*)\)\/(\d+)/g,'<span class="gfr"><span>$1</span><span>$2</span></span>').replace(/(^|[=＋+−\-])x\/(\d+)/g,'$1<span class="gfr"><span>x</span><span>$2</span></span>').replace(/x/g,'<i>x</i>');
-  function start(lv){S={lv,qs:EQG.page(lv).map(r=>({...r,st:'',tries:0,msg:''})),head:LEN0-1,eaten:0,t0:Date.now()};busy=false;render()}
-  function open(lv){$('#game').classList.add('on');start(lv||S?.lv||'easy');}
-  function close(){$('#game').classList.remove('on');clearTimeout(anim)}
-  function board(){
-    const W=COLS*CELL,H=ROWS*CELL,cx=i=>PATH[i][0]*CELL+CELL/2,cy=i=>PATH[i][1]*CELL+CELL/2;
-    let g=`<svg viewBox="-6 -6 ${W+12} ${H+12}" class="gbd" role="img" aria-label="小蛇吃到 ${S.eaten} 顆數字，共 10 顆">`;
-    g+=`<rect x="-6" y="-6" width="${W+12}" height="${H+12}" rx="16" fill="#fff" stroke="#CBD5E1" stroke-width="2"/>`;
-    for(let i=0;i<PATH.length;i++)g+=`<rect x="${PATH[i][0]*CELL+GAP/2}" y="${PATH[i][1]*CELL+GAP/2}" width="${CELL-GAP}" height="${CELL-GAP}" rx="10" fill="#F1F5F9"/>`;
-    // 路線虛線
-    g+=`<polyline points="${PATH.map((p,i)=>cx(i)+','+cy(i)).join(' ')}" fill="none" stroke="#CBD5E1" stroke-width="3" stroke-dasharray="4 7"/>`;
-    for(let k=1;k<=10;k++){const i=LEN0-1+k*STEP;if(i>S.head)g+=`<g><circle cx="${cx(i)}" cy="${cy(i)}" r="17" fill="#FFEDD5" stroke="#C2410C" stroke-width="2.5"/><text x="${cx(i)}" y="${cy(i)+6}" text-anchor="middle" font-size="17" font-weight="700" fill="#9A3412">${k}</text></g>`}
-    const gi=PATH.length-1;g+=`<g><rect x="${cx(gi)-20}" y="${cy(gi)-20}" width="40" height="40" rx="8" fill="${S.eaten===10?'#DCFCE7':'#fff'}" stroke="#15803D" stroke-width="2.5"/><text x="${cx(gi)}" y="${cy(gi)+7}" text-anchor="middle" font-size="20">🏁</text></g>`;
-    const len=LEN0+S.eaten,body=[];for(let i=Math.max(0,S.head-len+1);i<=S.head;i++)body.push(i);
-    g+=`<polyline points="${body.map(i=>cx(i)+','+cy(i)).join(' ')}" fill="none" stroke="#1D4ED8" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>`;
-    g+=`<polyline points="${body.map(i=>cx(i)+','+cy(i)).join(' ')}" fill="none" stroke="#60A5FA" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 14"/>`;
-    const h=S.head,nx=Math.min(h+1,PATH.length-1),dx=Math.sign(PATH[nx][0]-PATH[h][0])||0,dy=Math.sign(PATH[nx][1]-PATH[h][1])||(h===nx?0:0),ex=dx?0:7,ey=dx?7:0;
-    g+=`<g class="ghd${S.shake?' sh':''}"><circle cx="${cx(h)}" cy="${cy(h)}" r="19" fill="#1D4ED8"/><circle cx="${cx(h)+dx*6-ex}" cy="${cy(h)+dy*6-ey}" r="4.5" fill="#fff"/><circle cx="${cx(h)+dx*6+ex}" cy="${cy(h)+dy*6+ey}" r="4.5" fill="#fff"/><circle cx="${cx(h)+dx*7-ex}" cy="${cy(h)+dy*7-ey}" r="2.2" fill="#0F172A"/><circle cx="${cx(h)+dx*7+ex}" cy="${cy(h)+dy*7+ey}" r="2.2" fill="#0F172A"/></g>`;
-    return g+'</svg>'}
-  function render(){
-    const done=S.qs.filter(q=>q.st).length,ok=S.qs.filter(q=>q.st==='ok').length;
-    $('#game').innerHTML=`<div class="gw2"><div class="gtop"><h2>解方程式・小蛇吃數字</h2><span class="glv" role="group" aria-label="難度">${['easy','mid','hard'].map(l=>`<button type="button" data-glvl="${l}" aria-pressed="${S.lv===l}">${EQG.NAME[l]}<small>${EQG.SUB[l]}</small></button>`).join('')}</span><button class="btn ghost" type="button" data-gnew="1">換一頁題目</button><button class="btn ghost" type="button" data-gx="1">關閉 ×</button></div>
-     <div class="gmain"><div class="glist"><p class="gtip">填 x 的值（可寫 3、−3、3/4），按 Enter。<b>答對一題，小蛇往前吃一顆數字。</b>錯兩次可看答案，但小蛇不前進。</p>
+  function start(lv){S={lv,qs:EQG.page(lv).map(r=>({...r,st:'',tries:0,msg:''})),ok:0};nw=0;render()}
+  function open(lv){$('#game').classList.add('on');start(lv||S?.lv||'easy');unw=TRK.watchClass(ch=>{CH=ch&&ch.on?ch:null;nw=0;render(true)})}
+  function close(){$('#game').classList.remove('on');unw&&unw();unw=null}
+  function side(){
+    const me=TRK.cls(),G=TRK.game();
+    if(CH&&me){const seq=(CH.seq||[]).slice(),mine=G.ts.filter(t=>t>=CH.t0).length,pend=Math.max(0,mine-((CH.by||{})[me.seat]||0));
+      for(let i=0;i<pend;i++)seq.push(me.seat);
+      const u=seq.map(s=>({s,me:s===me.seat})),tot=u.length;
+      return `<div class="gcls"><b>全班挑戰</b>　${esc(GFIG.TH[CH.th]?.n||'')}・目標 ${CH.goal} 題</div>${GFIG.svg(CH.th,u,CH.goal,{newest:nw})}
+        <div class="gsc"><b>${tot}</b>／${CH.goal} 題<span>你貢獻了 <i class="gsw" style="background:${GFIG.col(me.seat)}"></i><b class="gmy">${mine}</b> 格</span></div>`}
+    const u=S.qs.filter(q=>q.st==='ok').map(()=>({s:me?me.seat:0,me:false}));
+    return `<div class="gths" role="group" aria-label="選圖形">${Object.entries(GFIG.TH).map(([k,v])=>`<button type="button" data-gth="${k}" aria-pressed="${TH===k}">${v.n}</button>`).join('')}</div>${GFIG.svg(TH,u,10,{newest:nw})}
+      <div class="gsc"><b>${S.ok}</b>／10 題<span>${me?'老師開「全班挑戰」後，大家答對的會蓋在同一座':'加入班級後，可以和全班一起蓋'}</span></div>`}
+  function render(keepFocus){
+    const done=S.qs.filter(q=>q.st).length,ok=S.ok,fe=document.activeElement,fi=fe&&fe.dataset?fe.dataset.gi:undefined;
+    $('#game').innerHTML=`<div class="gw2"><div class="gtop"><h2>速解挑戰・答對一題長一格</h2><span class="glv" role="group" aria-label="難度">${['easy','mid','hard'].map(l=>`<button type="button" data-glvl="${l}" aria-pressed="${S.lv===l}">${EQG.NAME[l]}<small>${EQG.SUB[l]}</small></button>`).join('')}</span><button class="btn ghost" type="button" data-gnew="1">換一頁題目</button><button class="btn ghost" type="button" data-gx="1">關閉 ×</button></div>
+     <div class="gmain"><div class="glist"><p class="gtip">填 x 的值（可寫 3、−3、3/4），按 Enter。<b>答對一題，右邊就長一格。</b>錯兩次可看答案，但不會長格子。</p>
       <ol>${S.qs.map((q,i)=>`<li class="gq ${q.st}${q.msg&&!q.st?' bad':''}" id="gq${i}"><span class="gn">${i+1}</span><span class="geq">${fracHtml(q.q)}</span><span class="gin"><i>x</i>＝<input type="text" inputmode="text" autocomplete="off" spellcheck="false" data-gi="${i}" aria-label="第 ${i+1} 題 x 等於" value="${esc(q.val||'')}" ${q.st?'disabled':''}></span>${q.st==='ok'?'<span class="gres ok">✓ 答對</span>':q.st==='rev'?`<span class="gres rv">答案 ${EQG.ansText(q.p,q.d)}</span>`:`<button class="btn" type="button" data-gc="${i}">對答案</button>${q.tries>=2?`<button class="btn ghost" type="button" data-grev="${i}">看答案</button>`:''}`}</li>`).join('')}</ol></div>
-      <div class="gside">${board()}<div class="gsc"><b>${S.eaten}</b>／10 顆<span>已作答 ${done}／10 題</span></div>${(()=>{const i=S.qs.findIndex(q=>q.msg&&!q.st);return i<0?'':`<div class="gmsg" role="status"><b>第 ${i+1} 題</b>　${S.qs[i].msg}</div>`})()}${done===10?`<div class="gend">${ok===10?'🎉 全部答對，小蛇到終點了！':`答對 ${ok} 題。看過答案的題目，再挑戰一頁就能練回來。`}<button class="btn" type="button" data-gnew="1">再來一頁</button></div>`:''}</div></div></div>`;
-    const f=$('#game input:not([disabled])');if(f&&!busy)setTimeout(()=>f.focus({preventScroll:true}),20)}
+      <div class="gside">${side()}${(()=>{const i=S.qs.findIndex(q=>q.msg&&!q.st);return i<0?'':`<div class="gmsg" role="status"><b>第 ${i+1} 題</b>　${S.qs[i].msg}</div>`})()}${done===10?`<div class="gend">${ok===10?'🎉 這一頁全對！':`這頁答對 ${ok} 題，再挑戰一頁吧！`}<button class="btn" type="button" data-gnew="1">再來一頁</button></div>`:''}</div></div></div>`;
+    let f=keepFocus&&fi!==undefined?$(`#game [data-gi="${fi}"]:not([disabled])`):null;f=f||$('#game input:not([disabled])');if(f)setTimeout(()=>f.focus({preventScroll:true}),20)}
   function hint(q,v){if(!v)return '看不懂這個寫法，請寫成 3、−3 或 3/4。';const [p,d]=v;
     if(p===-q.p&&d===q.d)return '數字對了，正負號再檢查一次（移項有沒有變號？除以負數呢？）';
     if(q.p!==0&&Math.abs(p)===q.d&&d===Math.abs(q.p))return '是不是上下顛倒了？想一想：3x＝6 時，x 是 6÷3 還是 3÷6？';
     return '不對喔，把你的答案代回原式，左右兩邊相等嗎？'}
-  function check(i){const q=S.qs[i];if(q.st||busy)return;const el=$(`#game [data-gi="${i}"]`);q.val=el.value;const v=EQG.parse(el.value);
+  function check(i){const q=S.qs[i];if(q.st)return;const el=$(`#game [data-gi="${i}"]`);q.val=el.value;const v=EQG.parse(el.value);
     if(!String(el.value).trim()){q.msg='先填答案。';return render()}
-    if(v&&v[0]===q.p&&v[1]===q.d){q.st='ok';q.msg='';advance();GSTAT.ok++;GSTAT.save()}
-    else{if(v)q.tries++;q.msg=hint(q,v);S.shake=1;render();S.shake=0;GSTAT.ng++;GSTAT.save()}}
-  function advance(){busy=true;S.eaten++;const target=LEN0-1+S.eaten*STEP;
-    const stepOne=()=>{if(S.head<target){S.head++;render();anim=setTimeout(stepOne,110)}else{if(S.eaten===10&&S.head<PATH.length-1){S.head=PATH.length-1}busy=false;render()}};stepOne()}
-  const GSTAT={ok:0,ng:0,...(JSON.parse(localStorage.getItem('eq7-game')||'{}')),save(){localStorage.setItem('eq7-game',JSON.stringify({ok:this.ok,ng:this.ng}))}};
+    if(v&&v[0]===q.p&&v[1]===q.d){q.st='ok';q.msg='';S.ok++;nw=1;TRK.gameOk();render();setTimeout(()=>{nw=0},900)}
+    else{if(v)q.tries++;q.msg=hint(q,v);render()}}
   document.addEventListener('click',e=>{const b=e.target.closest('#game button');if(!b)return;
     if(b.dataset.gx)return close();
     if(b.dataset.glvl)return start(b.dataset.glvl);
     if(b.dataset.gnew)return start(S.lv);
+    if(b.dataset.gth){TH=b.dataset.gth;localStorage.setItem('eq7-gth',TH);nw=0;return render()}
     if(b.dataset.gc)return check(+b.dataset.gc);
     if(b.dataset.grev){const q=S.qs[+b.dataset.grev];q.st='rev';q.msg='';render()}});
   document.addEventListener('keydown',e=>{if(!$('#game').classList.contains('on'))return;if(e.key==='Escape')return close();
     if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.gi!==undefined){e.preventDefault();check(+e.target.dataset.gi)}});
   document.addEventListener('click',e=>{const b=e.target.closest('[data-game]');if(b)open(b.dataset.game)});
-  return {open,close,start,state:()=>S,_path:PATH};
+  return {open,close,start,state:()=>S,_ch:()=>CH};
 })();
 
 /* ---------- 縮放 16:9 ---------- */
@@ -740,8 +772,8 @@ function renderTab(){
     return;
   }
   if(step===2){
-    const gm=S.id==='3-2'&&tab>=2?`<button class="btn gm" type="button" data-game="${tab===2?'easy':'hard'}" style="float:right;margin:-4px 0 0 12px">🐍 小蛇速解挑戰</button>`:'';
-    P.innerHTML=head+`<p class="tip">${gm}每一步先想一想、自己填答案，答對才看到下一步。必做題做完才算完成這一關；加練題選做。想再練同一種題型，按「＋ 多練一題」。${gm?'步驟熟了，按右邊「小蛇速解挑戰」一頁 10 題，直接寫答案。':''}</p><div class="plist" id="plist">${probRows(S,L)}</div><div class="pager" id="pager"></div>`;
+    const gm=S.id==='3-2'&&tab>=2?`<button class="btn gm" type="button" data-game="${tab===2?'easy':'hard'}" style="float:right;margin:-4px 0 0 12px">⭐ 速解挑戰</button>`:'';
+    P.innerHTML=head+`<p class="tip">${gm}每一步先想一想、自己填答案，答對才看到下一步。必做題做完才算完成這一關；加練題選做。想再練同一種題型，按「＋ 多練一題」。${gm?'步驟熟了，按右邊「速解挑戰」一頁 10 題，直接寫答案。':''}</p><div class="plist" id="plist">${probRows(S,L)}</div><div class="pager" id="pager"></div>`;
     const box=$('#plist');box.style.height=(P.clientHeight-box.offsetTop-80)+'px';box.style.overflow='hidden';paginate(box,$('#pager'));
     return;
   }
@@ -1498,7 +1530,7 @@ const TRK=(()=>{
   function payload(){
     const done={};Object.keys(DONE).forEach(id=>{if(ITEMS[id])done[id]=1});
     const xb={};let xn=0;Object.entries(XTR).forEach(([id,x])=>{if(ITEMS[id]&&x.n>0){xb[id]=x.n;xn+=x.n}});
-    return {seat:+C.seat,where:{...W,nick:C.nick||'',x:{n:xn,b:xb},a:LG},done,doneN:Object.keys(done).length,total:Object.keys(ITEMS).length,ok:st.ok,wrong:st.wrong,reveal:st.reveal,wrongBy:st.by||{}};
+    const GM=game();return {seat:+C.seat,where:{...W,nick:C.nick||'',x:{n:xn,b:xb},a:LG,g:{n:GM.n,ts:GM.ts.slice(-400)}},done,doneN:Object.keys(done).length,total:Object.keys(ITEMS).length,ok:st.ok,wrong:st.wrong,reveal:st.reveal,wrongBy:st.by||{}};
   }
   async function push(){
     timer=null;if(!C)return;
@@ -1561,7 +1593,14 @@ const TRK=(()=>{
     while(n>LG_ALL){let ok=null,ot=1e12;for(const k in LG){const t=+(LG[k][0]||'').split('|')[3];if(LG[k].length&&t<ot){ot=t;ok=k}}if(!ok)break;LG[ok].shift();if(!LG[ok].length)delete LG[ok];n--}
     try{localStorage.setItem('eq7-log',JSON.stringify(LG))}catch(_){}soon();
   }
-  return {where,log,step(ok,ans){if(ok)st.ok++;else{st.wrong++;const id=P&&P.it&&P.it.id;if(id){st.by=st.by||{};st.by[id]=(st.by[id]||0)+1}}log(ok?1:0,ans);saveSt();soon()},reveal(){log('v','');st.reveal++;saveSt();soon()},done(){soon(300)},_state:()=>({C,W,st,state})};
+  // 速解挑戰：答對的時間（秒），依班級分開存；老師看板用 t0 之後的筆數算全班挑戰
+  const gKey=()=>'eq7-game:'+(C?C.code+'-'+C.seat:'none');
+  function game(){try{return {n:0,ts:[],...JSON.parse(localStorage.getItem(gKey())||'{}')}}catch(_){return {n:0,ts:[]}}}
+  function gameOk(){const g=game();g.n++;g.ts.push(Math.round(Date.now()/1000));g.ts=g.ts.slice(-400);try{localStorage.setItem(gKey(),JSON.stringify(g))}catch(_){}soon(800)}
+  function watchClass(cb){if(!C){cb(null);return null}let un=null,dead=false;
+    core().then(({F,db})=>{if(dead)return;un=F.onSnapshot(F.doc(db,EQ_COL,C.code),d=>cb(d.exists()?d.data().ch||null:null),()=>cb(null))}).catch(()=>cb(null));
+    return ()=>{dead=true;un&&un()}}
+  return {game,gameOk,watchClass,cls:()=>C,where,log,step(ok,ans){if(ok)st.ok++;else{st.wrong++;const id=P&&P.it&&P.it.id;if(id){st.by=st.by||{};st.by[id]=(st.by[id]||0)+1}}log(ok?1:0,ans);saveSt();soon()},reveal(){log('v','');st.reveal++;saveSt();soon()},done(){soon(300)},_state:()=>({C,W,st,state})};
 })();
 
 setSrc(SRC);

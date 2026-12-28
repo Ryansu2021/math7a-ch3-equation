@@ -132,6 +132,27 @@ body.board #navcls{display:flex}
 .srow{display:grid;grid-template-columns:64px 1fr;gap:8px;border-top:1px dashed var(--line);padding:8px 0 4px}
 .srow .sn{font:700 22px/1 Arial,sans-serif;padding-top:4px}
 .srow .sn small{display:block;font:400 12px/1.4 "Noto Sans TC",sans-serif;color:var(--sub)}
+#chl{position:absolute;left:0;right:0;top:64px;bottom:0;background:var(--bg);display:none;z-index:5}
+#chl.on{display:block}
+#chl .chw{position:absolute;inset:0;padding:12px 24px;display:flex;flex-direction:column;gap:6px}
+#chl .chtop{display:flex;align-items:center;gap:12px}#chl h2{margin:0 auto 0 0;font-size:26px}
+#chl .chseg{display:flex;border:2px solid var(--pri);border-radius:12px;overflow:hidden}#chl .chseg button{border:0;background:#fff;color:var(--pri);font-family:inherit;font-size:17px;font-weight:700;padding:8px 16px;cursor:pointer}#chl .chseg button[aria-pressed="true"]{background:var(--pri);color:#fff}
+#chl .chmain.nolist{justify-content:center;gap:48px}#chl .chmain.nolist .chside{flex:none;width:340px;justify-content:center}#chl .chmain.nolist .chbig{flex-direction:column;align-items:flex-start;font-size:30px}#chl .chmain.nolist .chbig b{font-size:120px}#chl .chmain.nolist .chbig span{margin:0;font-size:30px}
+#chl .chopt{font-size:15px;font-weight:700;display:flex;align-items:center;gap:4px;cursor:pointer}#chl .chopt input{width:20px;height:20px}
+#chl .chgoal{font-size:17px;font-weight:700}#chl .chgoal input{width:84px;font-size:18px;padding:6px;border:2px solid var(--line);border-radius:8px;text-align:center}
+#chl .chnote{margin:0;font-size:15px;color:var(--sub)}
+#chl .chmain{flex:1;display:flex;gap:20px;min-height:0}
+#chl .chfig{height:100%;aspect-ratio:400/540;flex:none}#chl .chfig svg{height:100%;width:auto;display:block;border:2px solid var(--line);border-radius:18px;box-sizing:border-box}
+#chl .chside{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
+#chl .chbig{font-size:22px;color:var(--sub);display:flex;align-items:baseline;gap:8px}#chl .chbig b{font-size:56px;color:var(--acc);line-height:1}#chl .chbig span{margin-left:auto;font-size:22px;font-weight:700;color:var(--ink)}
+#chl .chrec{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:16px;align-items:center;min-height:28px}#chl .chrec>b{color:var(--sub)}
+#chl .chrec i,#chl .chr i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-2px;margin-right:4px;flex:none}
+#chl .chlist{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;align-content:start;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+#chl .chr{display:flex;align-items:center;gap:6px;font-size:15px;height:26px}#chl .chr.z{opacity:.55}
+#chl .chr .cs{width:26px;font-weight:700;text-align:right}#chl .chr .cn{width:64px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--sub)}
+#chl .chr .cb{flex:1;height:12px;background:#F1F5F9;border-radius:6px;overflow:hidden}#chl .chr .cb em{display:block;height:100%}
+#chl .chr b{width:30px;text-align:right}
+.gnw{animation:gpop .7s ease-out}@keyframes gpop{0%{opacity:0;transform:translateY(-14px)}100%{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -164,6 +185,7 @@ body.board #navcls{display:flex}
    <button class="btn ghost" id="csv" type="button">匯出 CSV</button>
    <button class="btn ghost" id="csv2" type="button">匯出作答明細</button>
    <button class="btn ghost" id="byq" type="button">依題目看全班</button>
+   <button class="btn ghost" id="chopen" type="button">⭐ 全班挑戰</button>
    <a class="btn ghost" id="prl" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;font-size:16px">小檢核作答</a>
    <span style="font-size:14px;color:var(--ink)">點學生圖卡＝看他每一題的作答</span>
    <span class="sp"></span>
@@ -173,6 +195,7 @@ body.board #navcls{display:flex}
  </section>
 
  
+ <div id="chl" role="dialog" aria-modal="true" aria-label="全班挑戰"></div>
  <section id="dt" aria-label="作答明細">
   <div class="dh"><button class="btn ghost" id="dt-x" type="button">‹ 回到全班圖卡</button><h2 id="dt-t"></h2>
    <span class="seg" role="group" aria-label="檢視方式"><button type="button" data-dm="s">依學生</button><button type="button" data-dm="q">依題目（全班）</button></span>
@@ -397,10 +420,10 @@ async function createClass(){
   $('#nmsg').textContent='建立失敗，請再按一次。';
 }
 function openBoard(code,name){
-  dtClose();CLS={code,name};$('#prl').href='https://ryansu2021.github.io/formative-check/practice-teacher.html'+(DEMO?'?demo=1':'?class='+encodeURIComponent(code));try{if(!DEMO)localStorage.setItem('eq7t-last',code)}catch(_){}fillSel();$('#title').textContent=`七上第三章｜${name||'班級'}（代碼 ${code}）`;show('v-board');if(!DEMO)LIST=[];render();
+  dtClose();CHL.reset();CLS={code,name};$('#prl').href='https://ryansu2021.github.io/formative-check/practice-teacher.html'+(DEMO?'?demo=1':'?class='+encodeURIComponent(code));try{if(!DEMO)localStorage.setItem('eq7t-last',code)}catch(_){}fillSel();$('#title').textContent=`七上第三章｜${name||'班級'}（代碼 ${code}）`;show('v-board');if(!DEMO)LIST=[];render();
   if(DEMO)return;
   const {F,db}=FB;unsub&&unsub();
-  unsub=F.onSnapshot(F.collection(db,COL,code,'students'),snap=>{LIST=snap.docs.map(d=>{const x=d.data();return {...x,seat:+d.id,lastMs:x.last?.toMillis?.()||0}});render();dtRender()},
+  unsub=F.onSnapshot(F.collection(db,COL,code,'students'),snap=>{LIST=snap.docs.map(d=>{const x=d.data();return {...x,seat:+d.id,lastMs:x.last?.toMillis?.()||0}});render();dtRender();CHL.update()},
     e=>{$('#cards').innerHTML=`<div class="empty err">讀不到學生資料：${esc(e.code||e.message)}</div>`});
 }
 function csv(){
@@ -425,7 +448,7 @@ document.addEventListener('click',async e=>{
   if(b.id==='cnew')return createClass();
   if(b.dataset.open){const r=JSON.parse($('#clist').dataset.rows||'[]').find(c=>c.code===b.dataset.open);return openBoard(b.dataset.open,r?.name)}
   if(b.dataset.tog){const r=JSON.parse($('#clist').dataset.rows||'[]').find(c=>c.code===b.dataset.tog);const {F,db}=FB;await F.updateDoc(F.doc(db,COL,b.dataset.tog),{active:r?.active===false});return listClasses()}
-  if(b.id==='back'){dtClose();unsub&&unsub();unsub=null;$('#title').textContent='七上第三章｜老師進度看板';show('v-list');if(!DEMO)listClasses().catch(e=>{$('#clist').innerHTML=`<p class="err">讀不到班級：${esc(e.code||e.message)}</p>`});return}
+  if(b.id==='back'){dtClose();CHL.reset();unsub&&unsub();unsub=null;$('#title').textContent='七上第三章｜老師進度看板';show('v-list');if(!DEMO)listClasses().catch(e=>{$('#clist').innerHTML=`<p class="err">讀不到班級：${esc(e.code||e.message)}</p>`});return}
   if(b.id==='shareb'){$('#sh-code').textContent=CLS.code;$('#sh-url').textContent=UNIT_URL+'?c='+CLS.code;$('#share').classList.add('on');return}
   if(b.id==='sh-close')return $('#share').classList.remove('on');
   if(b.id==='csv')return csv();
@@ -438,6 +461,88 @@ document.addEventListener('click',async e=>{
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('#share').classList.remove('on');if(DT.on)dtClose()}
   if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.card[data-seat]')){e.preventDefault();dtOpen(+e.target.dataset.seat,'s')}});
 
+/* ---------- 全班挑戰的圖形（學生端與老師看板共用）：平衡塔／火箭／魔豆，每答對一題長一格 ---------- */
+const GFIG=(()=>{
+  const TH={tower:{n:'平衡塔',goal:'🚩',top:'塔頂插旗'},rocket:{n:'火箭',goal:'🌕',top:'飛到月球'},bean:{n:'魔豆',goal:'🏰',top:'長到天空城堡'}};
+  const col=s=>s?`hsl(${Math.round((s*137.508)%360)} ${[72,60,80][s%3]}% ${[44,34,54][Math.floor(s/3)%3]}%)`:'#1D4ED8';  // 座號顏色：色相用黃金角分散，再錯開深淺
+  const VW=400,VH=540,TOP=70,BOT=468;
+  function layout(goal){const g=Math.max(1,goal);let cols=g<=12?1:g<=40?4:g<=100?8:g<=240?12:g<=480?16:24;const rows=Math.ceil(g/cols);return {cols,rows}}
+  // units: [{s:座號, me:是不是自己}]，依答對先後排；goal：目標格數；newest：最後幾格要閃
+  function svg(th,units,goal,o={}){
+    th=TH[th]?th:'tower';const n=units.length,{cols,rows}=layout(goal),H=BOT-TOP,ch=H/rows;
+    const W=th==='rocket'?Math.min(150,cols*26):th==='bean'?Math.min(240,cols*30):Math.min(230,cols*34),cw=cols===1?(th==='rocket'?60:th==='bean'?54:110):W/cols;
+    const x0=VW/2-cw*cols/2,full=n>=goal,hTop=BOT-Math.ceil(Math.min(n,goal)/cols)*ch;
+    let s=`<svg viewBox="0 0 ${VW} ${VH}" class="gfig" role="img" aria-label="${TH[th].n}：已完成 ${n} 格，目標 ${goal} 格">`;
+    if(th==='rocket'){s+=`<defs><linearGradient id="gsky" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#DBEAFE"/><stop offset=".55" stop-color="#6366F1"/><stop offset="1" stop-color="#1E1B4B"/></linearGradient></defs><rect x="0" y="0" width="${VW}" height="${VH}" rx="18" fill="url(#gsky)"/>`;
+      for(let i=0;i<26;i++){const x=(i*97)%VW,y=(i*53)%260+8;s+=`<circle cx="${x}" cy="${y}" r="${i%3?1.3:2}" fill="#fff" opacity=".8"/>`}}
+    else if(th==='bean')s+=`<rect x="0" y="0" width="${VW}" height="${VH}" rx="18" fill="#F0F9FF"/><ellipse cx="90" cy="120" rx="60" ry="18" fill="#fff"/><ellipse cx="320" cy="200" rx="54" ry="16" fill="#fff"/>`;
+    else s+=`<rect x="0" y="0" width="${VW}" height="${VH}" rx="18" fill="#fff"/>`;
+    // 目標線與終點
+    s+=`<line x1="30" y1="${TOP}" x2="${VW-30}" y2="${TOP}" stroke="${th==='rocket'?'#FDE68A':'#C2410C'}" stroke-width="2.5" stroke-dasharray="8 7"/><text x="${VW/2}" y="${TOP-14}" text-anchor="middle" font-size="40">${TH[th].goal}</text>`;
+    // 底座
+    if(th==='tower')s+=`<polygon points="${VW/2-34},${VH-20} ${VW/2+34},${VH-20} ${VW/2},${BOT+16}" fill="#475569"/><rect x="${Math.min(x0,VW/2-130)-14}" y="${BOT+4}" width="${Math.max(cw*cols,260)+28}" height="12" rx="6" fill="#334155"/>`;
+    else if(th==='rocket')s+=`<rect x="${VW/2-110}" y="${BOT+8}" width="220" height="14" rx="5" fill="#64748B"/><rect x="0" y="${BOT+22}" width="${VW}" height="${VH-BOT-22}" fill="#86EFAC" opacity=".7"/>`;
+    else s+=`<rect x="0" y="${BOT+6}" width="${VW}" height="${VH-BOT-6}" fill="#A16207" opacity=".55"/><path d="M${VW/2} ${BOT+6} L${VW/2} ${Math.min(BOT,hTop+ch/2)}" stroke="#15803D" stroke-width="${cols===1?8:12}" stroke-linecap="round"/>`;
+    const nw=o.newest||0;
+    for(let i=0;i<Math.min(n,goal*1.5|0);i++){const u=units[i],r=Math.floor(i/cols),c=i%cols,y=BOT-(r+1)*ch,ov=i>=goal;
+      if(y<TOP-ch*.2-(ov?999:0)&&!ov)continue;
+      const x=cols===1?VW/2-cw/2+(th==='bean'?(i%2?28:-28):0):x0+c*cw,cl=col(u.s),me=u.me?` stroke="#111827" stroke-width="3"`:` stroke="#fff" stroke-width="1.5"`,an=i>=n-nw?' class="gnw"':'',yy=ov?TOP-6-(Math.floor((i-goal)/cols)+1)*ch:y;
+      if(th==='tower')s+=`<rect${an} x="${x+1}" y="${yy+1}" width="${cw-2}" height="${ch-2}" rx="${Math.min(4,ch/4)}" fill="${cl}"${me}/>`;
+      else if(th==='rocket')s+=`<rect${an} x="${x+2}" y="${yy+1}" width="${cw-4}" height="${ch-2}" rx="${Math.min(ch,cw)/2.4}" fill="${cl}"${me}/>`;
+      else s+=`<ellipse${an} cx="${x+cw/2}" cy="${yy+ch/2}" rx="${cw/2-1}" ry="${Math.max(2,ch/2-1)}" fill="${cl}"${me} transform="rotate(${cols===1?(i%2?-20:20):0} ${x+cw/2} ${yy+ch/2})"/>`;
+      if(cols<=4&&ch>=22&&u.s)s+=`<text x="${x+cw/2}" y="${yy+ch/2+6}" text-anchor="middle" font-size="${Math.min(17,ch*.5)}" font-weight="700" fill="#fff" pointer-events="none">${u.s}</text>`}
+    if(th==='rocket'){const ry=Math.max(TOP-10,Math.min(n,goal)?hTop:BOT)-4;s+=`<g transform="translate(${VW/2} ${ry})"><path d="M0 -70 C22 -46 22 -16 18 0 L-18 0 C-22 -16 -22 -46 0 -70Z" fill="#F8FAFC" stroke="#1E293B" stroke-width="3"/><circle cx="0" cy="-38" r="8" fill="#38BDF8" stroke="#1E293B" stroke-width="2.5"/><path d="M-18 -14 L-32 4 L-16 2Z M18 -14 L32 4 L16 2Z" fill="#EF4444" stroke="#1E293B" stroke-width="2"/></g>`}
+    if(full)s+=`<g class="gnw"><rect x="${VW/2-130}" y="${VH-66}" width="260" height="64" rx="14" fill="#15803D"/><text x="${VW/2}" y="${VH-23}" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">🎉 ${TH[th].top}！</text></g>`;
+    return s+'</svg>'}
+  return {svg,col,TH,layout};
+})();
+/* ---------- 全班挑戰（投影用）：學生速解挑戰答對一題長一格，顏色依座號 ---------- */
+const CHL=(()=>{
+  let on=false,cfg=null,last='',wt=null,prevN=0,demoT=null;
+  const now=()=>Math.round(Date.now()/1000);
+  function events(){if(!cfg)return [];const ev=[];for(const s of LIST){for(const t of (s.where?.g?.ts||[]))if(t>=cfg.t0)ev.push([t,s.seat])}ev.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);return ev}
+  function stats(){const ev=events(),by={};ev.forEach(([,s])=>by[s]=(by[s]||0)+1);return {seq:ev.map(e=>e[1]).slice(0,3000),by,tot:ev.length,recent:ev.slice(-6).reverse()}}
+  function save(extra){if(DEMO||!CLS)return;const st=stats(),ch={...cfg,seq:st.seq,by:st.by,tot:st.tot,upd:now(),...extra},k=JSON.stringify([ch.on,ch.th,ch.goal,ch.t0,ch.tot]);if(k===last&&!extra)return;last=k;
+    const {F,db}=FB;F.updateDoc(F.doc(db,COL,CLS.code),{ch}).catch(e=>{$('#chmsg').textContent='存不進班級資料：'+(e.code||e.message)})}
+  function soonSave(){clearTimeout(wt);wt=setTimeout(()=>save(),2500)}
+  async function load(){cfg=null;if(DEMO||!CLS)return;try{const {F,db}=FB,d=await F.getDoc(F.doc(db,COL,CLS.code));const c=d.data()?.ch;if(c)cfg={on:!!c.on,th:c.th||'tower',goal:c.goal||100,t0:c.t0||now(),list:c.list!==false}}catch(_){}}
+  async function open(){on=true;$('#chl').classList.add('on');if(!cfg)await load();if(!cfg)cfg={on:false,th:'tower',goal:Math.max(10,Math.round(LIST.length*10/10)*10||300),t0:now()};prevN=stats().tot;draw()}
+  function close(){on=false;$('#chl').classList.remove('on');clearInterval(demoT);demoT=null}
+  function update(){if(!cfg)return;if(cfg.on)soonSave();if(on)drawBody()}
+  function draw(){const st=stats(),nw=Math.max(0,Math.min(8,st.tot-prevN));prevN=st.tot;const th=cfg.th,full=st.tot>=cfg.goal;
+    const nm=s=>{const x=LIST.find(v=>v.seat===s);return x?.where?.nick||''};
+    const rows=[...LIST].sort((a,b)=>a.seat-b.seat).map(s=>({s:s.seat,n:st.by[s.seat]||0,nk:nm(s.seat)}));
+    const mx=Math.max(1,...rows.map(r=>r.n));
+    $('#chl').innerHTML=`<div class="chw"><div class="chtop"><h2>全班挑戰</h2>
+      <span class="chseg" role="group" aria-label="圖形">${Object.entries(GFIG.TH).map(([k,v])=>`<button type="button" data-cth="${k}" aria-pressed="${th===k}">${v.n}</button>`).join('')}</span>
+      <label class="chopt"><input type="checkbox" id="chlist" ${cfg.list!==false?'checked':''}> 列出每人顏色與貢獻</label>
+      <label class="chgoal">全班目標 <input id="chgoal" type="number" min="5" max="3000" step="5" value="${cfg.goal}"> 題</label>
+      ${cfg.on?`<button class="btn" type="button" id="chstop">結束挑戰</button>`:`<button class="btn" type="button" id="chgo">開始新挑戰</button>`}
+      <button class="btn ghost" type="button" id="chx">關閉 ×</button></div>
+      <p class="chnote" id="chmsg">${cfg.on?`挑戰進行中（${new Date(cfg.t0*1000).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})} 開始）。學生在 3-2 第 2、3 關 ② 按「⭐ 速解挑戰」，每答對一題，就用他的顏色長一格。這個畫面開著，學生那邊才會看到全班的進度。`:'選好圖形和全班目標題數，按「開始新挑戰」。之前答對的不算，從按下去的那一刻開始累積。'}</p>
+      <div class="chmain${cfg.list===false?' nolist':''}" id="chbody">${body(st,nw)}</div></div>`}
+  function body(st,nw){const th=cfg.th,full=st.tot>=cfg.goal;
+    const nm=s=>{const x=LIST.find(v=>v.seat===s);return x?.where?.nick||''};
+    const rows=[...LIST].sort((a,b)=>a.seat-b.seat).map(s=>({s:s.seat,n:st.by[s.seat]||0,nk:nm(s.seat)}));
+    const mx=Math.max(1,...rows.map(r=>r.n));
+    return `<div class="chfig">${GFIG.svg(th,st.seq.map(s=>({s})),cfg.goal,{newest:nw})}</div>
+       <div class="chside"><div class="chbig"><b>${st.tot}</b>／${cfg.goal} 題<span>${full?'🎉 達成！':`還差 ${cfg.goal-st.tot} 題`}</span></div>
+        ${cfg.list===false?'':`<div class="chrec"><b>最新</b>${st.recent.length?st.recent.map(([t,s])=>`<span><i style="background:${GFIG.col(s)}"></i>${s} 號 ${esc(nm(s))} +1</span>`).join(''):'<span>還沒有人答對</span>'}</div>
+        <div class="chlist" aria-label="每位學生的貢獻">${rows.map(r=>`<div class="chr${r.n?'':' z'}"><i style="background:${GFIG.col(r.s)}"></i><span class="cs">${r.s}</span><span class="cn">${esc(r.nk)}</span><span class="cb"><em style="width:${r.n/mx*100}%;background:${GFIG.col(r.s)}"></em></span><b>${r.n}</b></div>`).join('')||'<p>還沒有學生加入</p>'}</div>`}</div>`}
+  function drawBody(){const st=stats(),nw=Math.max(0,Math.min(8,st.tot-prevN));prevN=st.tot;const el=document.getElementById('chbody');if(el){el.classList.toggle('nolist',cfg.list===false);el.innerHTML=body(st,nw)}else draw()}
+  document.addEventListener('click',e=>{const b=e.target.closest('#chl button, #chopen');if(!b)return;
+    if(b.id==='chopen')return open();
+    if(b.id==='chx')return close();
+    if(b.dataset.cth){cfg.th=b.dataset.cth;save({});return draw()}
+    if(b.id==='chgo'){const g=Math.max(5,Math.min(3000,+$('#chgoal').value||100));cfg={on:true,th:cfg.th,goal:g,t0:now(),list:cfg.list};last='';prevN=0;save({});if(DEMO)demo();return draw()}
+    if(b.id==='chstop'){cfg.on=false;save({});clearInterval(demoT);return draw()}});
+  document.addEventListener('change',e=>{if(e.target.id==='chlist'){cfg.list=e.target.checked;save({});return drawBody()}if(e.target.id==='chgoal'){cfg.goal=Math.max(5,Math.min(3000,+e.target.value||100));save({});drawBody()}});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&on)close()});
+  // 示範：每 1.2 秒有學生答對一題
+  function demo(){clearInterval(demoT);let k=0;demoT=setInterval(()=>{if(!on||!cfg.on)return;const s=LIST[(k*7+Math.floor(Math.random()*5))%LIST.length];k++;s.where=s.where||{};s.where.g=s.where.g||{n:0,ts:[]};s.where.g.ts.push(now()+k);s.where.g.n++;drawBody()},1200)}
+  return {open,close,update,reset:()=>{cfg=null;last='';close()},_cfg:()=>cfg,_stats:stats};
+})();
+window.CHL=CHL;
 /* ---------- 啟動 ---------- */
 if(DEMO){
   // 示範資料：一班 30 人，用來看版面
