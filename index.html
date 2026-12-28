@@ -1555,6 +1555,7 @@ const TRK=(()=>{
     const cs=await F.getDoc(F.doc(db,EQ_COL,code));
     if(!cs.exists())throw new Error('找不到這個班級代碼，請再確認一次。');
     if(cs.data().active===false)throw new Error('這個班級已經關閉，請問老師。');
+    if(cs.data().size&&+seat>cs.data().size)throw new Error(`這一班的座號是 1～${cs.data().size}，請再看一次座號。`);
     const ref=F.doc(db,EQ_COL,code,'students',String(seat));
     try{const ss=await F.getDoc(ref);if(ss.exists()&&ss.data().uid!==uid)throw 0}catch(e){throw new Error('這個座號已經有人用了。坐錯號碼就改一下；是自己換了平板，請老師在看板上「重設座號」。')}
     if(!C||C.code!==code||+C.seat!==+seat){st={ok:0,wrong:0,reveal:0};saveSt()}
@@ -1577,7 +1578,7 @@ const TRK=(()=>{
       <div class="acts" style="justify-content:flex-start">${C?'<button class="btn ghost" type="button" id="j-leave">離開班級</button>':''}<button class="btn" type="submit" id="j-go">加入</button></div></form>`;
     if(lock){const un=m=>{if(!$('#j-cls'))return;$('#j-cls').remove();$('#j-cl').hidden=false;$('#j-msg').textContent=m||'';$('#j-code').focus()},el=$('#j-cn');
       $('#j-un').addEventListener('click',()=>un());
-      core().then(({F,db})=>F.getDoc(F.doc(db,EQ_COL,uc))).then(s=>{if(!el.isConnected)return;if(!s.exists())un('找不到這個班級代碼，請再確認一次。');else if(s.data().active===false)un('這個班級已經關閉，請問老師。');else if(s.data().name)el.textContent=s.data().name}).catch(()=>{})}
+      core().then(({F,db})=>F.getDoc(F.doc(db,EQ_COL,uc))).then(s=>{if(!el.isConnected)return;if(!s.exists())un('找不到這個班級代碼，請再確認一次。');else if(s.data().active===false)un('這個班級已經關閉，請問老師。');else{if(s.data().name)el.textContent=s.data().name;if(s.data().size)$('#j-seat').placeholder='1～'+s.data().size}}).catch(()=>{})}
     $('#joinf').addEventListener('submit',async e=>{e.preventDefault();
       const code=$('#j-code').value.trim().toUpperCase(),seat=$('#j-seat').value.trim(),nick=$('#j-nick').value.replace(/\s+/g,' ').trim();
       if(!/^[A-Z0-9]{4,8}$/.test(code))return $('#j-msg').textContent='代碼是 4～8 個英文字母或數字。';
