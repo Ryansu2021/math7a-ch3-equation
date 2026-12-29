@@ -174,7 +174,7 @@ body.board #navcls{display:flex}
  </div></section>
  <section class="view" id="v-login"><div class="panel">
   <h2 style="margin-top:0">老師登入</h2>
-  <p>用 Google 帳號登入後，建立班級代碼給學生。學生在單元入口按「加入班級」、輸入代碼和座號，你就能在這裡即時看到每位學生練習到哪一節、哪一關。</p>
+  <p>用 Google 帳號登入後，建立班級代碼給學生。學生在單元入口按「登入」、輸入代碼和座號，你就能在這裡即時看到每位學生練習到哪一節、哪一關。</p>
   <button class="btn" id="login" type="button">以 Google 帳號登入</button>
   <p class="note" id="lmsg" role="alert"></p>
  </div></section>
@@ -270,6 +270,8 @@ function sha256(str){const b=new TextEncoder().encode(str),K=[],H=[1779033703,31
 const GATE_MS=30*60*1000; /* 輸入密碼後 30 分鐘內（有操作就延長）不用重輸；按「鎖上」立即失效 */
 function gateOK(){try{const g=JSON.parse(sessionStorage.getItem('eq7-gate')||'null');return !!g&&g.h===GATE_HASH&&Date.now()-g.t<GATE_MS}catch(e){return false}}
 function gateTouch(){try{if(gateOK())sessionStorage.setItem('eq7-gate',JSON.stringify({h:GATE_HASH,t:Date.now()}))}catch(_){}}
+/* 2026-12-29 併進老師後台（formative-check/teacher.html）：「小檢核作答」改成切到後台的另一個分頁 */
+document.addEventListener('click',e=>{const a=e.target.closest('#prl');if(!a||window.parent===window||DEMO)return;e.preventDefault();window.parent.postMessage({tb:'prac',class:CLS&&CLS.code},location.origin)});
 function gateLock(){try{sessionStorage.removeItem('eq7-gate')}catch(_){}location.reload()}
 document.addEventListener('pointerdown',gateTouch,true);
 document.addEventListener('submit',e=>{if(e.target.id!=='gatef')return;e.preventDefault();
