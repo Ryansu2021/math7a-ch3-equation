@@ -411,7 +411,8 @@ const EQG=(()=>{
   const LV={easy:['a','a','a','b','b','b','b','b','b','b'],mid:['b','b','c','c','c','c','c','c','c','c'],hard:['d','d','e','e','f','f','g','g','h','h']};
   const NAME={easy:'簡單',mid:'中等',hard:'困難'},SUB={easy:'ax＝b、ax＋b＝c',mid:'兩邊都有 x',hard:'括號與分數'};
   function one(t){for(let i=0;i<500;i++){const r=T[t]();if(r){r.t=t;r.q=M(r.q);return r}}throw Error('gen '+t)}
-  function page(lv){const seen=new Set(),out=[];for(const t of LV[lv]){let r;do{r=one(t)}while(seen.has(r.q));seen.add(r.q);out.push(r)}return out}
+  // 同一頁 10 題的題目和答案都不重複（Ryan 2026-12-29）
+  function page(lv){const seen=new Set(),out=[];for(const t of LV[lv]){let r,k;do{r=one(t);k='='+r.p+'/'+r.d}while(seen.has(r.q)||seen.has(k));seen.add(r.q).add(k);out.push(r)}return out}
   // 學生答案：可寫 3、−3、3/4、−3/4、x=3、0.5
   function parse(s){s=String(s).replace(/\s/g,'').replace(/[−－–]/g,'-').replace(/[／÷]/g,'/').replace(/^x[=＝]/i,'');
     let neg=1;while(s.startsWith('-')){neg=-neg;s=s.slice(1)}
