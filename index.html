@@ -276,6 +276,17 @@ details.allrem{margin-top:10px}details.allrem summary{cursor:pointer;color:var(-
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #game{position:absolute;inset:0;background:var(--bg);display:none;z-index:8}
 #game.on{display:block}
+/* 從「國中數學練習」直接開（?game=）：整個視窗都是挑戰，不套 16:9 縮放，手機也能用 */
+body.gonly #stage{display:none}body.gonly{background:var(--bg)}body.gonly #game{position:fixed;overflow:auto}
+body.gonly #game .gw2{position:static;box-sizing:border-box;min-height:100%;max-width:1400px;margin:0 auto}
+body.gonly #game .gside{width:clamp(270px,31vw,400px)}body.gonly #game .gfig{max-height:min(440px,54vh)}
+body.gonly #game .gwho{font-size:15px;font-weight:700;color:var(--sub)}
+body.gonly #game [data-gx]{order:-1}
+@media (max-width:1100px){body.gonly #game .gtop{flex-wrap:wrap}body.gonly #game .gsub{display:none}body.gonly #game .gtop h2{font-size:22px}body.gonly #game .gtop .btn{padding:8px 12px;font-size:16px}body.gonly #game .geq{min-width:0;flex:1}}
+@media (max-width:900px) and (orientation:portrait),(max-width:680px){body.gonly #game .gw2{padding:10px 12px}body.gonly #game .gtop{gap:8px}body.gonly #game .gtop h2{font-size:20px}body.gonly #game .gwho{order:4;flex:1 0 100%;margin-top:-4px}body.gonly #game .glv{order:5;flex:1 0 100%}body.gonly #game .glv button{flex:1;padding:6px 4px}
+ body.gonly #game .gmain{flex-direction:column;gap:8px}body.gonly #game .gside{width:auto;order:-1;position:sticky;top:0;z-index:2;background:var(--bg);padding-bottom:6px;gap:5px}body.gonly #game .gfig{max-height:24vh}
+ body.gonly #game .glist{flex:none;padding:8px 10px}body.gonly #game .gq{flex-wrap:wrap;padding:6px 0;gap:6px 8px}body.gonly #game .geq{flex:1 0 calc(100% - 40px);font-size:20px}body.gonly #game .gin{margin-left:38px}body.gonly #game .gin input{width:80px}body.gonly #game .gsc b{font-size:24px}body.gonly #game .gmsg,body.gonly #game .gend{font-size:15px;padding:7px 10px}}
+#home .tohome{display:inline-block;margin-right:12px;background:var(--pri);color:#fff;border-radius:999px;padding:8px 18px;font-weight:700;font-size:16px;text-decoration:none}#home .tohome[hidden]{display:none}
 #game .gw2{position:absolute;inset:0;padding:16px 26px;display:flex;flex-direction:column;gap:10px}
 #game .gtop{display:flex;align-items:center;gap:12px}
 #game .gtop h2{margin:0;font-size:26px;margin-right:auto}
@@ -326,7 +337,7 @@ details.allrem{margin-top:10px}details.allrem summary{cursor:pointer;color:var(-
 
 <section id="home" class="view on" aria-label="首頁">
  <header>
-  <span class="kicker">七年級數學　／　第三章</span>
+  <a class="tohome" data-home hidden>‹ 國中數學練習</a><span class="kicker">七年級數學　／　第三章</span>
   <h1>一元一次方程式</h1>
   <p class="lead">從章首開始，三個小節各分三關，最後到章末統整。</p>
  </header>
@@ -341,7 +352,7 @@ details.allrem{margin-top:10px}details.allrem summary{cursor:pointer;color:var(-
 </section>
 
 <section id="sec" class="view" aria-label="小節">
- <div class="bar"><button class="btn ghost" id="back" type="button">‹ 回首頁</button><h1 id="sectitle"></h1>
+ <div class="bar"><button class="btn ghost" id="back" type="button">‹ 第三章</button><h1 id="sectitle"></h1>
   <nav id="jump" aria-label="切換小節"></nav>
   <span class="src" role="group" aria-label="影片來源">影片來源
    <button type="button" data-src="local">本機</button><button type="button" data-src="online">線上</button></span></div>
@@ -371,6 +382,7 @@ const D=JSON.parse(document.getElementById('data').textContent);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // 速解挑戰：出題程式（原創；答案控制在整數或簡單分數，排除無解／無限多解）
+const HOME_URL='https://ryansu2021.github.io/formative-check/';
 const EQG=(()=>{
   const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
   const nz=(a,b)=>{let v;do{v=R(a,b)}while(v===0);return v};
@@ -448,11 +460,12 @@ const GFIG=(()=>{
 /* ---------- 速解挑戰：一頁 10 題，答對一題圖形長一格；有全班挑戰時大家一起蓋 ---------- */
 const SNK=(()=>{
   let S=null,CH=null,unw=null,nw=0;
+  const ONLY=()=>document.body.classList.contains('gonly'),who=()=>{const c=TRK.cls();return c?`${esc(c.name||c.code)}　${esc(c.seat)} 號　${esc(c.nick||'')}`:'自由練習，不會傳給老師'};
   let TH=localStorage.getItem('eq7-gth')||'tower';
   const fracHtml=q=>esc(q).replace(/\(([^()]*)\)\/(\d+)/g,'<span class="gfr"><span>$1</span><span>$2</span></span>').replace(/(^|[=＋+−\-])x\/(\d+)/g,'$1<span class="gfr"><span>x</span><span>$2</span></span>').replace(/x/g,'<i>x</i>');
   function start(lv){S={lv,qs:EQG.page(lv).map(r=>({...r,st:'',tries:0,msg:''})),ok:0};nw=0;render()}
   function open(lv){$('#game').classList.add('on');start(lv||S?.lv||'easy');unw=TRK.watchClass(ch=>{CH=ch&&ch.on?ch:null;nw=0;render(true)})}
-  function close(){$('#game').classList.remove('on');unw&&unw();unw=null}
+  function close(){if(ONLY()){location.href=HOME_URL;return}$('#game').classList.remove('on');unw&&unw();unw=null}
   function side(){
     const me=TRK.cls(),G=TRK.game();
     if(CH&&me){const seq=(CH.seq||[]).slice(),mine=G.ts.filter(t=>t>=CH.t0).length,pend=Math.max(0,mine-((CH.by||{})[me.seat]||0));
@@ -465,8 +478,8 @@ const SNK=(()=>{
       <div class="gsc"><b>${S.ok}</b>／10 題<span>${me?'老師開「全班挑戰」後，大家答對的會蓋在同一座':'登入班級後，可以和全班一起蓋'}</span></div>`}
   function render(keepFocus){
     const done=S.qs.filter(q=>q.st).length,ok=S.ok,fe=document.activeElement,fi=fe&&fe.dataset?fe.dataset.gi:undefined;
-    $('#game').innerHTML=`<div class="gw2"><div class="gtop"><h2>速解挑戰・答對一題長一格</h2><span class="glv" role="group" aria-label="難度">${['easy','mid','hard'].map(l=>`<button type="button" data-glvl="${l}" aria-pressed="${S.lv===l}">${EQG.NAME[l]}<small>${EQG.SUB[l]}</small></button>`).join('')}</span><button class="btn ghost" type="button" data-gnew="1">換一頁題目</button><button class="btn ghost" type="button" data-gx="1">關閉 ×</button></div>
-     <div class="gmain"><div class="glist"><p class="gtip">填 x 的值（可寫 3、−3、3/4），按 Enter。<b>答對一題，右邊就長一格。</b>錯兩次可看答案，但不會長格子。</p>
+    $('#game').innerHTML=`<div class="gw2"><div class="gtop"><h2>速解挑戰<span class="gsub">・答對一題長一格</span></h2>${ONLY()?`<span class="gwho">${who()}</span>`:''}<span class="glv" role="group" aria-label="難度">${['easy','mid','hard'].map(l=>`<button type="button" data-glvl="${l}" aria-pressed="${S.lv===l}">${EQG.NAME[l]}<small>${EQG.SUB[l]}</small></button>`).join('')}</span><button class="btn ghost" type="button" data-gnew="1">換一頁題目</button><button class="btn ghost" type="button" data-gx="1">${ONLY()?'‹ 回首頁':'關閉 ×'}</button></div>
+     <div class="gmain"><div class="glist"><p class="gtip">填 x 的值（可寫 3、−3、3/4），按 Enter。<b>答對一題，圖形就長一格。</b>錯兩次可看答案，但不會長格子。</p>
       <ol>${S.qs.map((q,i)=>`<li class="gq ${q.st}${q.msg&&!q.st?' bad':''}" id="gq${i}"><span class="gn">${i+1}</span><span class="geq">${fracHtml(q.q)}</span><span class="gin"><i>x</i>＝<input type="text" inputmode="text" autocomplete="off" spellcheck="false" data-gi="${i}" aria-label="第 ${i+1} 題 x 等於" value="${esc(q.val||'')}" ${q.st?'disabled':''}></span>${q.st==='ok'?'<span class="gres ok">✓ 答對</span>':q.st==='rev'?`<span class="gres rv">答案 ${EQG.ansText(q.p,q.d)}</span>`:`<button class="btn" type="button" data-gc="${i}">對答案</button>${q.tries>=2?`<button class="btn ghost" type="button" data-grev="${i}">看答案</button>`:''}`}</li>`).join('')}</ol></div>
       <div class="gside">${side()}${(()=>{const i=S.qs.findIndex(q=>q.msg&&!q.st);return i<0?'':`<div class="gmsg" role="status"><b>第 ${i+1} 題</b>　${S.qs[i].msg}</div>`})()}${done===10?`<div class="gend">${ok===10?'🎉 這一頁全對！':`這頁答對 ${ok} 題，再挑戰一頁吧！`}<button class="btn" type="button" data-gnew="1">再來一頁</button></div>`:''}</div></div></div>`;
     let f=keepFocus&&fi!==undefined?$(`#game [data-gi="${fi}"]:not([disabled])`):null;f=f||$('#game input:not([disabled])');if(f)setTimeout(()=>f.focus({preventScroll:true}),20)}
@@ -485,7 +498,7 @@ const SNK=(()=>{
     if(b.dataset.gth){TH=b.dataset.gth;localStorage.setItem('eq7-gth',TH);nw=0;return render()}
     if(b.dataset.gc)return check(+b.dataset.gc);
     if(b.dataset.grev){const q=S.qs[+b.dataset.grev];q.st='rev';q.msg='';render()}});
-  document.addEventListener('keydown',e=>{if(!$('#game').classList.contains('on'))return;if(e.key==='Escape')return close();
+  document.addEventListener('keydown',e=>{if(!$('#game').classList.contains('on'))return;if(e.key==='Escape')return ONLY()?0:close();
     if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.gi!==undefined){e.preventDefault();check(+e.target.dataset.gi)}});
   document.addEventListener('click',e=>{const b=e.target.closest('[data-game]');if(b)open(b.dataset.game)});
   return {open,close,start,state:()=>S,_ch:()=>CH};
@@ -1659,6 +1672,9 @@ const TRK=(()=>{
 })();
 
 setSrc(SRC);
+// 「國中數學練習」首頁：這一頁單獨開的時候才放「回去」的按鈕；?game=easy|mid|hard 直接開速解挑戰
+if(window.top===window)document.querySelectorAll('[data-home]').forEach(a=>{a.href=HOME_URL;a.hidden=false});
+{const g=new URLSearchParams(location.search).get('game');if(/^(easy|mid|hard)$/.test(g||'')){document.body.classList.add('gonly');document.body.append($('#game'));document.title='速解挑戰｜一元一次方程式';SNK.open(g)}}
 const h=decodeURIComponent(location.hash.slice(1));const si=D.sections.findIndex(S=>S.id===h);if(si>=0)openSec(si);else if(h==='opening'||h==='closing')openSpecial(h);
 </script>
 </body>
