@@ -352,6 +352,7 @@ body.gonly #dlg{position:fixed}body.gonly #dlg .win{max-width:760px;margin:0 aut
 .ckb{display:flex;align-items:center;gap:24px;border:2px solid var(--pri);background:#EFF6FF;border-radius:16px;padding:22px 26px;margin-top:8px}.ckb>div{flex:1}.ckb h3{margin:0 0 4px;font-size:26px}.ckb p{margin:0;font-size:19px;line-height:1.6;color:var(--ink)}.ckb .btn{font-size:24px;min-height:68px;padding:0 30px}
 .ckr{display:flex;align-items:center;gap:16px;margin-top:16px;font-size:20px;flex-wrap:wrap}.ckr b{font-size:24px}
 .nxb{display:flex;align-items:center;gap:14px;background:var(--okbg);border:2px solid #6EE7B7;border-radius:12px;padding:8px 14px;margin:0 0 8px;font-size:18px;font-weight:700;color:#065F46}.nxb .btn{margin-left:auto}
+.mp{display:flex;align-items:center;gap:18px;margin-top:14px;border:2px solid #7CC7A4;background:#EAF7F0;border-radius:14px;padding:12px 18px}.mp>div:first-child{flex:1;min-width:0}.mp h3{margin:0 0 2px;font-size:21px;color:#14532D}.mp p{margin:0;font-size:17px;line-height:1.5;color:var(--ink)}.mp .bs{display:flex;gap:10px;flex-wrap:wrap}.mp a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:6px 20px;border-radius:12px;background:#166534;color:#fff;font-weight:700;font-size:19px;text-decoration:none;white-space:nowrap}.mp a:focus-visible{outline:3px solid #F59E0B;outline-offset:2px}.mob .mp{flex-direction:column;align-items:stretch;gap:10px;padding:12px 14px}.mob .mp .bs a{flex:1}
 .demo{border:2px dashed #93C5FD;border-radius:12px;background:#F8FBFF;padding:10px 16px;margin-bottom:10px;font-size:19px;line-height:1.75}.demo b{color:var(--pri)}.demo>div{margin:2px 0}
 .key.fr2{grid-column:span 2;display:flex;align-items:center;justify-content:center;gap:8px;font:700 16px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 #game .gpv{min-width:34px;font:22px "Times New Roman",serif;color:var(--pri)}#game .ghow{line-height:1.9}#game .ghow .frac{margin:0 3px}
@@ -399,7 +400,7 @@ html.mob,html.mob body{height:auto;min-height:100%;overflow:auto;background:var(
 
 <section id="home" class="view on" aria-label="首頁">
  <header>
-  <a class="tohome" data-home hidden>‹ 國中數學練習</a><span class="kicker">七年級數學　／　第三章</span>
+  <a class="tohome" data-home hidden>到國中數學練習 ›</a><span class="kicker">七年級數學　／　第三章</span>
   <h1>一元一次方程式</h1>
   <p class="lead">從章首開始，三個小節各分三關，最後用「整章總檢核」看自己會了沒。</p>
  </header>
@@ -904,7 +905,8 @@ function openSpecial(k){
   $('#tabs').innerHTML='';$('#tabs').style.display='none';$('#panel').classList.add('sp');
   renderTab();location.hash=k;
 }
-function openSec(i,t){cur=D.sections[i];tab=t??(+localStorage.getItem('eq7-lv-'+cur.id)||0);
+const lvOf=h=>{const m=h.match(/^(\d-\d)-L([1-3])$/);return m?[m[1],+m[2]]:[h]};
+function openSec(i,t){cur=D.sections[i];tab=t??(+localStorage.getItem('eq7-lv-'+cur.id)||0);if(t)localStorage.setItem('eq7-lv-'+cur.id,t);
   showSec();$('#tabs').style.display='';$('#panel').classList.remove('sp');
   $('#sectitle').innerHTML=`<small>${cur.id}</small>${esc(cur.title)}`;renderJump();
   step=+localStorage.getItem(stepKey())||1;pg=0;renderNav();renderTab();location.hash=cur.id;guideFirst()}
@@ -914,7 +916,7 @@ function renderNav(){
    S.levels.map((L,k)=>{const all=lvDone(S,k+1);return `<button type="button" role="tab" data-tab="${k+1}" aria-selected="${tab===k+1}" title="第 ${k+1} 關　${esc(L.name)}">第 ${k+1} 關${all?'<span class="ck" aria-label="這一關完成">✓</span>':''}</button>`}).join('')+'</div>';
   let st='';
   if(tab>0){const L=S.levels[tab-1],key=S.id+'-L'+tab,c=chkSync(key,S.unit)||{},v=vItems(S,L),vs=v.filter(x=>!x.opt&&x.seen).length,vn=v.filter(x=>!x.opt).length,rq=REQ(L).length,dn=REQ(L).filter(id=>DONE[id]).length,unl=!!c.done;
-    const lab=[['看觀念',vn?`<small class="${vs===vn?'ok':''}">${vs===vn?'✓':vs+'／'+vn}</small>`:''],['步驟練習',`<small class="${dn===rq?'ok':''}">${dn===rq?'✓':dn+'／'+rq}</small>`],['小檢核',c.done?'<small class="ok">✓</small>':''],['依迷思補救',!unl?'<small aria-label="小檢核交卷後打開">🔒</small>':(n=>n?`<small>還有 ${n} 個</small>`:'<small class="ok">✓</small>')(remLeft(c,c.manual?[]:(c.mis||[]).filter(x=>RM[x])))]];
+    const lab=[['看觀念',vn?`<small class="${vs===vn?'ok':''}">${vs===vn?'✓':vs+'／'+vn}</small>`:''],['步驟練習',`<small class="${dn===rq?'ok':''}">${dn===rq?'✓':dn+'／'+rq}</small>`],['小檢核',c.done?'<small class="ok">✓</small>':''],['依迷思補救',!unl?'<small aria-label="小檢核交卷後打開">🔒</small>':redo(c)?'<small>要再測</small>':(n=>n?`<small>還有 ${n} 個</small>`:'<small class="ok">✓</small>')(remLeft(c,c.manual?[]:(c.mis||[]).filter(x=>RM[x])))]];
     st=`<div class="stps" role="tablist" aria-label="第 ${tab} 關的學習步驟"><span class="sl">第 ${tab} 關<small>照順序學</small></span>${lab.map(([t,m],i)=>`<button class="stp" type="button" role="tab" data-step="${i+1}" aria-selected="${step===i+1}"><b>${i+1}</b>${t}${m}</button>`).join('<i class="ar" aria-hidden="true">›</i>')}</div>`;}
   $('#tabs').innerHTML=lv+st;
 }
@@ -1002,7 +1004,7 @@ const saveChk=()=>localStorage.setItem('eq7-chk',JSON.stringify(CHK));
 function faHist(u){try{const c=JSON.parse(localStorage.getItem('fa-prac-class')||'""')||'',m=JSON.parse(localStorage.getItem('eq7-class')||'null');/* 2026-12-28 小檢核紀錄改成依「班級代碼-座號」分開存；還沒用新版練過的讀舊的 */const h=JSON.parse((m&&localStorage.getItem('fa-prac-hist:'+m.code+'-'+m.seat))||localStorage.getItem(c?'fa-prac-hist:'+c:'fa-prac-hist')||'{}');return h[u]||[]}catch(e){return []}}
 function chkSync(key,u){const c=CHK[key];if(!c||!c.open)return c;const h=faHist(u);
   const nw=(c.t&&h.some(r=>r.at)?h.filter(r=>r.at>=c.t):h.slice(c.n0)).filter(r=>r.k===key);
-  if(nw.length){const f=nw.find(r=>r.k===key)||nw[0];c.done=true;c.open=false;c.manual=false;c.e=f.at||Date.now();c.mis=[...new Set(nw.flatMap(r=>r.mis||[]))];c.n=f.n||0;c.ok=f.ok||0;c.w={};c.st=[];nw.forEach(r=>(r.w||[]).forEach(([m,p,s])=>{(c.w[m]=c.w[m]||[]).push(p);if(s)c.st.push(s)}));c.rn=c.rk=0;c.h=(c.h||[]).concat({t:c.e,n:c.n,ok:c.ok}).slice(-5);saveChk();TRK.done()}
+  if(nw.length){const f=nw.find(r=>r.k===key)||nw[0];c.done=true;c.open=false;c.manual=false;c.e=f.at||Date.now();c.mis=[...new Set(nw.flatMap(r=>r.mis||[]))];c.n=f.n||0;c.ok=f.ok||0;c.na=f.na||0;c.w={};c.st=[];nw.forEach(r=>(r.w||[]).forEach(([m,p,s])=>{(c.w[m]=c.w[m]||[]).push(p);if(s)c.st.push(s)}));c.rn=c.rk=0;c.h=(c.h||[]).concat({t:c.e,n:c.n,ok:c.ok}).slice(-5);saveChk();TRK.done()}
   else if(h.length<c.n0){c.n0=h.length;saveChk()}  // 紀錄只保留最近 20 筆，被擠掉時重新對齊
   return c}
 /* ---------- ④ 迷思補救（2026-12-29）：小檢核判出的每一種迷思都有說明和平行題；整章總檢核共用同一套 ----------
@@ -1030,6 +1032,8 @@ function remHtml(key,c,codes){
    <div class="rmr"><h3>做一題看看</h3>${q?`<p class="rq">${tx(q.q)}</p><div class="ro${pk==null?'':' dn'}">${q.o.map((o,i)=>`<button type="button" data-rmo="${i}"${pk!=null?' disabled':''} class="${pk==null?'':i===q.a?'ok':i===pk?'ng':''}"><b>${'ABCD'[i]}</b><span>${tx(o[0])}</span></button>`).join('')}</div>
     ${pk==null?'':ok?`<div class="fb ok" role="status">✓ ${tx(q.o[q.a][2])}</div>`:`<div class="fb bad" role="status">✗ ${tx(wf[2])}</div>`}
     ${pk==null?'':`<div class="acts">${ok?(nx>=0?`<button class="btn" type="button" data-rmi="${nx}">下一個要補的 ›</button>`:'')+'<button class="btn ghost" type="button" data-rmq="1">再練一題</button>':'<button class="btn" type="button" data-rmq="1">換一題再試 ›</button>'}</div>`}`:'<p>這一種目前沒有平行題，請看左邊的說明。</p>'}</div></div>`}
+/* 有錯、但判不出是哪一種迷思（沒作答、或只是算錯）：不能打 ✓，要再測一次 */
+const redo=c=>!!c.done&&!c.manual&&c.ok<c.n&&!(c.mis||[]).some(x=>RM[x]);
 const remLeft=(c,codes)=>codes.filter(x=>!remOk(x,c)).length;
 /* 補救和總檢核的作答也傳給老師：一次小檢核的補救一份、一次總檢核一份 */
 function sendQ(rid,unit,mode,no,q,pick,n,ans,ok,done,t0,app,s){if(!TRK.cls()||!FAREC.id())return;
@@ -1089,6 +1093,7 @@ function vmini(id){const v=VID[id],r=vid(v),miss=v.pending||!r,x={vid:id};
   return `<button class="vm${miss?' off':''}" type="button" ${miss?'disabled':r.kind!=='link'?`data-play="${esc(r.url)}" data-kind="${r.kind}" data-title="${esc(v.t)}"`:`data-vlink="${esc(r.url)}"`}><span class="th${isLand(x)?' l':''}"><img src="${thumbOf(x)}" alt="" loading="lazy" onerror="this.remove()"><i aria-hidden="true">▶</i></span><span>短片：${esc(v.t)}${miss?`<br><small style="color:var(--sub);font-weight:400">${v.pending?'製作中':SRC==='online'?'線上版尚未上傳':'沒有本機檔'}</small>`:''}</span></button>`}
 function remRow(r){return `<tr><td><span class="code">${r.code}</span> ${esc(r.name)}</td><td>${esc(r.q||'')}</td><td>${r.shorts.length?`<div>${r.shorts.map(vmini).join('')}</div>`:''}${r.probs.map(id=>`<button class="chip" type="button" data-prac="${id}">練習：${tx(ITEMS[id].name)}</button>`).join('')}</td></tr>`}
 const remTable=rows=>`<table class="rem"><thead><tr><th style="width:210px">迷思</th><th style="width:200px">常見寫法</th><th>補救</th></tr></thead><tbody>${rows.map(remRow).join('')}</tbody></table>`;
+const wrTx=c=>c.na>=c.n-c.ok?`有 ${c.na} 題沒作答`:c.na?`其中 ${c.na} 題沒作答`:'錯的地方不屬於常見的錯法';
 function remedyHtml(S,L,k){
   const key=S.id+'-L'+k,c=chkSync(key,S.unit)||{},dn=REQ(L).filter(id=>DONE[id]).length,stepOK=dn===REQ(L).length;
   if(!c.done){
@@ -1099,16 +1104,21 @@ function remedyHtml(S,L,k){
   }
   if(c.manual)return `<p class="note">沒有讀到小檢核的作答紀錄，請對照小檢核結果，按下面和你一樣的錯法。</p>${remHtml(key,c,remCodes(c))}`;
   const codes=remCodes(c),wr=c.n-c.ok,n=remLeft(c,codes),score=`小檢核 ${c.n} 題答對 ${c.ok} 題。`;
-  if(!codes.length)return wr>0?`<div class="lock">${score}答錯的 ${wr} 題不屬於常見的錯法，可能是計算或看題目時漏掉了。回 ② 把同類型再練一次，或再測一次。<div class="acts2" style="margin-top:10px"><button class="btn" type="button" data-step="2">回 ② 步驟練習</button><button class="btn ghost" type="button" data-step="3">再做一次 ③ 小檢核</button></div></div>`:`<div class="good">✓ ${score}全部答對，沒有要補的地方。按右上角前往下一步。</div>`;
+  if(!codes.length)return wr>0?`<div class="lock">${score}${c.na>=wr?`有 ${c.na} 題沒作答，還看不出你哪裡要補。請再測一次，每一題都選一個答案。`:`${c.na?`有 ${c.na} 題沒作答，`:''}錯的 ${wr} 題看不出是哪一種常見的錯法，可能是沒作答，或計算、看題目時漏掉了。回 ② 把同類型再練一次，再測一次。`}<div class="acts2" style="margin-top:10px"><button class="btn" type="button" data-step="2">回 ② 步驟練習</button><button class="btn ghost" type="button" data-step="3">再做一次 ③ 小檢核</button></div></div>`:`<div class="good">✓ ${score}全部答對，沒有要補的地方。按右上角前往下一步。</div>`;
   return `<p class="note" style="margin:0 0 10px;font-size:18px">${score}${n?`有 <b>${codes.length}</b> 個地方要補${codes.length>n?`，還剩 ${n} 個`:''}。看懂左邊，再做右邊的題目，答對就補好了。`:'<b style="color:var(--ok)">✓ 要補的地方都補好了！</b>可以前往下一步，或再做一次 ③ 確認。'}</p>${remHtml(key,c,codes)}`;
 }
+/* ---------- 再多練幾題（Ryan 2026-12-30：學生從單元網頁學，不會連到國中數學練習） ----------
+   開同一個分頁的自由練習，那一關的概念先勾好；網址帶 bk，練習頁上會有「回到第 N 關」。登入身分兩邊共用 */
+function pracUrl(S,k){const c=new URLSearchParams(location.search).get('c');return HOME_URL+'practice.html?unit='+encodeURIComponent(S.unit)+(k?'&seg='+encodeURIComponent(S.levels[k-1].seg):'')+'&bk='+(k?S.id+'-L'+k:'closing')+(c?'&c='+encodeURIComponent(c):'')}
+const moreHtml=(S,k)=>`<div class="mp"><div><h3>想再多練？</h3><p>到「國中數學練習」練這一關的題目，每次題目都不一樣。練完可以回到這裡。</p></div><div class="bs"><a href="${esc(pracUrl(S,k))}" data-mp="${S.id}-L${k}">再多練幾題 ›</a></div></div>`;
+const moreAll=()=>`<div class="mp"><div><h3>想再多練？</h3><p>到「國中數學練習」選一節來練，每次題目都不一樣。</p></div><div class="bs">${D.sections.map(S=>`<a href="${esc(pracUrl(S))}" data-mp="${S.id}">練 ${S.id} ›</a>`).join('')}</div></div>`;
 function renderTab(stay){
   const P=$('#panel');if(!stay){P.scrollTop=0;if(MOB)scrollTo(0,0)}TRK.where();
   if(cur.special){
     const X=D[cur.special];
     const op=cur.special==='opening';P.innerHTML=(op?`<div class="ph"><h2>${esc(X.title)}</h2><button class="btn" type="button" data-sec2="0">下一步：3-1 ›</button></div>`:`<h2>${esc(X.title)}</h2>`)+`<p class="tip"${op?'':' style="margin-bottom:6px"'}>${esc(X.tip)}</p>`+
      (X.shorts?`<div class="vg" id="vg" style="grid-template-columns:repeat(${gcols(X.shorts.length)},1fr)">${X.shorts.map(id=>vidCard(id,'短片','s')).join('')}</div>`
-      :(()=>{const T0=`<div class="cgt" role="tablist"><button type="button" role="tab" data-cg="0" aria-selected="${CG===0}">整章總檢核</button>`;if(CG>X.groups.length)CG=0;if(CG===0)return T0+X.groups.map(([t,g],i)=>`<button type="button" role="tab" data-cg="${i+1}" aria-selected="false">${esc(t.replace(/（.*）/,''))}<small>${g.length}</small></button>`).join('')+'</div>'+finHome();const [gt,ids]=X.groups[CG-1],PS=6,np=Math.ceil(ids.length/PS);if(CGP>=np)CGP=0;const it=ids.slice(CGP*PS,CGP*PS+PS),lab=gt.replace(/（.*）/,'');
+      :(()=>{const T0=`<div class="cgt" role="tablist"><button type="button" role="tab" data-cg="0" aria-selected="${CG===0}">整章總檢核</button>`;if(CG>X.groups.length)CG=0;if(CG===0)return T0+X.groups.map(([t,g],i)=>`<button type="button" role="tab" data-cg="${i+1}" aria-selected="false">${esc(t.replace(/（.*）/,''))}<small>${g.length}</small></button>`).join('')+'</div>'+finHome()+(CHK.fin&&CHK.fin.done&&finV?'':moreAll());const [gt,ids]=X.groups[CG-1],PS=6,np=Math.ceil(ids.length/PS);if(CGP>=np)CGP=0;const it=ids.slice(CGP*PS,CGP*PS+PS),lab=gt.replace(/（.*）/,'');
        return T0+`${X.groups.map(([t,g],i)=>`<button type="button" role="tab" data-cg="${i+1}" aria-selected="${i+1===CG}">${esc(t.replace(/（.*）/,''))}<small>${g.length}</small></button>`).join('')}${np>1?`<span class="cgp"><button class="btn ghost" type="button" data-cgp="-1"${CGP?'':' disabled'}>‹</button><b>第 ${CGP+1}／${np} 頁</b><button class="btn ghost" type="button" data-cgp="1"${CGP<np-1?'':' disabled'}>›</button></span>`:''}</div>
        <div class="vg" id="vg" style="grid-template-columns:repeat(${gcols(it.length)},1fr)">${it.map(id=>vidCard(id,esc(lab.split('：')[0]),/^h-|^s/.test(id)?'s':/^[kq]/.test(id)?'o':'',1)).join('')}</div>`})());
     fitFill($('#vg'),P);
@@ -1123,7 +1133,7 @@ function renderTab(stay){
     return;
   }
   const L=S.levels[tab-1],segName=L.name,NM=['看觀念','步驟練習','小檢核','依迷思補救'];
-  const CK=chkSync(S.id+'-L'+tab,S.unit)||{},stOK=step===1?vItems(S,L).every(x=>x.opt||x.seen):step===2?REQ(L).every(id=>DONE[id]):step===3?!!CK.done:!!CK.done&&!remLeft(CK,remCodes(CK)),si=D.sections.indexOf(S),nc='btn'+(stOK?'':' ghost');
+  const CK=chkSync(S.id+'-L'+tab,S.unit)||{},stOK=step===1?vItems(S,L).every(x=>x.opt||x.seen):step===2?REQ(L).every(id=>DONE[id]):step===3?!!CK.done:!!CK.done&&!redo(CK)&&!remLeft(CK,remCodes(CK)),si=D.sections.indexOf(S),nc='btn'+(stOK?'':' ghost');
   const nxt=step<4?`<button class="${nc}" type="button" data-step="${step+1}">下一步：${'①②③④'[step]} ${NM[step]} ›</button>`:(tab<S.levels.length?`<button class="${nc}" type="button" data-go="${tab+1}">下一步：第 ${tab+1} 關 ›</button>`:`<button class="${nc}" type="button" data-sec2="${si+1}">下一步：${D.sections[si+1]?D.sections[si+1].id:'整章總檢核'} ›</button>`);
   const head=`<div class="ph"><h2>第 ${tab} 關　${esc(L.name)}<span style="color:var(--sub);font-weight:400">｜${'①②③④'[step-1]} ${NM[step-1]}</span></h2><button class="btn ghost gh" type="button" data-guide="1">怎麼學？</button>${nxt}</div>`;
   if(step===1){
@@ -1144,10 +1154,10 @@ function renderTab(stay){
     const key=S.id+'-L'+tab,c=CK,cs=c.done?remCodes(c):[],nl=remLeft(c,cs);
     P.innerHTML=head+`<p class="tip">看看自己是不是真的會了。<b style="color:var(--ink)">已經會了，可以跳過 ①②，直接在這裡測。</b></p>
     <div class="ckb"><div><h3>小檢核：${esc(segName)}</h3><p>5 題，按一下就開始。做完按「交卷」，會告訴你哪裡要補。需要網路。</p></div><button class="btn" type="button" data-chk="${key}">${c.done?'再測一次':'開始小檢核'}</button></div>
-    ${c.done&&!c.manual?`<div class="ckr"><span>上一次 ${c.n} 題答對 <b>${c.ok}</b> 題${cs.length?nl?`，有 ${nl} 個地方要補`:'，要補的都補好了':''}。</span>${nl?'<button class="btn" type="button" data-step="4">看 ④ 要補哪裡 ›</button>':''}</div>`:''}${c.open&&!c.done?`<div class="ckr" style="font-size:16px;color:var(--sub)">已經交卷了，這裡還沒更新？<button class="btn ghost" type="button" data-chkman="${key}" style="min-height:40px;font-size:16px">我做完小檢核了</button></div>`:''}`;
+    ${c.done&&!c.manual?`<div class="ckr"><span>上一次 ${c.n} 題答對 <b>${c.ok}</b> 題${cs.length?nl?`，有 ${nl} 個地方要補`:'，要補的都補好了':redo(c)?`，${wrTx(c)}，請再測一次`:''}。</span>${nl?'<button class="btn" type="button" data-step="4">看 ④ 要補哪裡 ›</button>':''}</div>`:''}${c.open&&!c.done?`<div class="ckr" style="font-size:16px;color:var(--sub)">已經交卷了，這裡還沒更新？<button class="btn ghost" type="button" data-chkman="${key}" style="min-height:40px;font-size:16px">我做完小檢核了</button></div>`:''}${c.done?moreHtml(S,tab):''}`;
     return;
   }
-  P.innerHTML=head+remedyHtml(S,L,tab);
+  P.innerHTML=head+remedyHtml(S,L,tab)+(CK.done&&!redo(CK)&&!remLeft(CK,remCodes(CK))?moreHtml(S,tab):'');
 }
 $('#panel').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -1951,7 +1961,7 @@ const TRK=(()=>{
     const txt=msg||(state==='on'?'進度會自動傳給老師':state==='err'?'暫時連不上，進度先存在這台裝置':'連線中…');
     el.innerHTML=`<span class="dot ${dot}" aria-hidden="true"></span><span>${esc(C.name||C.code)}　${esc(C.seat)} 號${C.nick?'　'+esc(C.nick):''}<br><span class="st">${esc(txt)}</span></span><button class="btn ghost" type="button" id="cls-join">登出</button>`;
   }
-  const ckOut=()=>{const o={};for(const k in CHK){const c=CHK[k];if(c.done||c.h)o[k]={t:c.t||0,e:c.e||0,d:c.done?1:0,n:c.n||0,ok:c.ok||0,mis:c.mis||[],w:c.w||{},h:c.h||[],rn:c.rn||0,rk:c.rk||0,...(c.lv?{lv:c.lv,ids:c.ids||[]}:{}),...(c.manual?{m:1}:{})}}return o};
+  const ckOut=()=>{const o={};for(const k in CHK){const c=CHK[k];if(c.done||c.h)o[k]={t:c.t||0,e:c.e||0,d:c.done?1:0,n:c.n||0,ok:c.ok||0,mis:c.mis||[],w:c.w||{},h:c.h||[],rn:c.rn||0,rk:c.rk||0,...(c.na?{na:c.na}:{}),...(c.lv?{lv:c.lv,ids:c.ids||[]}:{}),...(c.manual?{m:1}:{})}}return o};
   const xlTrim=()=>{const A=[];for(const k in XL){XL[k]=XL[k].slice(-XL_PER);XL[k].forEach(x=>A.push([x.t,k,x]))}A.sort((p,q)=>p[0]-q[0]).slice(0,Math.max(0,A.length-XL_ALL)).forEach(([,k,x])=>{XL[k]=XL[k].filter(y=>y!==x);if(!XL[k].length)delete XL[k]})};
   function payload(){
     const done={};Object.keys(DONE).forEach(id=>{if(ITEMS[id])done[id]=1});
@@ -1968,7 +1978,7 @@ const TRK=(()=>{
     Object.entries(w.a||{}).forEach(([id,L])=>{const a=LG[id]||[],add=(L||[]).filter(r=>!a.includes(r));if(add.length){LG[id]=a.concat(add).sort((p,q)=>(+p.split('|')[3]||0)-(+q.split('|')[3]||0)).slice(-LG_PER);ch=true}});
     // 2026-12-29：①看過的影片、③小檢核結果、④補救、多練一題的作答也跟著座號走
     let cc=false,cv=false,cr=false,cx=false;(w.v||[]).forEach(k=>{if(!SEEN[k]){SEEN[k]=1;cv=true}});
-    Object.entries(w.c||{}).forEach(([k,x])=>{const c=CHK[k];if(!x.d||(c&&c.open&&c.t>x.t))return;if(!c||!c.done||(x.e||0)>(c.e||0)||((x.e||0)===(c.e||0)&&(x.rn||0)>(c.rn||0))){CHK[k]={...(c||{}),done:true,open:false,t:x.t,e:x.e,n:x.n,ok:x.ok,mis:x.mis||[],w:x.w||{},h:x.h||[],rn:x.rn||0,rk:x.rk||0,manual:!!x.m,n0:0,...(x.lv?{lv:x.lv,ids:x.ids||[]}:{})};cc=true}});
+    Object.entries(w.c||{}).forEach(([k,x])=>{const c=CHK[k];if(!x.d||(c&&c.open&&c.t>x.t))return;if(!c||!c.done||(x.e||0)>(c.e||0)||((x.e||0)===(c.e||0)&&(x.rn||0)>(c.rn||0))){CHK[k]={...(c||{}),done:true,open:false,t:x.t,e:x.e,n:x.n,ok:x.ok,na:x.na||0,mis:x.mis||[],w:x.w||{},h:x.h||[],rn:x.rn||0,rk:x.rk||0,manual:!!x.m,n0:0,...(x.lv?{lv:x.lv,ids:x.ids||[]}:{})};cc=true}});
     Object.entries(w.r||{}).forEach(([k,x])=>{const r=REM[k];if(!r||(x.l||0)>(r.l||0)){REM[k]={...x,t:Math.max(x.t||0,r?r.t||0:0),n:Math.max(x.n||0,r?r.n||0:0),k:Math.max(x.k||0,r?r.k||0:0)};cr=true}});
     Object.entries(w.xl||{}).forEach(([id,A])=>{const a=XL[id]||[],add=(A||[]).filter(x=>!a.some(y=>y.t===x.t));if(add.length){XL[id]=a.concat(add).sort((p,q)=>p.t-q.t);cx=true}});
     if(w.gd||Object.keys(d.done||{}).length)localStorage.setItem('eq7-gd','1');
@@ -2076,14 +2086,15 @@ const TRK=(()=>{
 })();
 
 setSrc(SRC);
+try{if(window.caches&&location.protocol==='https:'&&!localStorage.getItem('eq7-c138'))caches.has('fa-cache-v1').then(async y=>{if(y){const c=await caches.open('fa-cache-v1');for(const p of ['','index.html','practice.html'])await c.delete(HOME_URL+p)}localStorage.setItem('eq7-c138','1')}).catch(()=>{})}catch(_){}
 // 「國中數學練習」首頁：這一頁單獨開的時候才放「回去」的按鈕；?game=easy|mid|hard 直接開速解挑戰
 if(window.top===window)document.querySelectorAll('[data-home]').forEach(a=>{a.href=HOME_URL;a.hidden=false});
 const greo=sessionStorage.getItem('eq7-greopen');sessionStorage.removeItem('eq7-greopen');   // 在速解挑戰裡登入：重新整理後回到同一個難度
 {const g=new URLSearchParams(location.search).get('game');if(/^(easy|mid|hard)$/.test(g||'')){document.body.classList.add('gonly');document.body.append($('#game'),$('#dlg'));document.title='速解挑戰｜一元一次方程式';SNK.open(greo||g)}else if(greo)setTimeout(()=>{if($('#guide').classList.contains('on'))closeGuide();SNK.open(greo)},0)}
 addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1)),now=cur?cur.special||cur.id:'';if(h===now)return;if($('#dlg').classList.contains('on'))closeDlg();
-  if(!h){if(cur)$('#back').click();return}const i=D.sections.findIndex(S=>S.id===h);if(i>=0)openSec(i);else if(h==='opening'||h==='closing')openSpecial(h)});
+  if(!h){if(cur)$('#back').click();return}const [q,l]=lvOf(h),i=D.sections.findIndex(S=>S.id===q);if(i>=0)openSec(i,l);else if(h==='opening'||h==='closing')openSpecial(h)});
 fit.on=()=>!!cur&&$('#sec').classList.contains('on');renderCards();
-const h=decodeURIComponent(location.hash.slice(1));const si=D.sections.findIndex(S=>S.id===h);if(si>=0)openSec(si);else if(h==='opening'||h==='closing')openSpecial(h);
+const h=decodeURIComponent(location.hash.slice(1));const [hq,hl]=lvOf(h),si=D.sections.findIndex(S=>S.id===hq);if(si>=0)openSec(si,hl);else if(h==='opening'||h==='closing')openSpecial(h);
 </script>
 </body>
 </html>
