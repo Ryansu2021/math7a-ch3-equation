@@ -280,10 +280,11 @@ details.allrem{margin-top:10px}details.allrem summary{cursor:pointer;color:var(-
 body.gonly #stage{display:none}body.gonly{background:var(--bg)}body.gonly #game{position:fixed;overflow:auto}
 body.gonly #game .gw2{position:static;box-sizing:border-box;min-height:100%;max-width:1400px;margin:0 auto}
 body.gonly #game .gside{width:clamp(270px,31vw,400px)}body.gonly #game .gfig{max-height:min(440px,54vh)}
-body.gonly #game .gwho{font-size:15px;font-weight:700;color:var(--sub)}
+#game .gwho{font-size:15px;font-weight:700;color:var(--sub);white-space:nowrap}#game .gwho .btn{margin-left:10px;padding:7px 16px;font-size:16px}#game .gwho small{margin-left:8px;font-size:13px;font-weight:600}
+body.gonly #dlg{position:fixed}body.gonly #dlg .win{max-width:760px;margin:0 auto;bottom:auto;min-height:min(420px,90%)}
 body.gonly #game [data-gx]{order:-1}
 @media (max-width:1100px){body.gonly #game .gtop{flex-wrap:wrap}body.gonly #game .gsub{display:none}body.gonly #game .gtop h2{font-size:22px}body.gonly #game .gtop .btn{padding:8px 12px;font-size:16px}body.gonly #game .geq{min-width:0;flex:1}}
-@media (max-width:900px) and (orientation:portrait),(max-width:680px){body.gonly #game .gw2{padding:10px 12px}body.gonly #game .gtop{gap:8px}body.gonly #game .gtop h2{font-size:20px}body.gonly #game .gwho{order:4;flex:1 0 100%;margin-top:-4px}body.gonly #game .glv{order:5;flex:1 0 100%}body.gonly #game .glv button{flex:1;padding:6px 4px}
+@media (max-width:900px) and (orientation:portrait),(max-width:680px){body.gonly #game .gw2{padding:10px 12px}body.gonly #game .gtop{gap:8px}body.gonly #game .gtop h2{font-size:20px}body.gonly #dlg .win{left:8px;right:8px;top:8px}body.gonly #game .gwho{order:4;flex:1 0 100%;margin-top:-4px;white-space:normal}body.gonly #game .glv{order:5;flex:1 0 100%}body.gonly #game .glv button{flex:1;padding:6px 4px}
  body.gonly #game .gmain{flex-direction:column;gap:8px}body.gonly #game .gside{width:auto;order:-1;position:sticky;top:0;z-index:2;background:var(--bg);padding-bottom:6px;gap:5px}body.gonly #game .gfig{max-height:24vh}
  body.gonly #game .glist{flex:none;padding:8px 10px}body.gonly #game .gq{flex-wrap:wrap;padding:6px 0;gap:6px 8px}body.gonly #game .geq{flex:1 0 calc(100% - 40px);font-size:20px}body.gonly #game .gin{margin-left:38px}body.gonly #game .gin input{width:80px}body.gonly #game .gsc b{font-size:24px}body.gonly #game .gmsg,body.gonly #game .gend{font-size:15px;padding:7px 10px}}
 #home .tohome{display:inline-block;margin-right:12px;background:var(--pri);color:#fff;border-radius:999px;padding:8px 18px;font-weight:700;font-size:16px;text-decoration:none}#home .tohome[hidden]{display:none}
@@ -382,6 +383,121 @@ const D=JSON.parse(document.getElementById('data').textContent);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // 速解挑戰：出題程式（原創；答案控制在整數或簡單分數，排除無解／無限多解）
+/* 練習紀錄傳給老師：和 formative-check 的 prac_rec.js 同一份（改那邊時這裡一起換）；待傳的另外存一個 key，不和小檢核框搶 */
+window.FAREC_OUT='fa-sp-out';
+// v3.130 自主練習作答過程傳給老師（老師 2026-12-28：「我要改成學生練習的每一題的過程，選對、選錯、停留時間，題目與選項等資訊都傳給老師」
+//   「1.全部 2.一定要輸入 3.姓名改成輸入「暱稱或代號」」）
+// 班級沿用單元入口的 eq_classes/{代碼}/students/{座號}（localStorage eq7-class，同網域，單元入口登入過就不用再輸入），
+// 每一回練習存一份 eq_classes/{代碼}/prac/{座號_回代號}；還沒送出去的放 localStorage fa-prac-out，連上線再補傳
+window.FAREC = (function () {
+  const CFG = { apiKey: "AIzaSyD23OUzbSu2Je_ljhuzZHPnF8sKNw8Elow", authDomain: "prime-challenge-9dafb.firebaseapp.com", projectId: "prime-challenge-9dafb", storageBucket: "prime-challenge-9dafb.firebasestorage.app", messagingSenderId: "1046327881501", appId: "1:1046327881501:web:e33a3f1c08334fb796fbf4" };
+  const FV = '10.12.2', COL = 'eq_classes', IDK = 'eq7-class', OUT = window.FAREC_OUT || 'fa-prac-out', KEEP = 14 * 864e5;
+  const get = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+  const put = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
+  const raw = () => get(IDK, null);
+  const id = () => { const c = raw(); return c && c.code && c.seat && c.nick ? c : null; };
+  const who = () => { const c = id(); return c ? `${c.code}-${c.seat}` : ''; };
+  let fb = null, status = '', cb = null, busy = false, again = false, timer = null;
+  let out = get(OUT, {}) || {};
+  const say = (s, m) => { status = s; if (cb) cb(s, m || ''); };
+  async function core() {
+    if (fb) return fb;
+    const B = `https://www.gstatic.com/firebasejs/${FV}/`;
+    const [A, Au, F] = await Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js'), import(B + 'firebase-firestore-lite.js')]);
+    const app = A.getApps().find(a => a.name === 'eq7') || A.initializeApp(CFG, 'eq7');   // 和單元入口同一個 app 名稱＝同一個匿名帳號，座號才對得起來
+    const auth = Au.getAuth(app); await auth.authStateReady(); if (!auth.currentUser) await Au.signInAnonymously(auth);
+    return fb = { F, db: F.getFirestore(app), uid: auth.currentUser.uid, auth };
+  }
+  const Msg = m => Object.assign(new Error(m), { say: true });
+  // 掃碼進來：先查班級名稱給學生看。null＝沒有這個班；連不上就丟例外
+  async function cls(code) { const { F, db } = await core(), s = await F.getDoc(F.doc(db, COL, code)); return s.exists() ? { name: s.data().name || '', active: s.data().active !== false, size: +s.data().size || 0, ai: !!s.data().ai, pc: s.data().pc || '' } : null; }
+  // v3.134（老師 2026-12-29：「換裝置之後再輸入班級座號即可」）：座號不再綁裝置，誰最後登入就由那台接著寫；登入前先給學生看這個座號的暱稱確認
+  // 回傳 { nick }：nick 空的＝這個座號還沒有人登入過
+  async function peek(code, seat) {
+    let k; try { k = await cls(code); } catch (e) { throw Msg('連不上網路，請檢查 Wi-Fi 後再按一次。'); }
+    if (!k) throw Msg('找不到這個班級代碼，請再確認一次。');
+    if (!k.active) throw Msg('這個班級已經關閉，請問老師。');
+    if (k.size && +seat > k.size) throw Msg(`這一班的座號是 1～${k.size}，請再看一次座號。`);
+    try { const { F, db } = await core(), s = await F.getDoc(F.doc(db, COL, code, 'students', String(seat))); return { cls: k, nick: s.exists() ? (s.data().where || {}).nick || `${seat} 號` : '' }; } catch (e) { throw Msg('連不上網路，請檢查 Wi-Fi 後再按一次。'); }
+  }
+  // 換裝置的紀錄（老師看板顯示）：最近 10 次 [時間, 暱稱]
+  const moved = (w, nick) => [...((w || {}).mv || []), { t: Date.now(), n: nick }].slice(-10);
+  // 這台裝置不是最後寫入的那台（學生回到學校的平板）：接手寫入
+  async function claim() {
+    const me = id(); if (!me) return; const { F, db, uid } = await core(), ref = F.doc(db, COL, me.code, 'students', String(me.seat)), s = await F.getDoc(ref);
+    if (!s.exists()) return join(me.code, me.seat, me.nick);   // 老師重設過座號
+    if (s.data().uid !== uid) await F.setDoc(ref, { uid, last: F.serverTimestamp() }, { merge: true });
+    return s.data();
+  }
+  // 小檢核與挑戰的成績摘要跟著座號走：where.h＝{單元:[…最近 20 回]}、where.hc＝挑戰成績
+  const HK = 'fa-prac-hist', CK = 'fa-prac-ch', kOf = (k, m) => `${k}:${m.code}-${m.seat}`;
+  function mergeHist(w) {
+    const me = id(); if (!me || !w) return false; const h = get(kOf(HK, me), {}) || {}, c = get(kOf(CK, me), {}) || {}; let ch = false;
+    for (const u in w.h || {}) { const a = h[u] || [], sig = x => x.rd || JSON.stringify(x), has = new Set(a.map(sig)), add = w.h[u].filter(x => !has.has(sig(x))); if (add.length) { h[u] = add.concat(a).sort((x, y) => (x.at || 0) - (y.at || 0)).slice(-20); ch = true; } }
+    for (const u in w.hc || {}) { const x = c[u], y = w.hc[u]; if (!x || y.n > x.n || y.best < x.best) { c[u] = { n: Math.max(y.n, x ? x.n : 0), best: Math.min(y.best, x ? x.best : Infinity) }; ch = true; } }
+    if (ch) { put(kOf(HK, me), h); put(kOf(CK, me), c); } return ch;
+  }
+  async function pushHist() {
+    const me = id(); if (!me) return; const h = get(kOf(HK, me), {}) || {}, c = get(kOf(CK, me), {}) || {}; if (!Object.keys(h).length && !Object.keys(c).length) return;
+    try { await claim(); const { F, db, uid } = await core(); await F.setDoc(F.doc(db, COL, me.code, 'students', String(me.seat)), { uid, where: { h, hc: c }, last: F.serverTimestamp() }, { merge: true }); } catch (e) { console.warn('成績摘要暫時傳不出去', (e && e.code) || e); }
+  }
+  // 加入班級（代碼＋座號＋暱稱或代號）。失敗時丟出學生看得懂的句子
+  async function join(code, seat, nick) {
+    let c; try { c = await core(); } catch (e) { throw Msg('連不上網路，請檢查 Wi-Fi 後再按一次。'); }
+    const { F, db, uid } = c, cref = F.doc(db, COL, code), ref = F.doc(db, COL, code, 'students', String(seat));
+    let cs; try { cs = await F.getDoc(cref); } catch (e) { throw Msg('連不上網路，請檢查 Wi-Fi 後再按一次。'); }
+    if (!cs.exists()) throw Msg('找不到這個班級代碼，請再確認一次。');
+    if (cs.data().active === false) throw Msg('這個班級已經關閉，請問老師。');
+    if (cs.data().size && +seat > cs.data().size) throw Msg(`這一班的座號是 1～${cs.data().size}，請再看一次座號。`);
+    let ss; try { ss = await F.getDoc(ref); } catch (e) { throw Msg('連不上網路，請檢查 Wi-Fi 後再按一次。'); }
+    const now = F.serverTimestamp();
+    try {
+      if (ss.exists()) await F.setDoc(ref, { uid, seat: +seat, where: { nick, ...(ss.data().uid !== uid ? { mv: moved(ss.data().where, nick) } : {}) }, last: now }, { merge: true });
+      else await F.setDoc(ref, { uid, seat: +seat, where: { s: 'home', lv: 0, v: '首頁', it: '', t: '', nick }, done: {}, doneN: 0, total: 0, ok: 0, wrong: 0, reveal: 0, wrongBy: {}, joined: now, last: now });
+    } catch (e) { throw Msg('加入失敗，請再按一次；一直不行就告訴老師。'); }
+    const me = { code, seat: +seat, nick, pc: cs.data().pc || '', name: cs.data().name || '', ai: !!cs.data().ai };
+    put(IDK, me); if (ss.exists()) mergeHist(ss.data().where); Object.values(out).forEach(r => { delete r.nx; }); return me;
+  }
+  // 老師可能後來才開（或關）AI 指導：每次打開頁面查一次。有變就回傳 true
+  async function sync() { const me = id(); if (!me) return false; const k = await cls(me.code), d = await claim().catch(() => null), more = d && d.where ? mergeHist(d.where) : false, now = id(); if (more) return true; if (!k || !now || now.code !== me.code || (!!now.ai === k.ai && (now.pc || '') === k.pc)) return false; put(IDK, { ...now, ai: k.ai, pc: k.pc }); return true; }
+  const token = async () => { await claim(); return tok(); }, tok = async () => (await core()).auth.currentUser.getIdToken();   // 和 AI 一起想：讓 AI 服務確認是這一班、這個座號
+  // rid：這一回的文件代號；head：這一回的資料；q：{題次:{…}} 這次要送的題目
+  function send(rid, head, q, ms) {
+    const me = id(); if (!me) return;
+    const r = out[rid] || (out[rid] = { code: me.code, seat: me.seat, nick: me.nick, q: {} });
+    r.head = head; r.t = Date.now(); Object.assign(r.q, q || {}); r.dirty = true; put(OUT, out);
+    clearTimeout(timer); timer = setTimeout(flush, ms == null ? 200 : ms);
+  }
+  async function flush() {
+    if (busy) { again = true; return; }
+    const todo = Object.keys(out).filter(k => out[k].dirty && !(out[k].nx > Date.now())); if (!todo.length) return;
+    busy = true; let bad = '';
+    try {
+      const { F, db, uid } = await core();
+      for (const k of todo) {
+        const r = out[k], q = { ...r.q };
+        try {
+          await F.setDoc(F.doc(db, COL, r.code, 'prac', `${r.seat}_${k}`), { ...r.head, v: 1, uid, seat: r.seat, nick: r.nick, q, last: F.serverTimestamp() }, { merge: true });
+          for (const n in q) if (r.q[n] === q[n]) delete r.q[n];   // 傳送途中又改過的留著，下一次再送
+          if (!Object.keys(r.q).length) delete out[k];
+        } catch (e) {
+          if (!(e && e.code === 'permission-denied')) throw e;
+          const me = id();   // 換到別台登入過：接手回來再傳一次（每一份最多接手 3 次）
+          if (me && me.code === r.code && +me.seat === +r.seat && (r.cl = (r.cl || 0) + 1) <= 3) { try { await claim(); again = true; continue; } catch (x) { bad = x.say ? x.message : ''; } }
+          bad = bad || '這個座號的紀錄傳不出去，請重新登入，或告訴老師。';
+          r.nx = Date.now() + 6e5; if (Date.now() - r.t > KEEP) delete out[k];   // 老師擋下的：10 分鐘後再試
+        }
+      }
+      put(OUT, out); say(bad ? 'err' : 'ok', bad);
+    } catch (e) { put(OUT, out); say('wait'); console.warn('練習紀錄暫時傳不出去', (e && e.code) || e); }
+    busy = false; if (again) { again = false; clearTimeout(timer); timer = setTimeout(flush, 300); }
+  }
+  setInterval(() => { if (document.visibilityState === 'visible') flush(); }, 30000);
+  addEventListener('online', () => flush()); addEventListener('pagehide', () => flush());
+  document.addEventListener('visibilitychange', () => flush());
+  if (id()) setTimeout(flush, 800);
+  return { id, raw, who, cls, join, sync, token, peek, pushHist, leave: () => { const c = id(); if (c && c.pc && get('fa-prac-class', '') === c.pc) put('fa-prac-class', null); put(IDK, null); }, send, flush, onStatus: f => { cb = f; }, status: () => status, pending: () => Object.keys(out).filter(k => out[k].dirty).length, out: () => out };
+})();
 const HOME_URL='https://ryansu2021.github.io/formative-check/';
 const EQG=(()=>{
   const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -461,12 +577,24 @@ const GFIG=(()=>{
 /* ---------- 速解挑戰：一頁 10 題，答對一題圖形長一格；有全班挑戰時大家一起蓋 ---------- */
 const SNK=(()=>{
   let S=null,CH=null,unw=null,nw=0;
-  const ONLY=()=>document.body.classList.contains('gonly'),who=()=>{const c=TRK.cls();return c?`${esc(c.name||c.code)}　${esc(c.seat)} 號　${esc(c.nick||'')}`:'自由練習，不會傳給老師'};
+  const ONLY=()=>document.body.classList.contains('gonly'),who=()=>{const c=TRK.cls();return c?`${esc(c.name||c.code)}　${esc(c.seat)} 號　${esc(c.nick||'')}<small id="gst">${esc(gst)}</small>`:'自由練習，不會傳給老師<button class="btn" type="button" data-glogin="1">登入</button>'};
+  /* 登入後每一題的作答傳給老師（Ryan 2026-12-29）：一頁一份 eq_classes/{代碼}/prac，格式和自主練習相同，mode＝sp。
+     q：tp 題型、lv 難度、a 正解、c 最後填的、r 1 答對／0 還沒對、w 錯幾次、rv 看了答案、s 停在這題的秒數、ev 過程「秒|t|填的|對錯」「秒|v」 */
+  let gst='會傳給老師',on=null,onT=0;
+  FAREC.onStatus((s,m)=>{gst=s==='ok'?'已傳給老師':s==='wait'?'連不上網路，連線後補傳':m||'會傳給老師';const e=$('#gst');if(e)e.textContent=gst});
+  const clock=()=>{if(on&&onT&&document.visibilityState==='visible')on.s+=Math.min(Date.now()-onT,6e5);onT=Date.now()};
+  const sec=q=>(q.s/1000).toFixed(1);
+  const kind=(q,v)=>!v?'看不懂的寫法':v[0]===-q.p&&v[1]===q.d?'正負號相反':q.p!==0&&Math.abs(v[0])===q.d&&v[1]===Math.abs(q.p)?'除數和被除數顛倒':'其他錯誤';
+  const ansOf=(s,v)=>v?EQG.ansText(...v):String(s).replace(/\|/g,' ').trim().slice(0,20);
+  function send(i){
+    if(!TRK.cls()||!FAREC.id())return;const q=S.qs[i],T=S.qs.filter(x=>x.ev.length);if(!S.t0)S.t0=Date.now();const end=S.qs.every(x=>x.st);
+    FAREC.send(S.rd,{rd:S.rd,part:0,unit:'速解挑戰',mode:'sp',try:1,n:10,ans:T.length,ok:S.ok,sec:Math.round(S.qs.reduce((a,x)=>a+x.s,0)/1000),stars:0,done:end,t0:S.t0,t1:end?Date.now():0,app:'sp1'},
+      {[i+1]:{no:i+1,id:'sp-'+q.t,pair:'',seg:'',tp:'sp-'+q.t,lv:S.lv,stem:q.q,o:[],a:EQG.ansText(q.p,q.d),c:q.last||'',cf:'',r:q.st==='ok'?1:0,w:q.w,rv:q.st==='rev'?1:0,mn:q.mn||'',s:Math.round(q.s/100)/10,n:1,ev:q.ev.slice(-30)}},end?100:1200)}
   let TH=localStorage.getItem('eq7-gth')||'tower';
   const fracHtml=q=>esc(q).replace(/\(([^()]*)\)\/(\d+)/g,'<span class="gfr"><span>$1</span><span>$2</span></span>').replace(/(^|[=＋+−\-])x\/(\d+)/g,'$1<span class="gfr"><span>x</span><span>$2</span></span>').replace(/x/g,'<i>x</i>');
-  function start(lv){S={lv,qs:EQG.page(lv).map(r=>({...r,st:'',tries:0,msg:''})),ok:0};nw=0;render()}
-  function open(lv){$('#game').classList.add('on');start(lv||S?.lv||'easy');unw=TRK.watchClass(ch=>{CH=ch&&ch.on?ch:null;nw=0;render(true)})}
-  function close(){if(ONLY()){location.href=HOME_URL;return}$('#game').classList.remove('on');unw&&unw();unw=null}
+  function start(lv){on=null;S={lv,rd:'sp'+Date.now().toString(36)+Math.random().toString(36).slice(2,8).padEnd(6,'0'),t0:0,qs:EQG.page(lv).map(r=>({...r,st:'',tries:0,msg:'',s:0,w:0,ev:[]})),ok:0};nw=0;render()}
+  function open(lv){$('#game').classList.add('on');start(lv||S?.lv||'easy');unw=TRK.watchClass(ch=>{const n=ch&&ch.on?ch:null;if(JSON.stringify(n)===JSON.stringify(CH))return;CH=n;nw=0;const e=$('#game .gside');if(e)e.innerHTML=sideAll()})}
+  function close(){clock();on=null;FAREC.flush();if(ONLY()){location.href=HOME_URL;return}$('#game').classList.remove('on');unw&&unw();unw=null}
   function side(){
     const me=TRK.cls(),G=TRK.game();
     if(CH&&me){const seq=(CH.seq||[]).slice(),mine=G.ts.filter(t=>t>=CH.t0).length,pend=Math.max(0,mine-((CH.by||{})[me.seat]||0));
@@ -477,29 +605,37 @@ const SNK=(()=>{
     const u=S.qs.filter(q=>q.st==='ok').map(()=>({s:me?me.seat:0,me:false}));
     return `<div class="gths" role="group" aria-label="選圖形">${Object.entries(GFIG.TH).map(([k,v])=>`<button type="button" data-gth="${k}" aria-pressed="${TH===k}">${v.n}</button>`).join('')}</div>${GFIG.svg(TH,u,10,{newest:nw})}
       <div class="gsc"><b>${S.ok}</b>／10 題<span>${me?'老師開「全班挑戰」後，大家答對的會蓋在同一座':'登入班級後，可以和全班一起蓋'}</span></div>`}
+  function sideAll(){const done=S.qs.filter(q=>q.st).length,ok=S.ok,i=S.qs.findIndex(q=>q.msg&&!q.st);
+    return side()+(i<0?'':`<div class="gmsg" role="status"><b>第 ${i+1} 題</b>　${S.qs[i].msg}</div>`)+(done===10?`<div class="gend">${ok===10?'🎉 這一頁全對！':`這頁答對 ${ok} 題，再挑戰一頁吧！`}<button class="btn" type="button" data-gnew="1">再來一頁</button></div>`:'')}
   function render(keepFocus){
-    const done=S.qs.filter(q=>q.st).length,ok=S.ok,fe=document.activeElement,fi=fe&&fe.dataset?fe.dataset.gi:undefined;
-    $('#game').innerHTML=`<div class="gw2"><div class="gtop"><h2>速解挑戰<span class="gsub">・答對一題長一格</span></h2>${ONLY()?`<span class="gwho">${who()}</span>`:''}<span class="glv" role="group" aria-label="難度">${['easy','mid','hard'].map(l=>`<button type="button" data-glvl="${l}" aria-pressed="${S.lv===l}">${EQG.NAME[l]}<small>${EQG.SUB[l]}</small></button>`).join('')}</span><button class="btn ghost" type="button" data-gnew="1">換一頁題目</button><button class="btn ghost" type="button" data-gx="1">${ONLY()?'‹ 回首頁':'關閉 ×'}</button></div>
+    document.querySelectorAll('#game [data-gi]:not([disabled])').forEach(e=>{if(S.at===S.rd)S.qs[+e.dataset.gi].val=e.value});S.at=S.rd;   // 還沒對答案的先留著，重畫不會不見
+    const fe=document.activeElement,fi=fe&&fe.dataset?fe.dataset.gi:undefined;
+    $('#game').innerHTML=`<div class="gw2"><div class="gtop"><h2>速解挑戰<span class="gsub">・答對一題長一格</span></h2><span class="gwho">${who()}</span><span class="glv" role="group" aria-label="難度">${['easy','mid','hard'].map(l=>`<button type="button" data-glvl="${l}" aria-pressed="${S.lv===l}">${EQG.NAME[l]}<small>${EQG.SUB[l]}</small></button>`).join('')}</span><button class="btn ghost" type="button" data-gnew="1">換一頁題目</button><button class="btn ghost" type="button" data-gx="1">${ONLY()?'‹ 回首頁':'關閉 ×'}</button></div>
      <div class="gmain"><div class="glist"><p class="gtip">填 x 的值（可寫 3、−3、3/4），按 Enter。<b>答對一題，圖形就長一格。</b>錯兩次可看答案，但不會長格子。</p>
       <ol>${S.qs.map((q,i)=>`<li class="gq ${q.st}${q.msg&&!q.st?' bad':''}" id="gq${i}"><span class="gn">${i+1}</span><span class="geq">${fracHtml(q.q)}</span><span class="gin"><i>x</i>＝<input type="text" inputmode="text" autocomplete="off" spellcheck="false" data-gi="${i}" aria-label="第 ${i+1} 題 x 等於" value="${esc(q.val||'')}" ${q.st?'disabled':''}></span>${q.st==='ok'?'<span class="gres ok">✓ 答對</span>':q.st==='rev'?`<span class="gres rv">答案 ${EQG.ansText(q.p,q.d)}</span>`:`<button class="btn" type="button" data-gc="${i}">對答案</button>${q.tries>=2?`<button class="btn ghost" type="button" data-grev="${i}">看答案</button>`:''}`}</li>`).join('')}</ol></div>
-      <div class="gside">${side()}${(()=>{const i=S.qs.findIndex(q=>q.msg&&!q.st);return i<0?'':`<div class="gmsg" role="status"><b>第 ${i+1} 題</b>　${S.qs[i].msg}</div>`})()}${done===10?`<div class="gend">${ok===10?'🎉 這一頁全對！':`這頁答對 ${ok} 題，再挑戰一頁吧！`}<button class="btn" type="button" data-gnew="1">再來一頁</button></div>`:''}</div></div></div>`;
-    let f=keepFocus&&fi!==undefined?$(`#game [data-gi="${fi}"]:not([disabled])`):null;f=f||$('#game input:not([disabled])');if(f)setTimeout(()=>f.focus({preventScroll:true}),20)}
+      <div class="gside">${sideAll()}</div></div></div>`;
+    let f=keepFocus&&fi!==undefined?$(`#game [data-gi="${fi}"]:not([disabled])`):null;f=f||$('#game input:not([disabled])');if(f)setTimeout(()=>{if(!$('#dlg').classList.contains('on'))f.focus({preventScroll:true})},20)}
   function hint(q,v){if(!v)return '看不懂這個寫法，請寫成 3、−3 或 3/4。';const [p,d]=v;
     if(p===-q.p&&d===q.d)return '數字對了，正負號再檢查一次（移項有沒有變號？除以負數呢？）';
     if(q.p!==0&&Math.abs(p)===q.d&&d===Math.abs(q.p))return '是不是上下顛倒了？想一想：3x＝6 時，x 是 6÷3 還是 3÷6？';
     return '不對喔，把你的答案代回原式，左右兩邊相等嗎？'}
   function check(i){const q=S.qs[i];if(q.st)return;const el=$(`#game [data-gi="${i}"]`);q.val=el.value;const v=EQG.parse(el.value);
     if(!String(el.value).trim()){q.msg='先填答案。';return render()}
-    if(v&&v[0]===q.p&&v[1]===q.d){q.st='ok';q.msg='';S.ok++;nw=1;TRK.gameOk();render();setTimeout(()=>{nw=0},900)}
-    else{if(v)q.tries++;q.msg=hint(q,v);render()}}
+    clock();const good=!!v&&v[0]===q.p&&v[1]===q.d;q.last=ansOf(el.value,v);q.ev.push(`${sec(q)}|t|${q.last}|${good?1:0}`);if(v&&!good){q.w++;q.mn=q.mn||kind(q,v)}
+    if(good){q.st='ok';q.msg='';S.ok++;nw=1;TRK.gameOk();render();setTimeout(()=>{nw=0},900)}
+    else{if(v)q.tries++;q.msg=hint(q,v);render()}
+    send(i)}
+  document.addEventListener('focusin',e=>{const i=e.target.dataset&&e.target.dataset.gi;if(i===undefined||!S)return;clock();on=S.qs[+i]});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')onT=Date.now();else if(on&&onT){on.s+=Math.min(Date.now()-onT,6e5);onT=0}});
   document.addEventListener('click',e=>{const b=e.target.closest('#game button');if(!b)return;
+    if(b.dataset.glogin)return TRK.login();
     if(b.dataset.gx)return close();
     if(b.dataset.glvl)return start(b.dataset.glvl);
     if(b.dataset.gnew)return start(S.lv);
     if(b.dataset.gth){TH=b.dataset.gth;localStorage.setItem('eq7-gth',TH);nw=0;return render()}
     if(b.dataset.gc)return check(+b.dataset.gc);
-    if(b.dataset.grev){const q=S.qs[+b.dataset.grev];q.st='rev';q.msg='';render()}});
-  document.addEventListener('keydown',e=>{if(!$('#game').classList.contains('on'))return;if(e.key==='Escape')return ONLY()?0:close();
+    if(b.dataset.grev){const q=S.qs[+b.dataset.grev];clock();q.st='rev';q.msg='';q.ev.push(`${sec(q)}|v`);render();send(+b.dataset.grev)}});
+  document.addEventListener('keydown',e=>{if(!$('#game').classList.contains('on')||$('#dlg').classList.contains('on'))return;if(e.key==='Escape')return ONLY()?0:close();
     if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.gi!==undefined){e.preventDefault();check(+e.target.dataset.gi)}});
   document.addEventListener('click',e=>{const b=e.target.closest('[data-game]');if(b)open(b.dataset.game)});
   return {open,close,start,state:()=>S,_ch:()=>CH};
@@ -1577,7 +1713,7 @@ const TRK=(()=>{
     if(ch){saveDone();saveX();saveSt();localStorage.setItem('eq7-log',JSON.stringify(LG));renderCards();if(cur&&!$('#dlg').classList.contains('on')){renderNav();renderTab()}}
   }
   // 換人（這一頁、別的分頁或小檢核框裡登入登出）：紀錄整組換過去再重新整理；框開著時等關掉再換
-  function moved(ck){if(BOX.who()===(localStorage.getItem('eq7-own')||'')&&!hold)return;BOX.swap(ck);location.reload()}
+  function moved(ck){if(BOX.who()===(localStorage.getItem('eq7-own')||'')&&!hold)return;BOX.swap(ck);if($('#game').classList.contains('on'))sessionStorage.setItem('eq7-greopen',SNK.state().lv);location.reload()}
   async function push(){
     timer=null;if(!C||hold)return;const me=C;
     try{const {F,db,uid}=await core();if(Date.now()-pulled>3e5)await pull();if(C!==me||hold)return;
@@ -1667,15 +1803,16 @@ const TRK=(()=>{
   function game(){try{return {n:0,ts:[],...JSON.parse(localStorage.getItem(gKey())||'{}')}}catch(_){return {n:0,ts:[]}}}
   function gameOk(){const g=game();g.n++;g.ts.push(Math.round(Date.now()/1000));g.ts=g.ts.slice(-400);try{localStorage.setItem(gKey(),JSON.stringify(g))}catch(_){}soon(800)}
   function watchClass(cb){if(!C){cb(null);return null}let un=null,dead=false;
-    core().then(({F,db})=>{if(dead)return;un=F.onSnapshot(F.doc(db,EQ_COL,C.code),d=>cb(d.exists()?d.data().ch||null:null),()=>cb(null))}).catch(()=>cb(null));
+    core().then(({F,db})=>{if(dead)return;const go=()=>{if(document.visibilityState!=='visible')return;F.getDoc(F.doc(db,EQ_COL,C.code)).then(d=>{if(!dead)cb(d.exists()?d.data().ch||null:null)}).catch(()=>{})},t=setInterval(go,6000);un=()=>clearInterval(t);go()}).catch(()=>cb(null));
     return ()=>{dead=true;un&&un()}}
-  return {moved,game,gameOk,watchClass,cls:()=>C,where,log,step(ok,ans){if(ok)st.ok++;else{st.wrong++;const id=P&&P.it&&P.it.id;if(id){st.by=st.by||{};st.by[id]=(st.by[id]||0)+1}}log(ok?1:0,ans);saveSt();soon()},reveal(){log('v','');st.reveal++;saveSt();soon()},done(){soon(300)},_state:()=>({C,W,st,state})};
+  return {login:openJoin,moved,game,gameOk,watchClass,cls:()=>C,where,log,step(ok,ans){if(ok)st.ok++;else{st.wrong++;const id=P&&P.it&&P.it.id;if(id){st.by=st.by||{};st.by[id]=(st.by[id]||0)+1}}log(ok?1:0,ans);saveSt();soon()},reveal(){log('v','');st.reveal++;saveSt();soon()},done(){soon(300)},_state:()=>({C,W,st,state})};
 })();
 
 setSrc(SRC);
 // 「國中數學練習」首頁：這一頁單獨開的時候才放「回去」的按鈕；?game=easy|mid|hard 直接開速解挑戰
 if(window.top===window)document.querySelectorAll('[data-home]').forEach(a=>{a.href=HOME_URL;a.hidden=false});
-{const g=new URLSearchParams(location.search).get('game');if(/^(easy|mid|hard)$/.test(g||'')){document.body.classList.add('gonly');document.body.append($('#game'));document.title='速解挑戰｜一元一次方程式';SNK.open(g)}}
+const greo=sessionStorage.getItem('eq7-greopen');sessionStorage.removeItem('eq7-greopen');   // 在速解挑戰裡登入：重新整理後回到同一個難度
+{const g=new URLSearchParams(location.search).get('game');if(/^(easy|mid|hard)$/.test(g||'')){document.body.classList.add('gonly');document.body.append($('#game'),$('#dlg'));document.title='速解挑戰｜一元一次方程式';SNK.open(greo||g)}else if(greo)setTimeout(()=>{if($('#guide').classList.contains('on'))closeGuide();SNK.open(greo)},0)}
 const h=decodeURIComponent(location.hash.slice(1));const si=D.sections.findIndex(S=>S.id===h);if(si>=0)openSec(si);else if(h==='opening'||h==='closing')openSpecial(h);
 </script>
 </body>
