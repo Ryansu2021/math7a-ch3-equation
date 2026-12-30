@@ -598,13 +598,14 @@ html.fk-on:not(.mob) #dsteps{padding-right:max(18px,calc(var(--fkr,0px)/var(--k,
 .mob #map .lt .k{font-size:19px}.mob #map .lt h3{font-size:32px}.mob #map .lt .go1{margin:14px 0 18px}.mob #map .tip{font-size:19px;margin-top:18px}
 .mp1{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-left:10px;padding:0 14px 0 10px;border:0;border-radius:14px;background:#CFE8DE;color:var(--ink);font:inherit;font-weight:700;font-size:20px;vertical-align:middle;white-space:nowrap}.mp1:hover{background:#BFDFD2}.mp1 svg{width:26px;height:26px}
 .mob .mp1{margin:8px 0 0}
+#home .tp{justify-content:flex-end}
 </style>
 </head>
 <body>
 <div id="stage">
 
 <section id="home" class="view on" aria-label="首頁"><div class="hm">
- <div class="tp"><a class="tohome" data-home hidden>‹ 國中數學練習</a><div class="cls" id="cls" aria-live="polite"></div></div>
+ <div class="tp"><div class="cls" id="cls" aria-live="polite"></div></div>
  <div class="hero" id="hh"></div>
  <nav id="cards" aria-label="選擇小節"></nav></div>
  <span class="src" role="group" aria-label="影片來源">影片來源<button type="button" data-src="local">本機</button><button type="button" data-src="online">線上</button></span>
@@ -2484,7 +2485,6 @@ const TRK=(()=>{
 setSrc(SRC);
 try{if(window.caches&&location.protocol==='https:'&&!localStorage.getItem('eq7-c138'))caches.has('fa-cache-v1').then(async y=>{if(y){const c=await caches.open('fa-cache-v1');for(const p of ['','index.html','practice.html'])await c.delete(HOME_URL+p)}localStorage.setItem('eq7-c138','1')}).catch(()=>{})}catch(_){}
 // 「國中數學練習」首頁：這一頁單獨開的時候才放「回去」的按鈕；?game=easy|mid|hard 直接開速解挑戰
-if(window.top===window)document.querySelectorAll('[data-home]').forEach(a=>{a.href=HOME_URL;a.hidden=false});
 const greo=sessionStorage.getItem('eq7-greopen');sessionStorage.removeItem('eq7-greopen');   // 在速解挑戰裡登入：重新整理後回到同一個難度
 {const g=new URLSearchParams(location.search).get('game');if(/^(easy|mid|hard)$/.test(g||'')){document.body.classList.add('gonly');document.body.append($('#game'),$('#dlg'));document.title='速解挑戰｜一元一次方程式';SNK.open(greo||g)}else if(greo)setTimeout(()=>{if($('#guide').classList.contains('on'))closeGuide();SNK.open(greo)},0)}
 addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1)),now=cur?cur.special||cur.id:'';if(h===now)return;if($('#dlg').classList.contains('on'))closeDlg();
