@@ -2559,19 +2559,24 @@ const EXM=(()=>{
   const J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(_){return d}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
   let L=J('eq7-exs',[]),R=J('eq7-ex',{}),Q=J('eq7-exq',null),show=null,t1=0,tk=null,at=0;
   const X=id=>L.find(x=>x.id===id),rec=x=>R[x.id]||{},left=x=>x.k?Math.max(0,x.k-(rec(x).k||0)):99,over=x=>Date.now()>x.due;
-  const can=x=>x.on!==false&&x.ids.every(byQ)&&left(x)>0&&(!over(x)||x.late);
+  const can=x=>x.on!==false&&!x.del&&x.ids.every(byQ)&&left(x)>0&&(!over(x)||x.late);
   const todo=()=>TRK.cls()?L.filter(x=>can(x)&&!rec(x).k).sort((a,b)=>a.due-b.due)[0]||null:null;
   const sc=(ok,n)=>Math.round(ok*100/n),secs=x=>x.s.join('、');
   const when=ms=>{const d=new Date(ms),z=new Date(),D=t=>new Date(t.getFullYear(),t.getMonth(),t.getDate()),n=Math.round((D(d)-D(z))/864e5);return (n===0?'今天':n===1?'明天':n===-1?'昨天':`${d.getMonth()+1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）`)+` ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
   const seen=x=>x.ans==='now'||over(x);
-  async function refresh(f){if(!TRK.cls()||document.visibilityState!=='visible'||!f&&Date.now()-at<20000)return;at=Date.now();const d=await TRK.clsDoc();if(!d)return;const n=JSON.stringify(d.ex||[]);if(n!==JSON.stringify(L)){L=JSON.parse(n);put('eq7-exs',L);auto();if(!cur&&!$('#dlg').classList.contains('on'))renderCards()}}
+  async function refresh(f){if(!TRK.cls()||document.visibilityState!=='visible'||!f&&Date.now()-at<20000)return;at=Date.now();const d=await TRK.clsDoc();if(!d)return;const n=JSON.stringify(d.ex||[]);if(n!==JSON.stringify(L)){L=JSON.parse(n);put('eq7-exs',L);if(!gone())auto();if(!cur&&!$('#dlg').classList.contains('on'))renderCards()}}
+  // 老師把測驗刪了：做到一半的先把答過的題傳給老師，再告訴學生不用交
+  function gone(){const o=show&&$('#dlg').classList.contains('on')&&$('#dbody .exi,#dbody .fq'),x=Q&&X(Q.id),q=Q&&(!x||x.del)?Q:null;if(!q&&!(o&&(!X(show)||X(show).del)))return false;
+    let n=0;if(q){n=Object.keys(q.a).length;if(n&&q.ids.every(byQ)){const ok=q.ids.filter((id,i)=>q.a[i]===byQ(id).a).length,rid='ex'+q.id+((rec(q).k||0)+1);q.ids.forEach((id,i)=>{if(q.a[i]!=null)sendQ(rid,'七上第三章','ex',i+1,byQ(id),q.a[i],q.ids.length,n,ok,true,q.t,'v3.152｜ex',Math.round(q.s[i]||0))})}if(R[q.id]&&!R[q.id].k)delete R[q.id];put('eq7-ex',R);Q=null;put('eq7-exq',null)}
+    if(o){clearInterval(tk);show=null;$('#dbody').innerHTML=`<div class="exi"><div><h2 class="t">這份測驗取消了</h2><p class="say" style="margin-bottom:22px">老師刪除了這份測驗，不用再作答，也不用交卷。${n?`你剛才答的 ${n} 題已經傳給老師。`:''}</p><button class="go1" type="button" data-ex="bye">回第三章 ›</button></div>${EXA}</div>`;$('#dbody').scrollTop=0}
+    return true}
   // 截止後不能再交的：把已經答的直接交出去
   function auto(){const x=Q&&X(Q.id);if(x&&over(x)&&!x.late){submit(1);return true}}
   function start(x){const k=(rec(x).k||0),ids=x.ids.map(i=>{if(!k)return i;const q=byQ(i),A=POOL.filter(o=>o.p===q.p&&o.g===q.g&&o.i!==i);return A.length?shuf(A)[0].i:i});   // 再考一次換成平行題
     const by={};ids.forEach(i=>{const s=byQ(i).g.slice(0,3);(by[s]=by[s]||[]).push(i)});const O=Object.keys(by).sort().flatMap(s=>shuf(by[s]));
     Q={id:x.id,t:Date.now(),i:0,ids:O,o:O.map(i=>shuf(byQ(i).o.map((_,j)=>j))),a:{},s:{}};keep(1)}
   function keep(f){put('eq7-exq',Q);const r=R[Q.id]=R[Q.id]||{},n=Object.keys(Q.a).length;if(f||r.a!==n){r.a=n;if(!r.k)r.t=Q.t;put('eq7-ex',R);TRK.done()}}
-  const tick=()=>{const e=$('#ex-t'),x=Q&&X(Q.id);if(!e||!x)return clearInterval(tk);if(auto())return draw();e.textContent=leftT(x)};
+  const tick=()=>{const e=$('#ex-t'),x=Q&&X(Q.id);if(!e||!x)return clearInterval(tk);if(auto())return draw();e.textContent=leftT(x);if(Date.now()-at>40000)refresh(1)};
   const leftT=x=>{const m=Math.ceil((x.due-Date.now())/6e4);return m<=0?'已經過了截止時間，交卷會標示「遲交」':m<60?`還有 ${m} 分鐘截止`:`${when(x.due)} 截止`};
   function open(x){show=x.id;openDlg('單元測驗　'+secs(x));$('#dlg').classList.add('full');clearInterval(tk);tk=setInterval(tick,5000);if(!auto()&&Q&&Q.id===x.id&&!Q.ids.every(byQ))Q=null;draw()}
   function draw(){const x=X(show);if(!x||!$('#dlg').classList.contains('on'))return;const r=rec(x);$('#dbody').innerHTML=Q&&Q.id===x.id&&Q.go?quiz(x):r.k?result(x,r):intro(x);$('#dbody').scrollTop=0}
@@ -2595,16 +2600,15 @@ const EXM=(()=>{
      <div class="r9">${Object.keys(g).sort().map(k=>`<span>${blk(g[k][0]===g[k][1]?'ok':'no')}${k.slice(0,3)} 第 ${k.slice(-1)} 關<br>${g[k][0]}／${g[k][1]} 題</span>`).join('')}</div>
      ${!bad.length?'<p class="exw">全部答對！</p>':seen(x)?`<h3>答錯的 ${bad.length} 題</h3>${bad.map(({q,p})=>`<div class="exq"><p class="rq">${tx(q.q)}</p><p class="n">${blk('no')}<span>你的答案：${p<0?'沒有作答':tx(q.o[p][0])}</span></p><p class="o">${blk('ok')}<span>正確答案：${tx(q.o[q.a][0])}</span></p><p class="y">${tx(p<0?q.o[q.a][2].replace(/^正確！/,''):q.o[p][2])}</p></div>`).join('')}`:`<p class="exw">答案在 <b>${when(x.due)}</b> 公布，到時候打開第三章，按「測驗成績」就看得到哪幾題錯、錯在哪裡。</p>`}</div>`}
   const EXA=`<svg class="exa" viewBox="0 0 300 260" aria-hidden="true"><ellipse cx="150" cy="246" rx="120" ry="9" fill="#CBD6D3"/><rect x="52" y="22" width="180" height="222" rx="16" fill="#fff" stroke="#10292B" stroke-width="7"/><rect x="100" y="8" width="84" height="30" rx="10" fill="#10292B"/>${[72,114,156,198].map((y,i)=>`<rect x="76" y="${y-13}" width="26" height="26" rx="7" fill="${i<3?'#1F8A5B':'#CFE8DE'}"/>${i<3?`<path d="M82 ${y}l5 6 9-11" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`:''}<path d="M116 ${y}h${[92,72,86,56][i]}" stroke="#B9CDC7" stroke-width="9" stroke-linecap="round"/>`).join('')}<g transform="translate(236 150) rotate(28)"><rect x="-13" y="-72" width="26" height="104" fill="#FFC94D" stroke="#10292B" stroke-width="6"/><path d="M-13 32L0 62 13 32z" fill="#fff" stroke="#10292B" stroke-width="6" stroke-linejoin="round"/></g></svg>`;
-  $('#dbody').addEventListener('click',e=>{const b=e.target.closest('[data-ex],[data-ei],[data-eo]');if(!b)return;const a=b.dataset.ex,x=X(show);if(!x)return;
-    if(a==='go'){if(!Q||Q.id!==x.id)start(x);Q.go=1;keep();return draw()}
+  $('#dbody').addEventListener('click',e=>{const b=e.target.closest('[data-ex],[data-ei],[data-eo]');if(!b)return;const a=b.dataset.ex,x=X(show);if(a==='bye')return closeDlg();if(!x)return;
+    if(a==='go'){if(!Q||Q.id!==x.id)start(x);Q.go=1;keep();draw();refresh(1);return}
     if(a==='again'){start(x);Q.go=1;keep();return draw()}
     if(a==='mix'){const i=D.sections.findIndex(S=>S.id===b.dataset.s);closeDlg();return openSec(i,4)}
-    if(a==='bye')return closeDlg();
     if(!Q)return;Q.s[Q.i]=(Q.s[Q.i]||0)+Math.min(600,(Date.now()-t1)/1000);t1=Date.now();
-    if(a==='sub')return submit();
+    if(a==='sub'){if(b.dataset.w)return;b.dataset.w=1;return void Promise.race([refresh(1),new Promise(r=>setTimeout(r,2500))]).then(()=>{delete b.dataset.w;if(Q&&Q.id===x.id)submit()})}
     if(b.dataset.eo!==undefined){Q.a[Q.i]=+b.dataset.eo;Q.sure=0}else Q.i=Math.max(0,Math.min(Q.ids.length-1,+b.dataset.ei));keep();draw()});
   document.addEventListener('click',e=>{const b=e.target.closest('[data-exo]');if(!b)return;const x=X(b.dataset.exo);if(x)open(x)});
-  const last=()=>L.filter(x=>x.on!==false&&rec(x).k).sort((a,b)=>rec(b).e-rec(a).e)[0];
+  const last=()=>L.filter(x=>x.on!==false&&!x.del&&rec(x).k).sort((a,b)=>rec(b).e-rec(a).e)[0];
   setInterval(()=>{if(!cur&&!$('#dlg').classList.contains('on'))refresh()},30000);
   document.addEventListener('visibilitychange',()=>refresh(1));
   // 老師給的「掃碼作答」網址帶 ex=1：加入班級後直接打開
