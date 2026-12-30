@@ -649,7 +649,7 @@ html:not(.mob) .b2[data-mix]{font-size:21px;min-height:54px;padding:0 13px 0 10p
 <div id="stage">
 
 <section id="home" class="view on" aria-label="首頁"><div class="hm">
- <div class="tp"><span id="exr"></span><div class="cls" id="cls" aria-live="polite"></div></div>
+ <div class="tp"><a class="btn in" id="hmc" style="margin-right:auto;text-decoration:none;background:#fff;color:#10292B;border:2px solid #10292B;border-radius:999px;padding:8px 18px;font-size:18px" hidden></a><span id="exr"></span><div class="cls" id="cls" aria-live="polite"></div></div>
  <div class="hero" id="hh"></div>
  <nav id="cards" aria-label="選擇小節"></nav></div>
  <span class="src" role="group" aria-label="影片來源">影片來源<button type="button" data-src="local">本機</button><button type="button" data-src="online">線上</button></span>
@@ -765,6 +765,9 @@ window.FAREC = (function () {
   }
   // 老師可能後來才開（或關）AI 指導：每次打開頁面查一次。有變就回傳 true
   async function sync() { const me = id(); if (!me) return false; const k = await cls(me.code), d = await claim().catch(() => null), more = d && d.where ? mergeHist(d.where) : false, now = id(); if (more) return true; if (!k || !now || now.code !== me.code || (!!now.ai === k.ai && (now.pc || '') === k.pc)) return false; put(IDK, { ...now, ai: k.ai, pc: k.pc }); return true; }
+  // v3.153（Ryan 2026-12-30「先選班級，再做事」）：學生首頁要看老師派了什麼（班級文件的 ch、ex）和自己做到哪裡（自己座號的 where）
+  async function task() { const me = id(); if (!me) return null; const { F, db } = await core(), [c, s] = await Promise.all([F.getDoc(F.doc(db, COL, me.code)), F.getDoc(F.doc(db, COL, me.code, 'students', String(me.seat)))]), now = id();
+    if (!c.exists() || !now || now.code !== me.code || now.seat !== me.seat) return null; const d = c.data(); return { who: me.code + '-' + me.seat, ch: d.ch || null, ex: d.ex || [], where: s.exists() ? s.data().where || {} : {} }; }
   const token = async () => { await claim(); return tok(); }, tok = async () => (await core()).auth.currentUser.getIdToken();   // 和 AI 一起想：讓 AI 服務確認是這一班、這個座號
   // rid：這一回的文件代號；head：這一回的資料；q：{題次:{…}} 這次要送的題目
   function send(rid, head, q, ms) {
@@ -801,7 +804,7 @@ window.FAREC = (function () {
   addEventListener('online', () => flush()); addEventListener('pagehide', () => flush());
   document.addEventListener('visibilitychange', () => flush());
   if (id()) setTimeout(flush, 800);
-  return { id, raw, who, cls, join, sync, token, peek, pushHist, leave: () => { const c = id(); if (c && c.pc && get('fa-prac-class', '') === c.pc) put('fa-prac-class', null); put(IDK, null); }, send, flush, onStatus: f => { cb = f; }, status: () => status, pending: () => Object.keys(out).filter(k => out[k].dirty).length, out: () => out };
+  return { id, raw, who, cls, task, join, sync, token, peek, pushHist, leave: () => { const c = id(); if (c && c.pc && get('fa-prac-class', '') === c.pc) put('fa-prac-class', null); put(IDK, null); }, send, flush, onStatus: f => { cb = f; }, status: () => status, pending: () => Object.keys(out).filter(k => out[k].dirty).length, out: () => out };
 })();
 const HOME_URL='https://ryansu2021.github.io/formative-check/';
 // 從練習頁的設定畫面開速解挑戰（?game=easy&from=七上3-2&seg=…&bk=…）：玩完回到同一個畫面
@@ -1043,7 +1046,7 @@ const SNK=(()=>{
   let at=0;async function auto(){if(ONLY()||!atHome()||!TRK.cls()||Date.now()-at<4000)return;at=Date.now();const c=live(await TRK.chNow());if(!c||!atHome())return;try{if(sessionStorage.getItem('eq7-chin')===String(c.t0))return}catch(_){}seen(c);CH=c;open(c.lv||'easy')}
   const atHome=()=>!cur&&!['#game','#dlg','#map','#guide'].some(q=>$(q).classList.contains('on'));
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')auto()});
-  const from=()=>ONLY()?GBACK?'回到練習':'國中數學練習':!cur?'':cur.special?(cur.special==='closing'?'回章末':'回章首'):'回 '+cur.id+' '+lvN(tab);
+  const from=()=>ONLY()?GBACK?'回到練習':TRK.cls()?'班級首頁':'國中數學練習':!cur?'':cur.special?(cur.special==='closing'?'回章末':'回章首'):'回 '+cur.id+' '+lvN(tab);
   function close(home,pop){clock();keepS();on=null;FAREC.flush();if(ONLY()){const c=new URLSearchParams(location.search).get('c');location.href=home?location.pathname+(c?'?c='+encodeURIComponent(c):''):GBACK||HOME_URL;return}
     if(home&&cur)$('#back').click();else if(!pop&&history.state&&history.state.sp)history.back();S.how=null;$('#game').classList.remove('on');unw&&unw();unw=null}
   function side(){
@@ -1330,7 +1333,8 @@ const wb=t=>esc(t).replace(/、(?!$)/g,'、<wbr>').replace(/與/g,'<wbr>與').re
 var EXON;
 function renderCards(){
   const A=D.sections.flatMap((S,i)=>S.levels.map((L,k)=>({S,i,k:k+1,ok:lvDone(S,k+1)}))),n=A.filter(x=>x.ok).length,nx=A.find(x=>!x.ok),st=Object.keys(DONE).length||Object.keys(CHK).length||Object.keys(SEEN).length;
-  const ex=EXON?EXM.home():{},o={k:'home',n:9,ok:n,l:'9 關',r:n?`完成 ${n} 關`:'完成幾關？'};if(!cur)setG(nx?0:2);
+  const ex=EXON?EXM.home():{},o={k:'home',n:9,ok:n,l:'9 關',r:n?`完成 ${n} 關`:'完成幾關？'};
+  try{localStorage.setItem('eq7-nx',JSON.stringify({k:nx?nx.S.id+'-L'+nx.k:'closing',l:A.map(x=>x.ok?1:0),st:st?1:0}))}catch(_){}   // 班級首頁的「繼續」用if(!cur)setG(nx?0:2);
   $('#hh').innerHTML=`<div class="tx"><div class="hd"><h1>一元一次<wbr>方程式</h1><p class="say">${ex.say?ex.say:nx?'三個小節各有三關。過一關，右邊就多一顆砝碼。':'九關都完成了！最後用總檢核確認一次。'}</p></div><div class="ac">${(g=>ex.go?ex.go+lks([mapB,g('b2'),gmB('easy')]):g('go1')+lks([mapB,gmB('easy')]))(c=>`<button class="${c}" type="button" ${!nx?'data-sp="closing"':st?`data-sec="${nx.i}" data-lv="${nx.k}"`:'data-sp="opening"'}>${!nx?'整章總檢核':st?`繼續 ${nx.S.id} 第 ${nx.k} 關`:'從章首開始'}${c==='go1'?' ›':''}</button>`)}</div></div><div class="pic">${balHtml(o)}</div>`;
   $('#cards').innerHTML=`<button type="button" data-sp="opening"><b>章首</b><span>等號與文字符號</span></button>`+
    D.sections.map((S,i)=>`<button type="button" data-sec="${i}"><b>${S.id}</b><span>${esc(S.title)}</span>${blks(S.levels.map((L,k)=>lvDone(S,k+1)?'ok':''),`三關完成 ${S.levels.filter((L,k)=>lvDone(S,k+1)).length} 關`)}</button>`).join('')+
@@ -1402,7 +1406,7 @@ function setStep(n){step=n;localStorage.setItem(stepKey(),n);pg=-1;renderNav();r
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data-step]');if(!b)return;if(b.dataset.tab!==undefined)setTab(+b.dataset.tab);else setStep(+b.dataset.step)});
 /* 看過的影片與課程段落（只存在這台裝置） */
 const SEEN=JSON.parse(localStorage.getItem('eq7-seen')||'{}');
-const markSeen=k=>{SEEN[k]=1;localStorage.setItem('eq7-seen',JSON.stringify(SEEN));TRK.done()};
+const markSeen=k=>{if(!(SEEN[k]>1))SEEN[k]=Date.now();localStorage.setItem('eq7-seen',JSON.stringify(SEEN));TRK.done()};
 function vItems(S,L){
   const a=L.beats.map(b=>({k:'b:'+S.course+':'+b[0],ty:'課程段落',t:b[1],beat:b[0],course:S.course}));
   const sh=L.shorts.map(id=>({k:'v:'+id,ty:'短片',t:VID[id].t,vid:id,opt:/^h-/.test(id)}));
@@ -2422,6 +2426,7 @@ const TRK=(()=>{
   }
   function ui(msg){
     const el=document.getElementById('cls');if(!el)return;
+    {const h=document.getElementById('hmc');if(h){h.hidden=!C;h.href=HOME_URL;h.textContent='‹ 班級首頁'}}   // v3.153：掃碼後的首頁（老師派的任務、自己學）
     if(!C){el.innerHTML='<button class="btn" type="button" id="cls-join">加入班級</button>';return}
     const dot=state==='on'?'on':state==='err'?'err':'';
     const txt=msg||(state==='err'?'暫時連不上，進度先存在這台裝置':'');
@@ -2432,7 +2437,7 @@ const TRK=(()=>{
   function payload(){
     const done={};Object.keys(DONE).forEach(id=>{if(ITEMS[id])done[id]=1});
     const xb={};let xn=0;Object.entries(XTR).forEach(([id,x])=>{if(ITEMS[id]&&x.n>0){xb[id]=x.n;xn+=x.n}});
-    const GM=game();return {seat:+C.seat,where:{...W,nick:C.nick||'',x:{n:xn,b:xb},a:LG,g:{n:GM.n,ts:GM.ts.slice(-400)},ex:EXON?EXM.rec():JSON.parse(localStorage.getItem('eq7-ex')||'{}'),c:ckOut(),v:Object.keys(SEEN),r:REM,xl:XL,...(localStorage.getItem('eq7-gd')?{gd:1}:{})},done,doneN:Object.keys(done).length,total:Object.keys(ITEMS).length,ok:st.ok,wrong:st.wrong,reveal:st.reveal,wrongBy:st.by||{}};
+    const GM=game();return {seat:+C.seat,where:{...W,nick:C.nick||'',x:{n:xn,b:xb},a:LG,g:{n:GM.n,ts:GM.ts.slice(-400)},ex:EXON?EXM.rec():JSON.parse(localStorage.getItem('eq7-ex')||'{}'),c:ckOut(),v:Object.keys(SEEN),vt:Object.fromEntries(Object.entries(SEEN).filter(x=>x[1]>1)),nx:JSON.parse(localStorage.getItem('eq7-nx')||'null'),r:REM,xl:XL,...(localStorage.getItem('eq7-gd')?{gd:1}:{})},done,doneN:Object.keys(done).length,total:Object.keys(ITEMS).length,ok:st.ok,wrong:st.wrong,reveal:st.reveal,wrongBy:st.by||{}};
   }
   // 這個座號在別台裝置練過的：先抓回來合併，再把這台的傳上去（換裝置接著練、兩台輪流用都不會互相蓋掉）
   let pulled=0,hold=false;
@@ -2443,7 +2448,7 @@ const TRK=(()=>{
     Object.entries((w.x||{}).b||{}).forEach(([id,n])=>{const x=XTR[id]||{n:0,i:0};if(ITEMS[id]&&n>x.n){XTR[id]={n,i:Math.max(x.i,n)};ch=true}});
     Object.entries(w.a||{}).forEach(([id,L])=>{const a=LG[id]||[],add=(L||[]).filter(r=>!a.includes(r));if(add.length){LG[id]=a.concat(add).sort((p,q)=>(+p.split('|')[3]||0)-(+q.split('|')[3]||0)).slice(-LG_PER);ch=true}});
     // 2026-12-29：①看過的影片、③小檢核結果、④補救、多練一題的作答也跟著座號走
-    let cc=false,cv=false,cr=false,cx=false;(Array.isArray(w.v)?w.v:[]).forEach(k=>{if(!SEEN[k]){SEEN[k]=1;cv=true}});
+    let cc=false,cv=false,cr=false,cx=false;(Array.isArray(w.v)?w.v:[]).forEach(k=>{const t=(w.vt||{})[k]||1;if(!SEEN[k]||SEEN[k]===1&&t>1){SEEN[k]=t;cv=true}});
     Object.entries(w.c||{}).forEach(([k,x])=>{const c=CHK[k];if(!x.d||x.m||(c&&c.open&&c.t>x.t))return;if(!c||!c.done||(x.e||0)>(c.e||0)||((x.e||0)===(c.e||0)&&(x.rn||0)>(c.rn||0))){CHK[k]={...(c||{}),done:true,open:false,t:x.t,e:x.e,n:x.n,ok:x.ok,na:x.na||0,mis:x.mis||[],w:x.w||{},h:x.h||[],rn:x.rn||0,rk:x.rk||0,manual:!!x.m,n0:0,...(x.lv?{lv:x.lv,ids:x.ids||[]}:{})};cc=true}});
     Object.entries(w.r||{}).forEach(([k,x])=>{const r=REM[k];if(!r||(x.l||0)>(r.l||0)){REM[k]={...x,t:Math.max(x.t||0,r?r.t||0:0),n:Math.max(x.n||0,r?r.n||0:0),k:Math.max(x.k||0,r?r.k||0:0)};cr=true}});
     Object.entries(w.xl||{}).forEach(([id,A])=>{const a=XL[id]||[],add=(A||[]).filter(x=>!a.some(y=>y.t===x.t));if(add.length){XL[id]=a.concat(add).sort((p,q)=>p.t-q.t);cx=true}});
@@ -2612,7 +2617,7 @@ const EXM=(()=>{
   setInterval(()=>{if(!cur&&!$('#dlg').classList.contains('on'))refresh()},30000);
   document.addEventListener('visibilitychange',()=>refresh(1));
   // 老師給的「掃碼作答」網址帶 ex=1：加入班級後直接打開
-  setTimeout(async()=>{auto();if(cur)return;await refresh(1);const u=new URL(location.href);if(u.searchParams.get('ex')&&TRK.cls()){u.searchParams.delete('ex');history.replaceState(null,'',u);const x=todo()||last();if(x&&!cur){if($('#guide').classList.contains('on'))closeGuide();open(x)}}},0);
+  setTimeout(async()=>{auto();if(cur)return;await refresh(1);const u=new URL(location.href);if(u.searchParams.get('ex')&&TRK.cls()){const xi=u.searchParams.get('ex');u.searchParams.delete('ex');history.replaceState(null,'',u);const x=X(xi)||todo()||last();if(x&&!cur){if($('#guide').classList.contains('on'))closeGuide();open(x)}}},0);
   return {todo,open,refresh,rec:()=>R,
     merge(o){let c=false;Object.entries(o||{}).forEach(([id,x])=>{const r=R[id];if(x&&x.k&&(!r||(x.k||0)>(r.k||0))){R[id]=x;c=true}});if(c)put('eq7-ex',R);return c},
     home(){const x=todo();if(x){const n=Q&&Q.id===x.id?Object.keys(Q.a).length:0;return {say:`老師派了單元測驗：${secs(x)}，${x.n} 題，<b>${over(x)?'已過截止時間，還可以補交':when(x.due)+' 前交'}</b>。`,go:`<button class="go1" type="button" data-exo="${x.id}">${n?`接著做測驗（已答 ${n} 題）`:'開始單元測驗'} ›</button>`}}
