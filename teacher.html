@@ -142,7 +142,7 @@ body.board #navcls{display:flex}
 #chl{position:absolute;left:0;right:0;top:64px;bottom:0;background:var(--bg);display:none;z-index:5}
 #chl.on{display:block}
 #chl .chw{position:absolute;inset:0;padding:12px 24px;display:flex;flex-direction:column;gap:6px}
-#chl .chtop{display:flex;align-items:center;gap:12px}#chl h2{margin:0 auto 0 0;font-size:26px}
+#chl .chtop{display:flex;align-items:center;gap:8px 12px}#chl .chtop.run{flex-wrap:wrap}#chl .chtop.run>*{white-space:nowrap;flex:none}#chl .chset{flex:1 0 100%!important;display:flex;align-items:center;gap:28px}#chl h2{margin:0 auto 0 0;font-size:26px}
 #chl .chseg{display:flex;border:2px solid var(--pri);border-radius:12px;overflow:hidden}#chl .chseg button{border:0;background:#fff;color:var(--pri);font-family:inherit;font-size:17px;font-weight:700;padding:8px 16px;cursor:pointer}#chl .chseg button[aria-pressed="true"]{background:var(--pri);color:#fff}
 #chl .chmain.nolist{justify-content:center;gap:48px}#chl .chmain.nolist .chside{flex:none;width:340px;justify-content:center}#chl .chmain.nolist .chbig{flex-direction:column;align-items:flex-start;font-size:30px}#chl .chmain.nolist .chbig b{font-size:120px}#chl .chmain.nolist .chbig span{margin:0;font-size:30px}
 #chl .chopt{font-size:15px;font-weight:700;display:flex;align-items:center;gap:4px;cursor:pointer}#chl .chopt input{width:20px;height:20px}
@@ -637,12 +637,12 @@ const CHL=(()=>{
     const nm=s=>{const x=LIST.find(v=>v.seat===s);return x?.where?.nick||''};
     const rows=[...LIST].sort((a,b)=>a.seat-b.seat).map(s=>({s:s.seat,n:st.by[s.seat]||0,nk:nm(s.seat)}));
     const mx=Math.max(1,...rows.map(r=>r.n));
-    $('#chl').innerHTML=`<div class="chw"><div class="chtop"><h2>全班速解挑戰<small>${cfg.lv?LV[cfg.lv][0]:'難度自選'}${cfg.per?`・每人至少 ${cfg.per} 題`:'・不限題數'}</small></h2>
-      <span class="chseg" role="group" aria-label="圖形">${Object.entries(GFIG.TH).map(([k,v])=>`<button type="button" data-cth="${k}" aria-pressed="${th===k}">${v.n}</button>`).join('')}</span>
-      <label class="chopt"><input type="checkbox" id="chlist" ${cfg.list!==false?'checked':''}> 列出每人顏色與貢獻</label>
-      <label class="chgoal">全班目標 <input id="chgoal" type="number" min="5" max="3000" step="5" value="${cfg.goal}"> 題</label>
+    $('#chl').innerHTML=`<div class="chw"><div class="chtop run"><h2>全班速解挑戰<small>${cfg.lv?LV[cfg.lv][0]:'難度自選'}${cfg.per?`・每人至少 ${cfg.per} 題`:'・不限題數'}</small></h2>
       <button class="btn ghost" type="button" id="chqr">學生網址</button><button class="btn" type="button" id="chstop">結束挑戰</button>
-      <button class="btn ghost" type="button" id="chx">關閉 ×</button></div>
+      <button class="btn ghost" type="button" id="chx">關閉 ×</button>
+      <div class="chset"><span class="chseg" role="group" aria-label="圖形">${Object.entries(GFIG.TH).map(([k,v])=>`<button type="button" data-cth="${k}" aria-pressed="${th===k}">${v.n}</button>`).join('')}</span>
+      <label class="chopt"><input type="checkbox" id="chlist" ${cfg.list!==false?'checked':''}> 列出每人顏色與貢獻</label>
+      <label class="chgoal">全班目標 <input id="chgoal" type="number" min="5" max="3000" step="5" value="${cfg.goal}"> 題</label></div></div>
       <p class="chnote" id="chmsg">${`挑戰進行中（${new Date(cfg.t0*1000).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})} 開始）。學生加入班級後按「速解挑戰」，每答對一題，就用他的顏色長一格。老師後台開著，學生才看得到全班的進度。`}</p>
       <div class="chmain${cfg.list===false?' nolist':''}" id="chbody">${body(st,nw)}</div></div>`}
   function body(st,nw){const th=cfg.th,full=st.tot>=cfg.goal;
