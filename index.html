@@ -599,6 +599,15 @@ html.fk-on:not(.mob) #dsteps{padding-right:max(18px,calc(var(--fkr,0px)/var(--k,
 .mp1{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-left:10px;padding:0 14px 0 10px;border:0;border-radius:14px;background:#CFE8DE;color:var(--ink);font:inherit;font-weight:700;font-size:20px;vertical-align:middle;white-space:nowrap}.mp1:hover{background:#BFDFD2}.mp1 svg{width:26px;height:26px}
 .mob .mp1{margin:8px 0 0}
 #home .tp{justify-content:flex-end}
+
+/* v3.145 右上角只有一個「加入班級」；加入後是「班級・座號 暱稱 ▾」 */
+.cls .btn,.cls .btn:hover{display:inline-flex;align-items:center;gap:10px;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);text-decoration:none;padding:8px 22px;min-height:48px;font-weight:700;white-space:nowrap}
+.cls .btn:hover{background:#EAF3EF}.cls .btn .nm{max-width:15em;overflow:hidden;text-overflow:ellipsis}.cls .btn i{font-style:normal}
+.cls{flex-wrap:wrap;justify-content:flex-end;gap:4px 12px}.mob .cls{flex:1 1 100%;justify-content:flex-end}.mob .cls .st{order:2;flex:1 0 100%;text-align:right}
+#joinf .acts .btn+.btn{margin-left:14px}.mob .cls .btn .nm{max-width:11em}#joinf .acts .btn{font-size:21px;min-height:52px;padding:8px 24px}
+.web .src,.web #home .src{display:none}
+.jlead{margin:0;font-size:21px;line-height:1.6}.jt{align-self:flex-start;border:0;background:none;font:inherit;font-size:18px;text-decoration:underline;text-underline-offset:5px;color:var(--sub);min-height:44px;padding:0;cursor:pointer}
+.nojoin{margin:14px 0 0;font-size:19px;line-height:1.6;color:var(--sub)}.nojoin button{border:0;background:none;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:5px;min-height:44px;padding:0 4px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -745,7 +754,7 @@ window.FAREC = (function () {
           if (!(e && e.code === 'permission-denied')) throw e;
           const me = id();   // 換到別台登入過：接手回來再傳一次（每一份最多接手 3 次）
           if (me && me.code === r.code && +me.seat === +r.seat && (r.cl = (r.cl || 0) + 1) <= 3) { try { await claim(); again = true; continue; } catch (x) { bad = x.say ? x.message : ''; } }
-          bad = bad || '這個座號的紀錄傳不出去，請重新登入，或告訴老師。';
+          bad = bad || '這個座號的紀錄傳不出去，請重新加入班級，或告訴老師。';
           r.nx = Date.now() + 6e5; if (Date.now() - r.t > KEEP) delete out[k];   // 老師擋下的：10 分鐘後再試
         }
       }
@@ -958,7 +967,7 @@ const SNK=(()=>{
     if((o?o.t0+'|'+o.lv+'|'+o.per:'')===(n?n.t0+'|'+n.lv+'|'+n.per:'')){const e=$('#game .gside');if(e)e.innerHTML=sideAll();return}
     note=n?(o?'老師改了挑戰的設定。':'老師開了全班挑戰，大家一起蓋！'):o?`老師結束了全班挑戰，全班一共蓋了 ${was.tot||0} 格。現在可以自己選圖形和難度。`:'';
     start(n?n.lv||S.lv:box().last||'easy')}
-  const ONLY=()=>document.body.classList.contains('gonly'),who=()=>{const c=TRK.cls();return c?`${esc(c.name||c.code)}　${esc(c.seat)} 號　${esc(c.nick||'')}<small id="gst">${esc(gst)}</small>`:'未登入，不會傳給老師<button class="btn" type="button" data-glogin="1">登入</button>'};
+  const ONLY=()=>document.body.classList.contains('gonly'),who=()=>{const c=TRK.cls();return c?`${esc(c.name||c.code)}　${esc(c.seat)} 號　${esc(c.nick||'')}<small id="gst">${esc(gst)}</small>`:'<button class="btn" type="button" data-glogin="1">加入班級</button>'};
   /* 登入後每一題的作答傳給老師（Ryan 2026-12-29）：一頁一份 eq_classes/{代碼}/prac，格式和自主練習相同，mode＝sp。
      q：tp 題型、lv 難度、a 正解、c 最後填的、r 1 答對／0 還沒對、w 錯幾次、rv 看了答案、s 停在這題的秒數、ev 過程「秒|t|填的|對錯」「秒|v」 */
   let gst='會傳給老師',on=null,onT=0;
@@ -1078,7 +1087,7 @@ FK.add('#mi input',()=>{const t=P&&P.it.steps[P.k]?P.it.steps[P.k].type:'num';re
 FK.add('#game [data-gi]:not(.gh),#game [data-gf]',e=>({m:'num',lab:'對答案',key:GF.key,go:GF.go,area:e.closest('.gq')}));
 FK.add('#j-code',()=>({m:'code',lab:'下一格',go:()=>$('#j-seat').focus()}));
 FK.add('#j-seat',()=>({m:'dig',lab:'下一步',go:J}));
-FK.add('#j-nick',()=>({m:'code',text:1,lab:'登入',go:J}));}
+FK.add('#j-nick',()=>({m:'code',text:1,lab:'加入',go:J}));}
 /* ---------- 縮放 16:9 ---------- */
 let MOB=false;
 function fit(){const st=$('#stage'),R=document.documentElement,vw=R.clientWidth,vh=R.clientHeight,k=Math.min(vw/1280,vh/720),was=MOB;  // 用版面寬度，手機瀏覽器的 innerWidth 會被畫面內容撐大
@@ -1222,7 +1231,9 @@ const BOX=(()=>{
 })();
 
 /* ---------- 影片來源 ---------- */
-let SRC=localStorage.getItem('eq7-src')||(location.protocol==='file:'?'local':'online');
+// v3.145（Ryan 2026-12-30）：網站上一律播線上版、不顯示切換；電腦裡直接打開的檔案才可以切換本機／線上
+const LOCAL=location.protocol==='file:';document.documentElement.classList.toggle('web',!LOCAL);
+let SRC=LOCAL?localStorage.getItem('eq7-src')||'local':'online';
 function setSrc(v){SRC=v;localStorage.setItem('eq7-src',v);document.querySelectorAll('[data-src]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.src===v));if(cur)renderTab()}
 document.querySelectorAll('[data-src]').forEach(b=>b.addEventListener('click',()=>setSrc(b.dataset.src)));
 function ytId(u){const m=String(u).match(/(?:youtu\.be\/|shorts\/|embed\/|[?&]v=)([\w-]{11})/);return m?m[1]:null}
@@ -1548,7 +1559,7 @@ function renderTab0(stay){
     const say=hf?'上次做到一半，還沒交卷。接著做完就知道自己會了沒。':!c.done?'5 題，做完按「交卷」，就知道自己會了沒。':c.manual?'還沒有讀到你的成績，請再測一次。':`${c.n} 題答對 <b>${c.ok}</b> 題${redo(c)?`，${wrTx(c)}。`:nl?`，再補 ${nl} 個地方就平衡了。`:fx?'，要補的都補好了，天平平衡了！':'，全部答對！'}`;
     // 錯的補好了，砝碼也放回天平
     const o={k:key,n,ok:c.done&&!c.manual?(fx?n:c.ok):0,bad:c.done&&!c.manual&&!fx?n-c.ok:0,l:n+' 題',r:!c.done||c.manual?'答對幾題？':fx?`答對 ${c.ok}＋補好 ${n-c.ok}`:`答對 ${c.ok} 題`};
-    P.innerHTML=`<div class="hero"><div class="tx"><div class="hd">${H}<p class="say" role="status">${say}</p></div><div class="ac"><button class="go1" type="button" ${act}>${lab} ›</button>${lks([c.done&&!bad?`<button type="button" ${again}>再測一次</button>`:'',mpB(S,tab),S.id==='3-2'?gm(tab===3?'hard':'easy'):''])}</div></div><div class="pic">${balHtml(o)}</div></div>`;
+    P.innerHTML=`<div class="hero"><div class="tx"><div class="hd">${H}<p class="say" role="status">${say}</p></div><div class="ac"><button class="go1" type="button" ${act}>${lab} ›</button>${lks([c.done&&!bad?`<button type="button" ${again}>再測一次</button>`:'',mpB(S,tab),S.id==='3-2'?gm(tab===3?'hard':'easy'):''])}${c.done&&!c.manual&&!TRK.cls()?'<p class="nojoin">這次成績只存在這台裝置。<br>想讓老師看到，先<button type="button" data-join="1">加入班級</button>再測一次。</p>':''}</div></div><div class="pic">${balHtml(o)}</div></div>`;
     balGo(P,o);return}
   remedyPage(S,L,tab,CK,go);
 }
@@ -1600,7 +1611,7 @@ function playVideo(url,title,kind){
     return;}
   $('#dbody').innerHTML=`<div id="vwrap"><video controls playsinline preload="metadata"></video></div>`;
   const v=$('#dbody video');
-  v.addEventListener('error',()=>{$('#vwrap').innerHTML=`<div id="vmsg">找不到這支影片。<br>本機版請確認這個網頁放在「115年教學互動式網頁設計與成品」資料夾裡，影片在「115-教科書／_教學影片」。<br>或把右上角影片來源切到「線上」。</div>`});
+  v.addEventListener('error',()=>{$('#vwrap').innerHTML=`<div id="vmsg">找不到這支影片。<br>本機版請確認這個網頁放在「115年教學互動式網頁設計與成品」資料夾裡，影片在「115-教科書／_教學影片」。<br>或回主畫面，把右下角的影片來源切到「線上」。</div>`});
   v.src=url;v.play().catch(()=>{});
 }
 
@@ -2353,10 +2364,10 @@ const TRK=(()=>{
   }
   function ui(msg){
     const el=document.getElementById('cls');if(!el)return;
-    if(!C){el.innerHTML=`<span>未登入<br><span class="st">紀錄只留在這台裝置，不會傳給老師</span></span><button class="btn" type="button" id="cls-join">登入</button>`;return}
+    if(!C){el.innerHTML='<button class="btn" type="button" id="cls-join">加入班級</button>';return}
     const dot=state==='on'?'on':state==='err'?'err':'';
-    const txt=msg||(state==='on'?'進度會自動傳給老師':state==='err'?'暫時連不上，進度先存在這台裝置':'連線中…');
-    el.innerHTML=`<span class="dot ${dot}" aria-hidden="true"></span><span>${esc(C.name||C.code)}　${esc(C.seat)} 號${C.nick?'　'+esc(C.nick):''}<br><span class="st">${esc(txt)}</span></span><button class="btn ghost" type="button" id="cls-join">登出</button>`;
+    const txt=msg||(state==='err'?'暫時連不上，進度先存在這台裝置':'');
+    el.innerHTML=`${txt?`<span class="st">${esc(txt)}</span>`:''}<button class="btn in" type="button" id="cls-join" aria-haspopup="dialog"><span class="dot ${dot}" aria-hidden="true"></span><span class="nm">${esc(C.name||C.code)}・${esc(C.seat)} 號${C.nick?' '+esc(C.nick):''}</span><i aria-hidden="true">▾</i></button>`;
   }
   const ckOut=()=>{const o={};for(const k in CHK){const c=CHK[k];if(c.done||c.h)o[k]={t:c.t||0,e:c.e||0,d:c.done?1:0,n:c.n||0,ok:c.ok||0,mis:c.mis||[],w:c.w||{},h:c.h||[],rn:c.rn||0,rk:c.rk||0,...(c.na?{na:c.na}:{}),...(c.lv?{lv:c.lv,ids:c.ids||[]}:{}),...(c.manual?{m:1}:{})}}return o};
   const xlTrim=()=>{const A=[];for(const k in XL){XL[k]=XL[k].slice(-XL_PER);XL[k].forEach(x=>A.push([x.t,k,x]))}A.sort((p,q)=>p[0]-q[0]).slice(0,Math.max(0,A.length-XL_ALL)).forEach(([,k,x])=>{XL[k]=XL[k].filter(y=>y!==x);if(!XL[k].length)delete XL[k]})};
@@ -2374,7 +2385,7 @@ const TRK=(()=>{
     Object.entries((w.x||{}).b||{}).forEach(([id,n])=>{const x=XTR[id]||{n:0,i:0};if(ITEMS[id]&&n>x.n){XTR[id]={n,i:Math.max(x.i,n)};ch=true}});
     Object.entries(w.a||{}).forEach(([id,L])=>{const a=LG[id]||[],add=(L||[]).filter(r=>!a.includes(r));if(add.length){LG[id]=a.concat(add).sort((p,q)=>(+p.split('|')[3]||0)-(+q.split('|')[3]||0)).slice(-LG_PER);ch=true}});
     // 2026-12-29：①看過的影片、③小檢核結果、④補救、多練一題的作答也跟著座號走
-    let cc=false,cv=false,cr=false,cx=false;(w.v||[]).forEach(k=>{if(!SEEN[k]){SEEN[k]=1;cv=true}});
+    let cc=false,cv=false,cr=false,cx=false;(Array.isArray(w.v)?w.v:[]).forEach(k=>{if(!SEEN[k]){SEEN[k]=1;cv=true}});
     Object.entries(w.c||{}).forEach(([k,x])=>{const c=CHK[k];if(!x.d||x.m||(c&&c.open&&c.t>x.t))return;if(!c||!c.done||(x.e||0)>(c.e||0)||((x.e||0)===(c.e||0)&&(x.rn||0)>(c.rn||0))){CHK[k]={...(c||{}),done:true,open:false,t:x.t,e:x.e,n:x.n,ok:x.ok,na:x.na||0,mis:x.mis||[],w:x.w||{},h:x.h||[],rn:x.rn||0,rk:x.rk||0,manual:!!x.m,n0:0,...(x.lv?{lv:x.lv,ids:x.ids||[]}:{})};cc=true}});
     Object.entries(w.r||{}).forEach(([k,x])=>{const r=REM[k];if(!r||(x.l||0)>(r.l||0)){REM[k]={...x,t:Math.max(x.t||0,r?r.t||0:0),n:Math.max(x.n||0,r?r.n||0:0),k:Math.max(x.k||0,r?r.k||0:0)};cr=true}});
     Object.entries(w.xl||{}).forEach(([id,A])=>{const a=XL[id]||[],add=(A||[]).filter(x=>!a.some(y=>y.t===x.t));if(add.length){XL[id]=a.concat(add).sort((p,q)=>p.t-q.t);cx=true}});
@@ -2420,28 +2431,26 @@ const TRK=(()=>{
   function startHB(){clearInterval(hb);hb=setInterval(()=>{if(C&&document.visibilityState==='visible')push()},60000)}
   // 老師給的網址或 QR Code：?c＝代碼。班級已經知道，學生不用再輸入
   const urlC=()=>{const u=(new URLSearchParams(location.search).get('c')||'').trim().toUpperCase();return /^[A-Z0-9]{4,8}$/.test(u)?u:''};
-  const opt=(id,t,s)=>`<button class="lgb" type="button" id="${id}"><b>${t}</b><span>${s}</span></button>`;
   function openLogin(){
-    if(C){openDlg('目前登入');$('#dbody').innerHTML=`<div id="joinf"><p class="jw">${esc(C.name||C.code)}　${esc(C.seat)} 號<b>${esc(C.nick||'')}</b></p><p style="margin:0;color:var(--sub)">登出後，你的紀錄會留著，下次登入再接著練。</p><div class="acts" style="justify-content:flex-start"><button class="btn" type="button" id="me-out">登出</button><button class="btn ghost" type="button" id="me-ch">換人登入</button></div></div>`;
+    if(C){openDlg('我的班級');$('#dbody').innerHTML=`<div id="joinf"><p class="jw">${esc(C.name||C.code)}　${esc(C.seat)} 號<b>${esc(C.nick||'')}</b></p><p style="margin:0;color:var(--sub)">老師看得到你的練習。登出後，你的紀錄會留著，下次加入再接著練。</p><div class="acts" style="justify-content:flex-start"><button class="btn" type="button" id="me-out">登出</button><button class="btn ghost" type="button" id="me-ch">換人</button></div></div>`;
       $('#me-ch').addEventListener('click',()=>openJoin());$('#me-out').addEventListener('click',async()=>{$('#me-out').disabled=true;clearTimeout(timer);await Promise.race([push(),new Promise(r=>setTimeout(r,3000))]);hold=true;try{if(C.pc&&JSON.parse(localStorage.getItem('fa-prac-class')||'""')===C.pc)localStorage.removeItem('fa-prac-class')}catch(_){}localStorage.removeItem('eq7-class');moved()});return}
-    openDlg('登入');$('#dbody').innerHTML=`<div id="joinf"><p style="margin:0;font-weight:700">你是學生還是老師？</p>${opt('lg-s','我是學生','用班級代碼和座號登入，練習情形會傳給老師')}${opt('lg-t','我是老師','設定班級、看學生的練習情形')}</div>`;
-    $('#lg-s').addEventListener('click',()=>openJoin());$('#lg-t').addEventListener('click',openTeacher);
+    openJoin();
   }
   function openJoin(){
-    openDlg('學生登入');let last='';try{last=JSON.parse(localStorage.getItem('fa-last-code')||'""')}catch(_){}
+    openDlg('加入班級');let last='';try{last=JSON.parse(localStorage.getItem('fa-last-code')||'""')}catch(_){}
     const uc=urlC(),lock=!!uc&&(!C||C.code!==uc);
-    $('#dbody').innerHTML=`<form id="joinf" autocomplete="off"><div id="j-a"><p style="margin:0;color:var(--sub)">登入後，你練習到哪裡、每一題怎麼作答，都會傳給老師。換了平板或電腦，再輸入一次就能接著練。</p>
+    $('#dbody').innerHTML=`<form id="joinf" autocomplete="off"><div id="j-a"><p class="jlead">加入後，老師看得到你的練習，也能幫你。不加入也可以自己練習。</p>
       ${lock?`<div class="jcls" id="j-cls"><span>班級</span><b id="j-cn">${esc(uc)}</b><button type="button" id="j-un">不是這一班</button></div>`:''}
       <label id="j-cl"${lock?' hidden':''}>班級代碼<input id="j-code" maxlength="8" value="${esc(lock?uc:last)}" autocapitalize="characters" placeholder="例如 AB12CD"></label>
       <label>座號<input id="j-seat" inputmode="numeric" maxlength="2" placeholder="1～99"></label></div>
-      <div id="j-b"></div><div class="msg" id="j-msg" role="alert"></div><div class="acts" style="justify-content:flex-start" id="j-row"></div></form>`;
-    const say=(m,w)=>{$('#j-msg').style.color=w?'var(--sub)':'';$('#j-msg').textContent=m||''},row=h=>$('#j-row').innerHTML=h,R1='<button class="btn" type="submit" id="j-go">下一步</button><button class="btn ghost" type="button" id="j-x">不登入，自由練習</button>';
+      <div id="j-b"></div><div class="msg" id="j-msg" role="alert"></div><div class="acts" style="justify-content:flex-start" id="j-row"></div><button class="jt" type="button" id="lg-t">老師登入</button></form>`;$('#lg-t').addEventListener('click',openTeacher);
+    const say=(m,w)=>{$('#j-msg').style.color=w?'var(--sub)':'';$('#j-msg').textContent=m||''},row=h=>$('#j-row').innerHTML=h,R1='<button class="btn" type="submit" id="j-go">下一步</button><button class="btn ghost" type="button" id="j-x">'+(C?'取消':'自己練習')+'</button>';
     let ask=null;const bx=()=>$('#j-x').addEventListener('click',()=>{if(urlC()){const u=new URL(location.href);u.searchParams.delete('c');history.replaceState(null,'',u)}closeDlg()});row(R1);bx();
     if(lock){const un=m=>{if(!$('#j-cls'))return;$('#j-cls').remove();$('#j-cl').hidden=false;say(m);$('#j-code').focus()},el=$('#j-cn');
       $('#j-un').addEventListener('click',()=>un());
       core().then(({F,db})=>F.getDoc(F.doc(db,EQ_COL,uc))).then(s=>{if(!el.isConnected)return;if(!s.exists())un('找不到這個班級代碼，請再確認一次。');else if(s.data().active===false)un('這個班級已經關閉，請問老師。');else{if(s.data().name)el.textContent=s.data().name;if(s.data().size)$('#j-seat').placeholder='1～'+s.data().size}}).catch(()=>{})}
-    const again=m=>{ask=null;$('#j-a').hidden=false;$('#j-b').innerHTML='';row(R1);bx();say(m);$('#j-seat').focus();$('#j-seat').select()};$('#j-code').addEventListener('focus',e=>setTimeout(()=>e.target.select(),0));
-    const fin=async nick=>{say('登入中…',1);document.querySelectorAll('#j-row button').forEach(b=>b.disabled=true);try{await join(ask.code,ask.seat,nick,ask.k)}catch(e){if(!$('#j-row'))return;say('登入失敗，請檢查網路後再按一次。');document.querySelectorAll('#j-row button').forEach(b=>b.disabled=false)}};
+    const again=m=>{ask=null;$('#j-a').hidden=false;$('#lg-t').hidden=false;$('#j-b').innerHTML='';row(R1);bx();say(m);$('#j-seat').focus();$('#j-seat').select()};$('#j-code').addEventListener('focus',e=>setTimeout(()=>e.target.select(),0));
+    const fin=async nick=>{say('加入中…',1);document.querySelectorAll('#j-row button').forEach(b=>b.disabled=true);try{await join(ask.code,ask.seat,nick,ask.k)}catch(e){if(!$('#j-row'))return;say('加入失敗，請檢查網路後再按一次。');document.querySelectorAll('#j-row button').forEach(b=>b.disabled=false)}};
     $('#joinf').addEventListener('submit',async e=>{e.preventDefault();
       if(ask){if(!$('#j-nick'))return;const n=$('#j-nick').value.replace(/\s+/g,' ').trim();return n?fin(n):say('請填暱稱或代號。')}
       const code=$('#j-code').value.trim().toUpperCase(),seat=$('#j-seat').value.trim().replace(/[０-９]/g,d=>String.fromCharCode(d.charCodeAt(0)-65248));
@@ -2449,13 +2458,13 @@ const TRK=(()=>{
       if(!/^[1-9][0-9]?$/.test(seat))return say('座號請填 1～99。');
       say('查詢中…',1);$('#j-go').disabled=true;
       let k;try{k=await peek(code,seat)}catch(x){if($('#j-go')){say(x.code?'連不上網路，請稍後再試。':x.message);$('#j-go').disabled=false}return}
-      if(!$('#j-a'))return;ask={code,seat:+seat,k};$('#j-a').hidden=true;say('');const nm=`${esc(k.cs.name||code)}　${+seat} 號`;
-      if(k.nick){$('#j-b').innerHTML=`<p class="jw">${nm}<b id="j-who">${esc(k.nick)}</b></p><p style="margin:0">這是你嗎？之前的練習紀錄會接著用。</p>`;row('<button class="btn" type="button" id="j-yes">是我，登入</button><button class="btn ghost" type="button" id="j-no">不是我</button>');
+      if(!$('#j-a'))return;ask={code,seat:+seat,k};$('#j-a').hidden=true;$('#lg-t').hidden=true;say('');const nm=`${esc(k.cs.name||code)}　${+seat} 號`;
+      if(k.nick){$('#j-b').innerHTML=`<p class="jw">${nm}<b id="j-who">${esc(k.nick)}</b></p><p style="margin:0">這是你嗎？之前的練習紀錄會接著用。</p>`;row('<button class="btn" type="button" id="j-yes">是我，加入</button><button class="btn ghost" type="button" id="j-no">不是我</button>');
         $('#j-yes').addEventListener('click',()=>fin(k.nick));$('#j-no').addEventListener('click',()=>again('請再看一次班級和座號。座號沒有填錯的話，請告訴老師。'));$('#j-yes').focus()}
-      else{$('#j-b').innerHTML=`<p class="jw">${nm}</p><label>第一次登入，取一個暱稱或代號（不要寫真實姓名）<input id="j-nick" maxlength="12" placeholder="例如 小晴、K07" style="text-transform:none"></label>`;row('<button class="btn" type="submit" id="j-go">登入</button><button class="btn ghost" type="button" id="j-no">改座號</button>');$('#j-no').addEventListener('click',()=>again());$('#j-nick').focus()}});
+      else{$('#j-b').innerHTML=`<p class="jw">${nm}</p><label>第一次加入，取一個暱稱或代號（不要寫真實姓名）<input id="j-nick" maxlength="12" placeholder="例如 小晴、K07" style="text-transform:none"></label>`;row('<button class="btn" type="submit" id="j-go">加入班級</button><button class="btn ghost" type="button" id="j-no">改座號</button>');$('#j-no').addEventListener('click',()=>again());$('#j-nick').focus()}});
     setTimeout(()=>$(lock||last?'#j-seat':'#j-code')?.focus(),30);
   }
-  document.addEventListener('click',e=>{if(e.target.closest('#cls-join'))openLogin()});
+  document.addEventListener('click',e=>{if(e.target.closest('#cls-join,[data-join]'))openLogin()});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){pulled=0;soon(300)}});
   // 在小檢核（自主練習）那邊或別的分頁登入、登出、換人
   addEventListener('storage',e=>{if(e.key!=='eq7-class')return;let n=null;try{n=JSON.parse(e.newValue||'null')}catch(_){}

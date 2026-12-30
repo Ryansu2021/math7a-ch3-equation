@@ -300,7 +300,7 @@ function locText(w){
   const S=SEC[w.s];if(!S)return w.s;
   if(!w.lv)return `${S.id} 開頭（整節課程）`;
   let t=`${S.id} 第 ${w.lv} 關　${S.levels[w.lv-1]||''}`;
-  if(w.it)t+=`｜${w.v||'步驟練習'}：${M.items[w.it]||w.it}`;
+  if(w.it)t+=`｜${typeof w.v==='string'&&w.v||'步驟練習'}：${M.items[w.it]||w.it}`;
   return t;
 }
 function locKey(w){if(!w||!w.s||w.s==='home')return '首頁';if(!SEC[w.s])return w.s==='opening'?'章首':w.s==='closing'?'章末':w.s;return w.lv?`${w.s} 第 ${w.lv} 關`:`${w.s} 開頭`}
@@ -642,7 +642,7 @@ const CHL=(()=>{
       <label class="chgoal">全班目標 <input id="chgoal" type="number" min="5" max="3000" step="5" value="${cfg.goal}"> 題</label>
       <button class="btn ghost" type="button" id="chqr">學生網址</button><button class="btn" type="button" id="chstop">結束挑戰</button>
       <button class="btn ghost" type="button" id="chx">關閉 ×</button></div>
-      <p class="chnote" id="chmsg">${`挑戰進行中（${new Date(cfg.t0*1000).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})} 開始）。學生登入班級後按「速解挑戰」，每答對一題，就用他的顏色長一格。老師後台開著，學生才看得到全班的進度。`}</p>
+      <p class="chnote" id="chmsg">${`挑戰進行中（${new Date(cfg.t0*1000).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})} 開始）。學生加入班級後按「速解挑戰」，每答對一題，就用他的顏色長一格。老師後台開著，學生才看得到全班的進度。`}</p>
       <div class="chmain${cfg.list===false?' nolist':''}" id="chbody">${body(st,nw)}</div></div>`}
   function body(st,nw){const th=cfg.th,full=st.tot>=cfg.goal;
     const nm=s=>{const x=LIST.find(v=>v.seat===s);return x?.where?.nick||''};
