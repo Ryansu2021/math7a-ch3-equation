@@ -226,7 +226,7 @@ body.board #navcls{display:flex}
 <div id="share" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="panel">
   <div id="sh-qr"></div><div>
   <h2 id="sh-t" style="margin:0">掃碼加入班級</h2>
-  <p style="margin:8px 0 14px;color:var(--sub);font-size:18px">學生掃碼就進到這一班，不用輸入代碼，只要填座號、暱稱或代號。</p>
+  <p id="sh-p" style="margin:8px 0 14px;color:var(--sub);font-size:18px">學生掃碼就進到這一班，不用輸入代碼，只要填座號、暱稱或代號。</p>
   <p style="margin:0;color:var(--sub)">不能掃碼的，在單元入口首頁按「加入班級」，輸入代碼：</p>
   <div class="big" id="sh-code"></div>
   <div class="url" id="sh-url"></div>
@@ -498,7 +498,7 @@ async function listClasses(){
   $('#clist').dataset.rows=JSON.stringify(rows);CLASSES=rows;fillSel();
 }
 function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const r=crypto.getRandomValues(new Uint32Array(6));for(const x of r)s+=A[x%A.length];return s}
-function openShare(q=''){const u=UNIT_URL+'?'+q+'c='+CLS.code;$('#sh-t').textContent=CLS.name?`掃碼加入「${CLS.name}」`:'掃碼加入班級';$('#sh-code').textContent=CLS.code;$('#sh-url').textContent=u;$('#sh-qr').innerHTML=qrSvg(u);$('#share').classList.add('on')}
+function openShare(q=''){const u=UNIT_URL+'?'+q+'c='+CLS.code;const G=/game=/.test(q)||CHL.live();$('#sh-t').textContent=G?`掃碼加入挑戰${CLS.name?`「${CLS.name}」`:''}`:CLS.name?`掃碼加入「${CLS.name}」`:'掃碼加入班級';$('#sh-p').textContent=G?'全班挑戰進行中：學生掃碼、填座號，就直接開始作答。已經加入的，掃了就進挑戰。':'學生掃碼就進到這一班，不用輸入代碼，只要填座號、暱稱或代號。';$('#sh-code').textContent=CLS.code;$('#sh-url').textContent=u;$('#sh-qr').innerHTML=qrSvg(u);$('#share').classList.add('on')}
 const mdlClose=()=>{if($('#mdl').dataset.busy)return;$('#mdl').classList.remove('on')};
 function mdl(html){$('#md-b').innerHTML=html;delete $('#mdl').dataset.busy;$('#mdl').classList.add('on')}
 function sizeDlg(code){const c=CLASSES.find(x=>x.code===code);if(!c)return;
@@ -637,13 +637,13 @@ const CHL=(()=>{
     const nm=s=>{const x=LIST.find(v=>v.seat===s);return x?.where?.nick||''};
     const rows=[...LIST].sort((a,b)=>a.seat-b.seat).map(s=>({s:s.seat,n:st.by[s.seat]||0,nk:nm(s.seat)}));
     const mx=Math.max(1,...rows.map(r=>r.n));
-    $('#chl').innerHTML=`<div class="chw"><div class="chtop run"><h2>全班速解挑戰<small>${cfg.lv?LV[cfg.lv][0]:'難度自選'}${cfg.per?`・每人至少 ${cfg.per} 題`:'・不限題數'}</small></h2>
-      <button class="btn ghost" type="button" id="chqr">學生網址</button><button class="btn" type="button" id="chstop">結束挑戰</button>
+    $('#chl').innerHTML=`<div class="chw"><div class="chtop run"><h2>全班進度（投影用）<small>速解挑戰・${cfg.lv?LV[cfg.lv][0]:'難度自選'}${cfg.per?`・每人至少 ${cfg.per} 題`:'・不限題數'}</small></h2>
+      <button class="btn ghost" type="button" id="chqr">學生掃碼加入挑戰</button><button class="btn" type="button" id="chstop">結束挑戰</button>
       <button class="btn ghost" type="button" id="chx">關閉 ×</button>
       <div class="chset"><span class="chseg" role="group" aria-label="圖形">${Object.entries(GFIG.TH).map(([k,v])=>`<button type="button" data-cth="${k}" aria-pressed="${th===k}">${v.n}</button>`).join('')}</span>
       <label class="chopt"><input type="checkbox" id="chlist" ${cfg.list!==false?'checked':''}> 列出每人顏色與貢獻</label>
       <label class="chgoal">全班目標 <input id="chgoal" type="number" min="5" max="3000" step="5" value="${cfg.goal}"> 題</label></div></div>
-      <p class="chnote" id="chmsg">${`挑戰進行中（${new Date(cfg.t0*1000).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})} 開始）。學生加入班級後按「速解挑戰」，每答對一題，就用他的顏色長一格。老師後台開著，學生才看得到全班的進度。`}</p>
+      <p class="chnote" id="chmsg">${`挑戰進行中（${new Date(cfg.t0*1000).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})} 開始）。學生掃碼或打開第三章網頁，加入班級後就直接進挑戰；每答對一題，就用他的顏色長一格。老師後台開著，學生才看得到全班的進度。`}</p>
       <div class="chmain${cfg.list===false?' nolist':''}" id="chbody">${body(st,nw)}</div></div>`}
   function body(st,nw){const th=cfg.th,full=st.tot>=cfg.goal;
     const nm=s=>{const x=LIST.find(v=>v.seat===s);return x?.where?.nick||''};
@@ -668,7 +668,7 @@ const CHL=(()=>{
   addEventListener('keydown',e=>{if(e.key==='Escape'&&on)close()});
   // 示範：每 1.2 秒有學生答對一題
   function demo(){clearInterval(demoT);let k=0;demoT=setInterval(()=>{if(!on||!cfg.on)return;const s=LIST[(k*7+Math.floor(Math.random()*5))%LIST.length];k++;s.where=s.where||{};s.where.g=s.where.g||{n:0,ts:[]};s.where.g.ts.push(now()+k);s.where.g.n++;drawBody()},1200)}
-  return {open,close,update,reset:()=>{cfg=null;last='';boot=false;close()},_cfg:()=>cfg,_stats:stats};
+  return {live:()=>!!cfg&&cfg.on,open,close,update,reset:()=>{cfg=null;last='';boot=false;close()},_cfg:()=>cfg,_stats:stats};
 })();
 window.CHL=CHL;
 /* ---------- 啟動 ---------- */

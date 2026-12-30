@@ -613,6 +613,8 @@ html.fk-on:not(.mob) #dsteps{padding-right:max(18px,calc(var(--fkr,0px)/var(--k,
 /* v3.146 全班挑戰：進度放在圖形上面，輸入工具打開時圖形自動縮小 */
 #game .gside:has(.gme) .gfig{order:1}#game .gside:has(.gme) :is(.gmsg,.gend){order:2}.fk-on #game .gside:has(.gme) :is(.gmsg,.gend){order:-1}
 html.fk-on:not(.mob) #stage #game .gside{max-height:var(--gsh,560px)}
+
+#game .gtop h2{white-space:nowrap}#game .gtop h2 small{font-size:.72em;font-weight:600;margin-left:.55em;padding-left:.6em;border-left:3px solid currentColor}
 </style>
 </head>
 <body>
@@ -969,12 +971,13 @@ const SNK=(()=>{
      進行中：登入的學生固定用老師指定的內容；老師忘了結束，最後一次更新 3 小時後自動算結束 */
   const live=c=>c&&c.on&&Date.now()/1000-Math.max(c.t0||0,c.upd||0)<10800?c:null,chOn=()=>CH&&TRK.cls()?CH:null,
     mineN=()=>{const c=chOn();return c?TRK.game().ts.filter(t=>t>=c.t0).length:0},leftN=()=>{const c=chOn();return c&&c.per?Math.max(0,c.per-mineN()):0};
+  const seen=c=>{try{sessionStorage.setItem('eq7-chin',String(c.t0))}catch(_){}};
   const pick=(a,n)=>{if(n>=a.length)return a;const s=new Set();while(s.size<n)s.add(Math.floor(Math.random()*a.length));return a.filter((_,i)=>s.has(i))};
-  function newCh(c){const o=chOn(),was=CH;c=live(c);if(JSON.stringify(c)===JSON.stringify(CH))return;CH=c;nw=0;const n=chOn();
+  function newCh(c){const o=chOn(),was=CH;c=live(c);if(JSON.stringify(c)===JSON.stringify(CH))return;CH=c;nw=0;const n=chOn();if(n)seen(n);
     if((o?o.t0+'|'+o.lv+'|'+o.per:'')===(n?n.t0+'|'+n.lv+'|'+n.per:'')){const e=$('#game .gside');if(e)e.innerHTML=sideAll();return}
     note=n?(o?'老師改了挑戰的設定。':'老師開了全班挑戰，大家一起蓋！'):o?`老師結束了全班挑戰，全班一共蓋了 ${was.tot||0} 格。現在可以自己選圖形和難度。`:'';
     start(n?n.lv||S.lv:box().last||'easy')}
-  const ONLY=()=>document.body.classList.contains('gonly'),who=()=>{const c=TRK.cls();return c?`${esc(c.name||c.code)}　${esc(c.seat)} 號　${esc(c.nick||'')}<small id="gst">${esc(gst)}</small>`:'<button class="btn" type="button" data-glogin="1">加入班級</button>'};
+  const ONLY=()=>document.body.classList.contains('gonly'),who=()=>{const c=TRK.cls();return c?`${esc(c.name||c.code)}　${esc(c.seat)} 號　${esc(c.nick||'')}<small id="gst">${esc(gst)}</small>`:'<button class="btn ghost" type="button" data-glogin="1">加入班級</button>'};
   /* 登入後每一題的作答傳給老師（Ryan 2026-12-29）：一頁一份 eq_classes/{代碼}/prac，格式和自主練習相同，mode＝sp。
      q：tp 題型、lv 難度、a 正解、c 最後填的、r 1 答對／0 還沒對、w 錯幾次、rv 看了答案、s 停在這題的秒數、ev 過程「秒|t|填的|對錯」「秒|v」 */
   let gst='會傳給老師',on=null,onT=0;
@@ -1007,6 +1010,11 @@ const SNK=(()=>{
   document.addEventListener('input',e=>{const i=e.target.dataset&&e.target.dataset.gi;if(i===undefined||!S)return;S.qs[+i].val=e.target.value;const p=e.target.closest('.gq').querySelector('.gpv');if(p)p.innerHTML=pvw(e.target.value);clearTimeout(SNK.kt);SNK.kt=setTimeout(keepS,400)});
   addEventListener('popstate',()=>{if(!ONLY()&&$('#game').classList.contains('on')&&!(history.state&&history.state.sp)){if($('#dlg').classList.contains('on'))closeDlg();close(0,1)}});
   function open(lv){try{if(!ONLY()&&!(history.state&&history.state.sp))history.pushState({sp:1},'')}catch(_){}$('#game').classList.add('on');start(lv||S?.lv||'easy');const cy=sessionStorage.getItem('eq7-spcarry');sessionStorage.removeItem('eq7-spcarry');if(cy&&TRK.cls()){try{const o=JSON.parse(cy),n=box()[o.lv];if(!n||!n.qs||!n.qs.some(q=>q.ev.length||q.st)){S=o;nw=0;render();keepS();S.qs.forEach((q,i)=>{if(q.ev.length)send(i)})}}catch(_){}}unw&&unw();unw=TRK.watchClass(newCh)}
+  /* v3.148（Ryan 2026-12-30）：老師開著全班挑戰時，掃哪一個 QR Code、打開以前存的網址，停在第三章首頁的都直接進挑戰。
+     同一次挑戰只帶進去一次：學生按「回第三章」之後就留在第三章 */
+  let at=0;async function auto(){if(ONLY()||!atHome()||!TRK.cls()||Date.now()-at<4000)return;at=Date.now();const c=live(await TRK.chNow());if(!c||!atHome())return;try{if(sessionStorage.getItem('eq7-chin')===String(c.t0))return}catch(_){}seen(c);CH=c;open(c.lv||'easy')}
+  const atHome=()=>!cur&&!['#game','#dlg','#map','#guide'].some(q=>$(q).classList.contains('on'));
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')auto()});
   const from=()=>ONLY()?GBACK?'回到練習':'國中數學練習':!cur?'':cur.special?(cur.special==='closing'?'回章末':'回章首'):'回 '+cur.id+(tab?` 第 ${tab} 關`:' 開頭');
   function close(home,pop){clock();keepS();on=null;FAREC.flush();if(ONLY()){const c=new URLSearchParams(location.search).get('c');location.href=home?location.pathname+(c?'?c='+encodeURIComponent(c):''):GBACK||HOME_URL;return}
     if(home&&cur)$('#back').click();else if(!pop&&history.state&&history.state.sp)history.back();S.how=null;$('#game').classList.remove('on');unw&&unw();unw=null}
@@ -1026,7 +1034,7 @@ const SNK=(()=>{
   function render(keepFocus,go){
     document.querySelectorAll('#game [data-gi]:not([disabled])').forEach(e=>{if(S.at===S.rd)S.qs[+e.dataset.gi].val=e.value});S.at=S.rd;   // 還沒對答案的先留著，重畫不會不見
     const fe=document.activeElement,fi=go??(fe&&fe.dataset?fe.dataset.gi??fe.dataset.gf:undefined);
-    $('#game').innerHTML=`<div class="gw2"><div class="gtop"><button class="btn ghost" type="button" data-gx="home">‹ 回第三章</button><h2>速解挑戰</h2><span class="gwho">${who()}</span>${chOn()&&CH.lv?`<span class="gfix">老師指定　<b>${EQG.NAME[S.lv]}</b>　${CH.per?`每人至少 <b>${CH.per}</b> 題`:'不限題數'}</span>`:`<span class="glv" role="group" aria-label="難度">${['easy','mid','hard'].map(l=>`<button type="button" data-glvl="${l}" aria-pressed="${S.lv===l}">${EQG.NAME[l]}<small>${EQG.SUB[l]}</small></button>`).join('')}</span>`}${chOn()?'':'<button class="btn ghost" type="button" data-gnew="1">換一頁題目</button>'}${from()?`<button class="btn ghost" type="button" data-gx="1">${from()}</button>`:''}</div>
+    $('#game').innerHTML=`<div class="gw2"><div class="gtop"><button class="btn ghost" type="button" data-gx="home">‹ 回第三章</button><h2>速解挑戰<small>${chOn()?'全班一起':'自己練習'}</small></h2><span class="gwho">${who()}</span>${chOn()&&CH.lv?`<span class="gfix">老師指定　<b>${EQG.NAME[S.lv]}</b>　${CH.per?`每人至少 <b>${CH.per}</b> 題`:'不限題數'}</span>`:`<span class="glv" role="group" aria-label="難度">${['easy','mid','hard'].map(l=>`<button type="button" data-glvl="${l}" aria-pressed="${S.lv===l}">${EQG.NAME[l]}<small>${EQG.SUB[l]}</small></button>`).join('')}</span>`}${chOn()?'':'<button class="btn ghost" type="button" data-gnew="1">換一頁題目</button>'}${from()?`<button class="btn ghost" type="button" data-gx="1">${from()}</button>`:''}</div>
      <div class="gmain"><div class="glist"><p class="gtip">填 x 的值，再按「對答案」。答案是分數就按「分數」，上下兩格分開填。<b>答對一題，圖形就長一格。</b>錯兩次可看答案，但不會長格子。${chOn()?'這一頁做完，就能換下一頁。':''}</p>
       <ol${S.qs.length<8?' class=few':''}>${S.qs.map((q,i)=>`<li class="gq ${q.st}${q.msg&&!q.st?' bad':''}" id="gq${i}"><span class="gn">${i+1}</span><span class="geq">${fracHtml(q.q)}</span><span class="gin"><i>x</i>＝<input type="text" inputmode="none" autocomplete="off" spellcheck="false" data-gi="${i}" aria-label="第 ${i+1} 題 x 等於" value="${esc(q.val||'')}" ${q.st?'disabled':''}><span class="gpv" aria-hidden="true">${pvw(q.val)}</span></span>${q.st==='ok'?'<span class="gres ok">✓ 答對</span>':q.st==='rev'?`<span class="gres rv">答案 ${tx(EQG.ansText(q.p,q.d))}</span><button class="btn ghost" type="button" data-ghow="${i}">怎麼算</button>`:`<button class="btn" type="button" data-gc="${i}">對答案</button>${q.tries>=2?`<button class="btn ghost" type="button" data-grev="${i}">看答案</button>`:''}`}</li>`).join('')}</ol></div>
       <div class="gside">${sideAll()}</div></div></div>`;
@@ -1056,7 +1064,7 @@ const SNK=(()=>{
   document.addEventListener('keydown',e=>{if(!$('#game').classList.contains('on')||$('#dlg').classList.contains('on'))return;if(e.key==='Escape')return ONLY()?0:close();
     if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.gi!==undefined){e.preventDefault();check(+e.target.dataset.gi)}});
   document.addEventListener('click',e=>{const b=e.target.closest('[data-game]');if(b)open(b.dataset.game)});
-  return {check,open,close,start,keep:keepS,state:()=>S,_ch:()=>CH};
+  return {auto,check,open,close,start,keep:keepS,state:()=>S,_ch:()=>CH};
 })();
 
 /* 速解挑戰的分數格：畫面是上下兩格，真正的值還是寫回原來的輸入格（−3/4），對答案、存檔、傳給老師都不變 */
@@ -2494,17 +2502,19 @@ const TRK=(()=>{
   const gKey=()=>'eq7-game:'+(C?C.code+'-'+C.seat:'none');
   function game(){try{return {n:0,ts:[],...JSON.parse(localStorage.getItem(gKey())||'{}')}}catch(_){return {n:0,ts:[]}}}
   function gameOk(){const g=game();g.n++;g.ts.push(Math.round(Date.now()/1000));g.ts=g.ts.slice(-400);try{localStorage.setItem(gKey(),JSON.stringify(g))}catch(_){}soon(800)}
+  const chNow=()=>C?core().then(({F,db})=>F.getDoc(F.doc(db,EQ_COL,C.code))).then(d=>d.exists()?d.data().ch||null:null).catch(()=>null):Promise.resolve(null);
   function watchClass(cb){if(!C){cb(null);return null}let un=null,dead=false;
     core().then(({F,db})=>{if(dead)return;const go=()=>{if(document.visibilityState!=='visible')return;F.getDoc(F.doc(db,EQ_COL,C.code)).then(d=>{if(!dead)cb(d.exists()?d.data().ch||null:null)}).catch(()=>{})},t=setInterval(go,6000);un=()=>clearInterval(t);go()}).catch(()=>cb(null));
     return ()=>{dead=true;un&&un()}}
-  return {login:openJoin,moved,game,gameOk,watchClass,cls:()=>C,where,log,step(ok,ans){if(ok)st.ok++;else{st.wrong++;const id=P&&P.it&&P.it.id;if(id){st.by=st.by||{};st.by[id]=(st.by[id]||0)+1}}log(ok?1:0,ans);saveSt();soon()},reveal(){log('v','');st.reveal++;saveSt();soon()},done(){soon(300)},_state:()=>({C,W,st,state})};
+  return {login:openJoin,moved,game,gameOk,watchClass,chNow,cls:()=>C,where,log,step(ok,ans){if(ok)st.ok++;else{st.wrong++;const id=P&&P.it&&P.it.id;if(id){st.by=st.by||{};st.by[id]=(st.by[id]||0)+1}}log(ok?1:0,ans);saveSt();soon()},reveal(){log('v','');st.reveal++;saveSt();soon()},done(){soon(300)},_state:()=>({C,W,st,state})};
 })();
 
 setSrc(SRC);
 try{if(window.caches&&location.protocol==='https:'&&!localStorage.getItem('eq7-c138'))caches.has('fa-cache-v1').then(async y=>{if(y){const c=await caches.open('fa-cache-v1');for(const p of ['','index.html','practice.html'])await c.delete(HOME_URL+p)}localStorage.setItem('eq7-c138','1')}).catch(()=>{})}catch(_){}
 // 「國中數學練習」首頁：這一頁單獨開的時候才放「回去」的按鈕；?game=easy|mid|hard 直接開速解挑戰
 const greo=sessionStorage.getItem('eq7-greopen');sessionStorage.removeItem('eq7-greopen');   // 在速解挑戰裡登入：重新整理後回到同一個難度
-{const g=new URLSearchParams(location.search).get('game');if(/^(easy|mid|hard)$/.test(g||'')){document.body.classList.add('gonly');document.body.append($('#game'),$('#dlg'));document.title='速解挑戰｜一元一次方程式';SNK.open(greo||g)}else if(greo)setTimeout(()=>{if($('#guide').classList.contains('on'))closeGuide();SNK.open(greo)},0)}
+{const g=new URLSearchParams(location.search).get('game');if(/^(easy|mid|hard)$/.test(g||'')){document.body.classList.add('gonly');document.body.append($('#game'),$('#dlg'));document.title='速解挑戰｜一元一次方程式';SNK.open(greo||g)}else if(greo)setTimeout(()=>{if($('#guide').classList.contains('on'))closeGuide();SNK.open(greo)},0)
+ else setTimeout(()=>SNK.auto(),0)}
 addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1)),now=cur?cur.special||cur.id:'';if(h===now)return;if($('#dlg').classList.contains('on'))closeDlg();
   if(!h){if(cur)$('#back').click();return}const [q,l]=lvOf(h),i=D.sections.findIndex(S=>S.id===q);if(i>=0)openSec(i,l);else if(h==='opening'||h==='closing')openSpecial(h)});
 /* ---------- 學習地圖：看整章怎麼走；點一關先看四步驟，再按「開始這一關」 ---------- */
