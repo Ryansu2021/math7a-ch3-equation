@@ -167,6 +167,11 @@ body.board #navcls{display:flex}
 .lvs{margin:0;flex:none;background:#F8FAFC;border:2px solid var(--line);border-radius:12px;padding:8px 14px;display:grid;grid-template-columns:92px 1fr;gap:6px 10px;font-size:15px;line-height:1.55}.lvs dt{font-weight:700;color:var(--pri)}.lvs dd{margin:0}
 .lvs .p{display:inline-block;border:1.5px solid;border-radius:8px;padding:0 8px;margin:0 4px 4px 0}.lvs .p.ok{background:#F0FDF4;border-color:#86EFAC;color:#166534}.lvs .p.ng{background:#FFF7ED;border-color:#FDBA74;color:#9A3412}.lvs .p.no{background:#fff;border-color:var(--line);color:var(--sub)}
 .xl{border-top:2px solid #6EE7B7;margin-top:6px;padding-top:4px}.xl>b{font-size:14px;color:#065F46}.xl .q{font-size:15px}
+
+#chl h2 small{font-size:18px;font-weight:400;margin-left:14px}#chl .cset{flex:1;min-height:0;display:flex;gap:40px;align-items:flex-start;padding-top:14px}#chl .cs-f{flex:1;display:flex;flex-direction:column;gap:20px;min-width:0}
+#chl .cs-r{display:flex;align-items:center;gap:16px;font-size:20px;flex-wrap:wrap}#chl .cs-r>b{width:92px;flex:none}#chl .cset .chseg button{font-size:20px;min-height:56px;padding:6px 22px}#chl .chseg small{display:block;font-size:14px;font-weight:400}
+#chl .cs-r input{width:96px;font-size:22px;padding:8px;border:2px solid var(--line);border-radius:10px;text-align:center;font-family:inherit}#chl .cs-go{align-self:flex-start;font-size:26px;min-height:68px;padding:10px 44px;margin-top:8px}#chl .cset .chnote{font-size:18px;color:var(--ink);line-height:1.6}
+#chl .cset .chfig{height:auto;width:330px;text-align:center;color:var(--sub)}#chl .cset .chfig svg{width:100%;height:auto}#share{z-index:7}
 </style>
 </head>
 <body>
@@ -199,7 +204,7 @@ body.board #navcls{display:flex}
    <button class="btn ghost" id="csv" type="button">匯出 CSV</button>
    <button class="btn ghost" id="csv2" type="button">匯出作答明細</button>
    <button class="btn ghost" id="byq" type="button">依題目看全班</button>
-   <button class="btn ghost" id="chopen" type="button">⭐ 全班挑戰</button>
+   <button class="btn ghost" id="chopen" type="button">⚡ 全班速解挑戰</button>
    <a class="btn ghost" id="prl" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;font-size:13px">小檢核作答</a>
    <span style="color:var(--ink)">點圖卡看每一題</span>
    <span class="sp"></span>
@@ -493,7 +498,7 @@ async function listClasses(){
   $('#clist').dataset.rows=JSON.stringify(rows);CLASSES=rows;fillSel();
 }
 function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const r=crypto.getRandomValues(new Uint32Array(6));for(const x of r)s+=A[x%A.length];return s}
-function openShare(){const u=UNIT_URL+'?c='+CLS.code;$('#sh-t').textContent=CLS.name?`掃碼加入「${CLS.name}」`:'掃碼加入班級';$('#sh-code').textContent=CLS.code;$('#sh-url').textContent=u;$('#sh-qr').innerHTML=qrSvg(u);$('#share').classList.add('on')}
+function openShare(q=''){const u=UNIT_URL+'?'+q+'c='+CLS.code;$('#sh-t').textContent=CLS.name?`掃碼加入「${CLS.name}」`:'掃碼加入班級';$('#sh-code').textContent=CLS.code;$('#sh-url').textContent=u;$('#sh-qr').innerHTML=qrSvg(u);$('#share').classList.add('on')}
 const mdlClose=()=>{if($('#mdl').dataset.busy)return;$('#mdl').classList.remove('on')};
 function mdl(html){$('#md-b').innerHTML=html;delete $('#mdl').dataset.busy;$('#mdl').classList.add('on')}
 function sizeDlg(code){const c=CLASSES.find(x=>x.code===code);if(!c)return;
@@ -520,8 +525,12 @@ async function createClass(){
     catch(e){$('#nmsg').textContent='建立失敗：'+(e.code||e.message);return}}
   $('#nmsg').textContent='建立失敗，請再按一次。';
 }
+// 從「課堂評量」按「開全班速解挑戰」過來：看板開好就打開設定；還沒選班級就先請老師選
+let WANT=new URLSearchParams(location.search).has('ch');
+addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.ch!==1)return;if(CLS&&document.body.classList.contains('board')){dtClose();mdlClose();$('#share').classList.remove('on');CHL.open()}else{WANT=true;wantTip()}});
+function wantTip(){if(WANT&&$('#nmsg'))$('#nmsg').textContent='選一個班級，就會打開全班速解挑戰的設定。'}
 function openBoard(code,name){
-  dtClose();CHL.reset();CLS={code,name,size:DEMO?32:+(CLASSES.find(c=>c.code===code)||{}).size||0};$('#prl').href='https://ryansu2021.github.io/formative-check/practice-teacher.html'+(DEMO?'?demo=1':'?class='+encodeURIComponent(code));try{if(!DEMO)localStorage.setItem('eq7t-last',code)}catch(_){}fillSel();$('#title').textContent=`七上第三章｜${name||'班級'}（代碼 ${code}）`;show('v-board');if(!DEMO)LIST=[];render();
+  dtClose();CHL.reset();CLS={code,name,size:DEMO?32:+(CLASSES.find(c=>c.code===code)||{}).size||0};$('#prl').href='https://ryansu2021.github.io/formative-check/practice-teacher.html'+(DEMO?'?demo=1':'?class='+encodeURIComponent(code));try{if(!DEMO)localStorage.setItem('eq7t-last',code)}catch(_){}fillSel();$('#title').textContent=`七上第三章｜${name||'班級'}（代碼 ${code}）`;show('v-board');if(!DEMO)LIST=[];render();if(WANT){WANT=false;CHL.open()}
   if(DEMO)return;
   const {F,db}=FB;unsub&&unsub();
   unsub=F.onSnapshot(F.collection(db,COL,code,'students'),snap=>{LIST=snap.docs.map(d=>{const x=d.data();return {...x,seat:+d.id,lastMs:x.last?.toMillis?.()||0}});render();dtRender();CHL.update()},
@@ -602,28 +611,38 @@ const GFIG=(()=>{
 })();
 /* ---------- 全班挑戰（投影用）：學生速解挑戰答對一題長一格，顏色依座號 ---------- */
 const CHL=(()=>{
-  let on=false,cfg=null,last='',wt=null,prevN=0,demoT=null;
+  let on=false,cfg=null,last='',wt=null,prevN=0,demoT=null,boot=false;
   const now=()=>Math.round(Date.now()/1000);
   function events(){if(!cfg)return [];const ev=[];for(const s of LIST){for(const t of (s.where?.g?.ts||[]))if(t>=cfg.t0)ev.push([t,s.seat])}ev.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);return ev}
   function stats(){const ev=events(),by={};ev.forEach(([,s])=>by[s]=(by[s]||0)+1);return {seq:ev.map(e=>e[1]).slice(0,3000),by,tot:ev.length,recent:ev.slice(-6).reverse()}}
   function save(extra){if(DEMO||!CLS)return;const st=stats(),ch={...cfg,seq:st.seq,by:st.by,tot:st.tot,upd:now(),...extra},k=JSON.stringify([ch.on,ch.th,ch.goal,ch.t0,ch.tot]);if(k===last&&!extra)return;last=k;
     const {F,db}=FB;F.updateDoc(F.doc(db,COL,CLS.code),{ch}).catch(e=>{$('#chmsg').textContent='存不進班級資料：'+(e.code||e.message)})}
   function soonSave(){clearTimeout(wt);wt=setTimeout(()=>save(),2500)}
-  async function load(){cfg=null;if(DEMO||!CLS)return;try{const {F,db}=FB,d=await F.getDoc(F.doc(db,COL,CLS.code));const c=d.data()?.ch;if(c)cfg={on:!!c.on,th:c.th||'tower',goal:c.goal||100,t0:c.t0||now(),list:c.list!==false}}catch(_){}}
-  async function open(){on=true;$('#chl').classList.add('on');if(!cfg)await load();if(!cfg)cfg={on:false,th:'tower',goal:Math.max(10,Math.round(LIST.length*10/10)*10||300),t0:now()};prevN=stats().tot;draw()}
+  async function load(){cfg=null;if(DEMO||!CLS)return;try{const {F,db}=FB,d=await F.getDoc(F.doc(db,COL,CLS.code));const c=d.data()?.ch;if(c)cfg={on:!!c.on&&now()-Math.max(c.t0||0,c.upd||0)<10800,th:c.th||'tower',lv:c.lv||(c.on?'':'easy'),per:c.per||(c.on?0:10),goal:c.goal||100,own:true,t0:c.t0||now(),list:c.list!==false};if(cfg&&!cfg.on)auto()}catch(_){}}
+  const LV={easy:['簡單','ax＝b、ax＋b＝c'],mid:['中等','兩邊都有 x'],hard:['困難','括號與分數']},PER=[5,10,15,20];
+  const ppl=()=>CLS&&CLS.size||LIST.length||30,why=()=>CLS&&CLS.size?`全班 ${CLS.size} 人`:LIST.length?`已加入 ${LIST.length} 人`:'先用 30 人算';
+  const num=(v,a,b,d)=>{const n=Math.round(+v);return n>=a&&n<=b?n:d};
+  function auto(){cfg.goal=Math.min(3000,Math.max(5,ppl()*cfg.per));cfg.own=false}
+  async function open(){on=true;$('#chl').classList.add('on');if(!cfg)await load();if(!cfg){cfg={on:false,th:'tower',lv:'easy',per:10,goal:0,t0:now()};auto()}prevN=stats().tot;draw()}
+  function setup(){const seg=(l,k,L)=>`<div class="cs-r"><b>${l}</b><span class="chseg" role="group" aria-label="${l}">${L.map(([v,t,s])=>`<button type="button" data-cs="${k}" data-v="${v}" aria-pressed="${String(cfg[k])===String(v)}">${t}${s?`<small>${s}</small>`:''}</button>`).join('')}</span>`;
+    const st=stats();$('#chl').innerHTML=`<div class="chw"><div class="chtop"><h2>開全班速解挑戰</h2><button class="btn ghost" type="button" id="chx">關閉 ×</button></div>
+     <div class="cset"><div class="cs-f">${seg('蓋哪一種','th',Object.entries(GFIG.TH).map(([k,v])=>[k,v.n]))}</div>${seg('難度','lv',Object.entries(LV).map(([k,v])=>[k,...v]))}</div>${seg('每人答對','per',PER.map(n=>[n,n]))}<label>其他 <input id="chper" type="number" min="1" max="50" value="${PER.includes(cfg.per)?'':cfg.per}" aria-label="每人題數"> 題</label></div>
+       <div class="cs-r"><b>全班目標</b><label><input id="chgoal" type="number" min="5" max="3000" value="${cfg.goal}" aria-label="全班目標題數"> 題</label><span id="chwhy">${cfg.own?`<button class="btn ghost" type="button" id="chauto">改回 ${ppl()*cfg.per} 題（${why()} × ${cfg.per} 題）</button>`:`${why()} × ${cfg.per} 題`}</span></div>
+       <button class="btn cs-go" type="button" id="chgo">開始挑戰</button><p class="chnote" id="chmsg">按下去之後，登入這一班的學生打開速解挑戰，就會換成這裡的設定，不能自己改；從那一刻開始累積。</p></div>
+      <div class="chfig">${GFIG.svg(cfg.th,Array.from({length:Math.round(cfg.goal*.6)},(_,i)=>({s:i%ppl()+1})),cfg.goal,{})}<span>示意圖</span></div></div></div>`}
   function close(){on=false;$('#chl').classList.remove('on');clearInterval(demoT);demoT=null}
-  function update(){if(!cfg)return;if(cfg.on)soonSave();if(on)drawBody()}
-  function draw(){const st=stats(),nw=Math.max(0,Math.min(8,st.tot-prevN));prevN=st.tot;const th=cfg.th,full=st.tot>=cfg.goal;
+  async function update(){if(!cfg&&!boot){boot=true;await load()}if(!cfg)return;if(cfg.on){soonSave();if(on)drawBody()}else if(on&&!cfg.own&&document.activeElement?.tagName!=='INPUT'){const g=cfg.goal;auto();if(g!==cfg.goal)draw()}}
+  function draw(){if(!cfg.on)return setup();const st=stats(),nw=Math.max(0,Math.min(8,st.tot-prevN));prevN=st.tot;const th=cfg.th,full=st.tot>=cfg.goal;
     const nm=s=>{const x=LIST.find(v=>v.seat===s);return x?.where?.nick||''};
     const rows=[...LIST].sort((a,b)=>a.seat-b.seat).map(s=>({s:s.seat,n:st.by[s.seat]||0,nk:nm(s.seat)}));
     const mx=Math.max(1,...rows.map(r=>r.n));
-    $('#chl').innerHTML=`<div class="chw"><div class="chtop"><h2>全班挑戰</h2>
+    $('#chl').innerHTML=`<div class="chw"><div class="chtop"><h2>全班速解挑戰<small>${cfg.lv?LV[cfg.lv][0]:'難度自選'}${cfg.per?`・每人 ${cfg.per} 題`:''}</small></h2>
       <span class="chseg" role="group" aria-label="圖形">${Object.entries(GFIG.TH).map(([k,v])=>`<button type="button" data-cth="${k}" aria-pressed="${th===k}">${v.n}</button>`).join('')}</span>
       <label class="chopt"><input type="checkbox" id="chlist" ${cfg.list!==false?'checked':''}> 列出每人顏色與貢獻</label>
       <label class="chgoal">全班目標 <input id="chgoal" type="number" min="5" max="3000" step="5" value="${cfg.goal}"> 題</label>
-      ${cfg.on?`<button class="btn" type="button" id="chstop">結束挑戰</button>`:`<button class="btn" type="button" id="chgo">開始新挑戰</button>`}
+      <button class="btn ghost" type="button" id="chqr">學生網址</button><button class="btn" type="button" id="chstop">結束挑戰</button>
       <button class="btn ghost" type="button" id="chx">關閉 ×</button></div>
-      <p class="chnote" id="chmsg">${cfg.on?`挑戰進行中（${new Date(cfg.t0*1000).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})} 開始）。學生在 3-2 第 2、3 關 ② 按「⭐ 速解挑戰」，每答對一題，就用他的顏色長一格。這個畫面開著，學生那邊才會看到全班的進度。`:'選好圖形和全班目標題數，按「開始新挑戰」。之前答對的不算，從按下去的那一刻開始累積。'}</p>
+      <p class="chnote" id="chmsg">${`挑戰進行中（${new Date(cfg.t0*1000).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})} 開始）。學生登入班級後按「速解挑戰」，每答對一題，就用他的顏色長一格。老師後台開著，學生才看得到全班的進度。`}</p>
       <div class="chmain${cfg.list===false?' nolist':''}" id="chbody">${body(st,nw)}</div></div>`}
   function body(st,nw){const th=cfg.th,full=st.tot>=cfg.goal;
     const nm=s=>{const x=LIST.find(v=>v.seat===s);return x?.where?.nick||''};
@@ -637,14 +656,17 @@ const CHL=(()=>{
   document.addEventListener('click',e=>{const b=e.target.closest('#chl button, #chopen');if(!b)return;
     if(b.id==='chopen')return open();
     if(b.id==='chx')return close();
+    if(b.dataset.cs){const k=b.dataset.cs,v=b.dataset.v;cfg[k]=k==='per'?+v:v;if(k==='per'&&!cfg.own)auto();draw();$(`#chl [data-cs="${k}"][data-v="${v}"]`)?.focus();return}
+    if(b.id==='chauto'){auto();return draw()}
+    if(b.id==='chqr')return openShare('game='+(cfg.lv||'easy')+'&');
     if(b.dataset.cth){cfg.th=b.dataset.cth;save({});return draw()}
-    if(b.id==='chgo'){const g=Math.max(5,Math.min(3000,+$('#chgoal').value||100));cfg={on:true,th:cfg.th,goal:g,t0:now(),list:cfg.list};last='';prevN=0;save({});if(DEMO)demo();return draw()}
-    if(b.id==='chstop'){cfg.on=false;save({});clearInterval(demoT);return draw()}});
-  document.addEventListener('change',e=>{if(e.target.id==='chlist'){cfg.list=e.target.checked;save({});return drawBody()}if(e.target.id==='chgoal'){cfg.goal=Math.max(5,Math.min(3000,+e.target.value||100));save({});drawBody()}});
+    if(b.id==='chgo'){const g=Math.max(5,Math.min(3000,+$('#chgoal').value||100));cfg={on:true,th:cfg.th,lv:cfg.lv||'easy',per:cfg.per||10,own:cfg.own,goal:g,t0:now(),list:cfg.list!==false};last='';prevN=0;save({});if(DEMO)demo();return draw()}
+    if(b.id==='chstop'){cfg.on=false;save({});clearInterval(demoT);const t=stats().tot,g=cfg.goal;auto();draw();$('#chmsg').textContent=`挑戰結束了，全班答對 ${t}／${g} 題。學生的畫面會恢復成自己選。`;return}});
+  document.addEventListener('change',e=>{if(e.target.id==='chlist'){cfg.list=e.target.checked;save({});return drawBody()}if(e.target.id==='chper'){cfg.per=num(e.target.value,1,50,cfg.per);if(!cfg.own)auto();return draw()}if(e.target.id==='chgoal'){cfg.goal=Math.max(5,Math.min(3000,Math.round(+e.target.value)||100));cfg.own=true;if(!cfg.on)return draw();save({});drawBody()}});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&on)close()});
   // 示範：每 1.2 秒有學生答對一題
   function demo(){clearInterval(demoT);let k=0;demoT=setInterval(()=>{if(!on||!cfg.on)return;const s=LIST[(k*7+Math.floor(Math.random()*5))%LIST.length];k++;s.where=s.where||{};s.where.g=s.where.g||{n:0,ts:[]};s.where.g.ts.push(now()+k);s.where.g.n++;drawBody()},1200)}
-  return {open,close,update,reset:()=>{cfg=null;last='';close()},_cfg:()=>cfg,_stats:stats};
+  return {open,close,update,reset:()=>{cfg=null;last='';boot=false;close()},_cfg:()=>cfg,_stats:stats};
 })();
 window.CHL=CHL;
 /* ---------- 啟動 ---------- */
@@ -676,7 +698,7 @@ function start(){
   show('v-login');
   core().then(({Au,auth})=>{Au.getRedirectResult(auth).catch(()=>{});Au.onAuthStateChanged(auth,u=>{
     if(!u||u.isAnonymous){show('v-login');$('#who').textContent='';$('#barbtn').innerHTML='';return}
-    $('#who').textContent=u.email||'';$('#barbtn').innerHTML='<button class="btn ghost" id="lock" type="button">🔒 鎖上</button> <button class="btn ghost" id="logout" type="button">登出</button>';show('v-list');listClasses().then(()=>{let last='';try{last=localStorage.getItem('eq7t-last')||''}catch(_){}const r=CLASSES.find(c=>c.code===last);if(r)openBoard(r.code,r.name)}).catch(e=>{$('#clist').innerHTML=`<p class="err">讀不到班級：${esc(e.code||e.message)}（若是 permission-denied，代表 Firebase 規則還沒發布）</p>`})})})
+    $('#who').textContent=u.email||'';$('#barbtn').innerHTML='<button class="btn ghost" id="lock" type="button">🔒 鎖上</button> <button class="btn ghost" id="logout" type="button">登出</button>';show('v-list');listClasses().then(()=>{let last='';try{last=localStorage.getItem('eq7t-last')||''}catch(_){}const r=CLASSES.find(c=>c.code===last);if(r)openBoard(r.code,r.name);else wantTip()}).catch(e=>{$('#clist').innerHTML=`<p class="err">讀不到班級：${esc(e.code||e.message)}（若是 permission-denied，代表 Firebase 規則還沒發布）</p>`})})})
   .catch(e=>{$('#lmsg').textContent='連不上 Firebase，請確認網路。'});
 }
 </script>
