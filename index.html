@@ -619,6 +619,8 @@ html.fk-on:not(.mob) #stage #game .gside{max-height:var(--gsh,560px)}
 /* v3.149 小字連結改成外框按鈕（Ryan 2026-12-30：「學生會以為它們就是一些文字」）：實心主按鈕 > 淺綠 > 外框 */
 .lk1{margin:12px 0 0;gap:10px}.lk1 a,.lk1 button,.tl{gap:8px;justify-content:center;background:#fff;border:2px solid var(--ink);border-radius:14px;font-weight:700;text-decoration:none;min-height:50px;padding:0 16px;transition:background-color .15s}.lk1 svg,.tl svg{width:22px;height:22px;flex:none}.lk1 svg:last-child:not(:first-child){width:18px;margin-right:-4px}
 .lk1 a:hover,.lk1 button:hover,.tl:not(:disabled):hover{background:#E3F3EC}.tl:disabled{border-color:#A9B8B5}.lk1 :focus-visible,.tl:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+/* 首頁有派測驗時第二層有三個：電腦一排、手機兩個加一個整排 */
+html:not(.mob) .hero .ac .b2s:has(.b2:nth-child(3)){flex-wrap:nowrap;max-width:none;gap:10px}html:not(.mob) .hero .b2s:has(.b2:nth-child(3)) .b2{font-size:21px;padding:0 14px 0 12px;gap:7px}.mob .hero .b2:nth-child(3){grid-column:1/3}
 html:not(.mob) .b2[data-mix]{font-size:21px;min-height:54px;padding:0 13px 0 10px;gap:7px}html:not(.mob) .b2[data-mix] svg{width:28px;height:28px}.rmv{gap:8px 10px!important}.rmv .chip{border:1.5px solid var(--ink)!important;border-radius:12px;background:#fff;text-decoration:none!important;font-weight:700;padding:0 12px!important;min-height:44px}.rmv .chip:hover{background:#E3F3EC}
 .prob .tl{min-height:44px;padding:0 12px;border-width:1.5px;border-radius:12px}.mob .lk1{gap:10px;margin:10px 0 0}.mob .lk1 a,.mob .lk1 button{flex:1 1 auto;padding:0 10px;min-height:54px}
 /* v3.150 單元測驗 */
@@ -1329,7 +1331,7 @@ var EXON;
 function renderCards(){
   const A=D.sections.flatMap((S,i)=>S.levels.map((L,k)=>({S,i,k:k+1,ok:lvDone(S,k+1)}))),n=A.filter(x=>x.ok).length,nx=A.find(x=>!x.ok),st=Object.keys(DONE).length||Object.keys(CHK).length||Object.keys(SEEN).length;
   const ex=EXON?EXM.home():{},o={k:'home',n:9,ok:n,l:'9 關',r:n?`完成 ${n} 關`:'完成幾關？'};if(!cur)setG(nx?0:2);
-  $('#hh').innerHTML=`<div class="tx"><div class="hd"><h1>一元一次<wbr>方程式</h1><p class="say">${ex.say?ex.say:nx?'三個小節各有三關。過一關，右邊就多一顆砝碼。':'九關都完成了！最後用總檢核確認一次。'}</p></div><div class="ac">${(g=>ex.go?ex.go+lks([mapB,g('b2')]):g('go1')+lks([mapB,gmB('easy')]))(c=>`<button class="${c}" type="button" ${!nx?'data-sp="closing"':st?`data-sec="${nx.i}" data-lv="${nx.k}"`:'data-sp="opening"'}>${!nx?'整章總檢核':st?`繼續 ${nx.S.id} 第 ${nx.k} 關`:'從章首開始'}${c==='go1'?' ›':''}</button>`)}</div></div><div class="pic">${balHtml(o)}</div>`;
+  $('#hh').innerHTML=`<div class="tx"><div class="hd"><h1>一元一次<wbr>方程式</h1><p class="say">${ex.say?ex.say:nx?'三個小節各有三關。過一關，右邊就多一顆砝碼。':'九關都完成了！最後用總檢核確認一次。'}</p></div><div class="ac">${(g=>ex.go?ex.go+lks([mapB,gmB('easy'),g('b2')]):g('go1')+lks([mapB,gmB('easy')]))(c=>`<button class="${c}" type="button" ${!nx?'data-sp="closing"':st?`data-sec="${nx.i}" data-lv="${nx.k}"`:'data-sp="opening"'}>${!nx?'整章總檢核':st?`繼續 ${nx.S.id} 第 ${nx.k} 關`:'從章首開始'}${c==='go1'?' ›':''}</button>`)}</div></div><div class="pic">${balHtml(o)}</div>`;
   $('#cards').innerHTML=`<button type="button" data-sp="opening"><b>章首</b><span>等號與文字符號</span></button>`+
    D.sections.map((S,i)=>`<button type="button" data-sec="${i}"><b>${S.id}</b><span>${esc(S.title)}</span>${blks(S.levels.map((L,k)=>lvDone(S,k+1)?'ok':''),`三關完成 ${S.levels.filter((L,k)=>lvDone(S,k+1)).length} 關`)}</button>`).join('')+
    `<button type="button" data-sp="closing"><b>章末</b><span>總檢核與延伸</span></button>`;
