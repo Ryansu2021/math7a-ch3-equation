@@ -287,6 +287,8 @@ body.gonly #dlg{position:fixed}body.gonly #dlg .win{max-width:760px;margin:0 aut
 @media (max-width:900px) and (orientation:portrait),(max-width:680px){:is(body.gonly,.mob) #game .gw2{padding:10px 12px}:is(body.gonly,.mob) #game .gtop{gap:8px}:is(body.gonly,.mob) #game .gtop h2{font-size:20px}body.gonly #dlg .win{left:8px;right:8px;top:8px}:is(body.gonly,.mob) #game .gwho{order:4;flex:1 0 100%;margin-top:-4px;white-space:normal}:is(body.gonly,.mob) #game .glv{order:5;flex:1 0 100%}:is(body.gonly,.mob) #game .glv button{flex:1;padding:6px 4px}
  :is(body.gonly,.mob) #game .gmain{flex-direction:column;gap:8px}:is(body.gonly,.mob) #game .gside{width:auto;order:-1;position:sticky;top:0;z-index:2;background:var(--bg);padding-bottom:6px;gap:5px}:is(body.gonly,.mob) #game .gfig{max-height:24vh}
  :is(body.gonly,.mob) #game .glist{flex:none;padding:8px 10px}:is(body.gonly,.mob) #game .gq{flex-wrap:wrap;padding:6px 0;gap:6px 8px}:is(body.gonly,.mob) #game .geq{flex:1 0 calc(100% - 40px);font-size:20px}:is(body.gonly,.mob) #game .gin{margin-left:38px}:is(body.gonly,.mob) #game .gin input{width:80px}:is(body.gonly,.mob) #game .gsc b{font-size:24px}:is(body.gonly,.mob) #game .gmsg,:is(body.gonly,.mob) #game .gend{font-size:15px;padding:7px 10px}}
+/* v3.156.1（Ryan 2026-12-30）：沒加入班級時，「‹ 班級首頁」要真的收起來（.btn 的 display 會蓋過 hidden） */
+#hmc[hidden]{display:none}
 #home .tohome{display:inline-block;margin-right:12px;background:var(--pri);color:#fff;border-radius:999px;padding:8px 18px;font-weight:700;font-size:16px;text-decoration:none}#home .tohome[hidden]{display:none}
 #game .gw2{position:absolute;inset:0;padding:16px 26px;display:flex;flex-direction:column;gap:10px}
 #game .gtop{display:flex;align-items:center;gap:12px}
