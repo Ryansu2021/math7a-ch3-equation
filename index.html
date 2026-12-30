@@ -608,6 +608,11 @@ html.fk-on:not(.mob) #dsteps{padding-right:max(18px,calc(var(--fkr,0px)/var(--k,
 .web .src,.web #home .src{display:none}
 .jlead{margin:0;font-size:21px;line-height:1.6}.jt{align-self:flex-start;border:0;background:none;font:inherit;font-size:18px;text-decoration:underline;text-underline-offset:5px;color:var(--sub);min-height:44px;padding:0;cursor:pointer}
 .nojoin{margin:14px 0 0;font-size:19px;line-height:1.6;color:var(--sub)}.nojoin button{border:0;background:none;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:5px;min-height:44px;padding:0 4px;cursor:pointer}
+
+#game .gend .btn{white-space:nowrap;flex:none}
+/* v3.146 全班挑戰：進度放在圖形上面，輸入工具打開時圖形自動縮小 */
+#game .gside:has(.gme) .gfig{order:1}#game .gside:has(.gme) :is(.gmsg,.gend){order:2}.fk-on #game .gside:has(.gme) :is(.gmsg,.gend){order:-1}
+html.fk-on:not(.mob) #stage #game .gside{max-height:var(--gsh,560px)}
 </style>
 </head>
 <body>
@@ -892,7 +897,9 @@ const FK=(()=>{
   // 手機：鍵盤靠在下面（橫放靠右），把頁面往上讓；其他畫面：擋到正在填的格子就換到最近、不擋的位置
   function room(){const d=open&&dock(),pt=VH()>=VW();R.classList.toggle('fk-on',open);R.style.setProperty('--fkh',d&&pt?pad.offsetHeight+10+bot+'px':'0px');R.style.setProperty('--fkw',d&&!pt?pad.offsetWidth+18+'px':'0px');side();bk.style.cssText=d?'display:block;'+(pt?'left:0;height:var(--fkh)':'top:0;width:var(--fkw)'):''}
   // 靠右浮著時，把右邊讓出來（題目不會被蓋住）
-  const side=()=>R.style.setProperty('--fkr',open&&!dock()&&x+pad.offsetWidth/2>VW()*.6?VW()-x+8+'px':'0px');
+  const side=()=>{const rt=open&&!dock()&&x+pad.offsetWidth/2>VW()*.6;R.style.setProperty('--fkr',rt?VW()-x+8+'px':'0px');
+    // 速解挑戰右邊的進度和圖形縮在工具上方，不被擋住
+    const g=rt&&document.querySelector('#stage #game.on .gside');if(g){const r=g.getBoundingClientRect(),z=r.width/g.offsetWidth||1;R.style.setProperty('--gsh',Math.max(230,Math.min(560,(y-8-r.top)/z))+'px')}else R.style.removeProperty('--gsh')};
   function avoid(mv){if(!open||!vis(el))return;const g=8,box=()=>{const a=(C&&C.area)||el,r=a.getBoundingClientRect();return {l:r.left-g,r:r.right+g,t:r.top-g,b:r.bottom+g}};let b=box();
     if(b.b>VH()||b.t<0||dock()&&VH()>=VW()&&b.b>y){((C&&C.area)||el).scrollIntoView({block:'center',inline:'nearest'});b=box()}
     const w=pad.offsetWidth,h=pad.offsetHeight,hit=(px,py)=>px<b.r&&px+w>b.l&&py<b.b&&py+h>b.t;if(!hit(x,y))return;
@@ -993,6 +1000,8 @@ const SNK=(()=>{
   // 每個難度的進度各自留著：切難度、關掉、重新整理都接著做（2026-12-29）；全部做完或按「換一頁題目」才換新的
   const SV='eq7-sp',box=()=>{try{return JSON.parse(localStorage.getItem(SV)||'{}')||{}}catch(_){return {}}};
   function keepS(){if(!S)return;document.querySelectorAll('#game [data-gi]:not([disabled])').forEach(e=>{if(S.at===S.rd)S.qs[+e.dataset.gi].val=e.value});const b=box(),{at,...o}=S;b[S.key||S.lv]=o;if(!S.key)b.last=S.lv;try{localStorage.setItem(SV,JSON.stringify(b))}catch(_){}}
+  // v3.146（Ryan 2026-12-30）：全班挑戰時這一頁每題都做完（答對或看答案）才能換下一頁
+  const full=()=>S.qs.every(q=>q.st);
   function start(lv,fresh){if(S&&S.qs)keepS();on=null;const C=chOn();if(C&&C.lv)lv=C.lv;const key=C?'ch:'+lv:'',o=box()[key||lv],sz=C&&C.per?Math.min(10,leftN()||10):10;if(!fresh&&o&&o.rd&&Array.isArray(o.qs)&&(C?o.ch===C.t0&&o.qs.some(q=>!q.st):o.qs.length===10)){S=o;nw=0;return render()}S={lv,...(C?{key,ch:C.t0}:{}),rd:'sp'+Date.now().toString(36)+Math.random().toString(36).slice(2,8).padEnd(6,'0'),t0:0,qs:pick(EQG.page(lv),sz).map(r=>({...r,st:'',tries:0,msg:'',s:0,w:0,ev:[]})),ok:0};nw=0;render();keepS()}
   addEventListener('pagehide',()=>S&&$('#game').classList.contains('on')&&keepS());
   document.addEventListener('input',e=>{const i=e.target.dataset&&e.target.dataset.gi;if(i===undefined||!S)return;S.qs[+i].val=e.target.value;const p=e.target.closest('.gq').querySelector('.gpv');if(p)p.innerHTML=pvw(e.target.value);clearTimeout(SNK.kt);SNK.kt=setTimeout(keepS,400)});
@@ -1008,17 +1017,17 @@ const SNK=(()=>{
       const u=seq.map(s=>({s,me:s===me.seat})),tot=u.length;
       const per=CH.per||0,my=Math.min(mine,per);return `<div class="gcls"><b>全班一起蓋${esc(GFIG.TH[CH.th]?.n||'')}</b></div>${GFIG.svg(CH.th,u,CH.goal,{newest:nw})}
         <div class="gsc"><b>${tot}</b>／${CH.goal} 題<span>${tot>=CH.goal?'🎉 全班達成！':'全班進度'}</span></div>
-        <div class="gme"><div>你的份　<i class="gsw" style="background:${GFIG.col(me.seat)}"></i><b class="gmy">${mine}</b>${per?`／${per} 題`:' 題'}</div>${per?`<div class="gpb"><em style="width:${my/per*100}%;background:${GFIG.col(me.seat)}"></em></div>${mine>=per?'<p>你的份完成了！還可以繼續幫全班。</p>':''}`:''}</div>`}
+        <div class="gme"><div>你的份　<i class="gsw" style="background:${GFIG.col(me.seat)}"></i><b class="gmy">${mine}</b>${!per?' 題':mine>per?` 題（至少 ${per} 題）`:`／${per} 題`}</div>${per?`<div class="gpb"><em style="width:${my/per*100}%;background:${GFIG.col(me.seat)}"></em></div>${mine>=per?`<p>你的份完成了！${full()?'':'現在是在幫全班。'}</p>`:''}`:''}</div>`}
     const u=S.qs.filter(q=>q.st==='ok').map(()=>({s:me?me.seat:0,me:false}));
     return `<div class="gths" role="group" aria-label="選圖形">${Object.entries(GFIG.TH).map(([k,v])=>`<button type="button" data-gth="${k}" aria-pressed="${TH===k}">${v.n}</button>`).join('')}</div>${GFIG.svg(TH,u,10,{newest:nw})}
       <div class="gsc"><b>${S.ok}</b>／10 題<span>自己練習，答對就往上蓋</span></div>`}
   function sideAll(){const done=S.qs.filter(q=>q.st).length,ok=S.ok,N=S.qs.length,lf=leftN(),i=S.qs.findIndex(q=>q.msg&&!q.st),hw=S.how!=null&&S.qs[S.how]&&S.qs[S.how].st==='rev'?S.how:-1;
-    return (note?`<div class="gmsg gnote" role="status">${esc(note)}</div>`:'')+side()+(i<0?'':`<div class="gmsg" role="status"><b>第 ${i+1} 題</b>　${tx(S.qs[i].msg)}</div>`)+(hw<0?'':`<div class="gmsg ghow" role="status"><b>第 ${hw+1} 題這樣算</b>${how(S.qs[hw])}</div>`)+(done===N?`<div class="gend">${lf?`再答對 ${lf} 題，你的份就完成了。`:chOn()&&CH.per?'':ok===N?'🎉 這一頁全對！':`這頁答對 ${ok} 題，再挑戰一頁吧！`}<button class="btn" type="button" data-gnew="1">${lf?`再做 ${Math.min(10,lf)} 題`:chOn()&&CH.per?'繼續幫全班':'再來一頁'}</button></div>`:'')}
+    return (note?`<div class="gmsg gnote" role="status">${esc(note)}</div>`:'')+side()+(i<0?'':`<div class="gmsg" role="status"><b>第 ${i+1} 題</b>　${tx(S.qs[i].msg)}</div>`)+(hw<0?'':`<div class="gmsg ghow" role="status"><b>第 ${hw+1} 題這樣算</b>${how(S.qs[hw])}</div>`)+(done===N?`<div class="gend">${lf?`${ok<N?'看答案的題不算，補做就好。':''}再答對 ${lf} 題，你的份就完成了。`:chOn()?'這頁做完了，還可以繼續幫全班。':ok===N?'🎉 這一頁全對！':`這頁答對 ${ok} 題，再挑戰一頁吧！`}<button class="btn" type="button" data-gnew="1">${lf?`再做 ${Math.min(10,lf)} 題`:chOn()?'繼續幫全班':'再來一頁'}</button></div>`:'')}
   function render(keepFocus,go){
     document.querySelectorAll('#game [data-gi]:not([disabled])').forEach(e=>{if(S.at===S.rd)S.qs[+e.dataset.gi].val=e.value});S.at=S.rd;   // 還沒對答案的先留著，重畫不會不見
     const fe=document.activeElement,fi=go??(fe&&fe.dataset?fe.dataset.gi??fe.dataset.gf:undefined);
-    $('#game').innerHTML=`<div class="gw2"><div class="gtop"><button class="btn ghost" type="button" data-gx="home">‹ 回第三章</button><h2>速解挑戰</h2><span class="gwho">${who()}</span>${chOn()&&CH.lv?`<span class="gfix">老師指定　<b>${EQG.NAME[S.lv]}</b>${CH.per?`　每人 <b>${CH.per}</b> 題`:''}</span>`:`<span class="glv" role="group" aria-label="難度">${['easy','mid','hard'].map(l=>`<button type="button" data-glvl="${l}" aria-pressed="${S.lv===l}">${EQG.NAME[l]}<small>${EQG.SUB[l]}</small></button>`).join('')}</span>`}<button class="btn ghost" type="button" data-gnew="1">換一頁題目</button>${from()?`<button class="btn ghost" type="button" data-gx="1">${from()}</button>`:''}</div>
-     <div class="gmain"><div class="glist"><p class="gtip">填 x 的值，再按「對答案」。答案是分數就按「分數」，上下兩格分開填。<b>答對一題，圖形就長一格。</b>錯兩次可看答案，但不會長格子。</p>
+    $('#game').innerHTML=`<div class="gw2"><div class="gtop"><button class="btn ghost" type="button" data-gx="home">‹ 回第三章</button><h2>速解挑戰</h2><span class="gwho">${who()}</span>${chOn()&&CH.lv?`<span class="gfix">老師指定　<b>${EQG.NAME[S.lv]}</b>　${CH.per?`每人至少 <b>${CH.per}</b> 題`:'不限題數'}</span>`:`<span class="glv" role="group" aria-label="難度">${['easy','mid','hard'].map(l=>`<button type="button" data-glvl="${l}" aria-pressed="${S.lv===l}">${EQG.NAME[l]}<small>${EQG.SUB[l]}</small></button>`).join('')}</span>`}${chOn()?'':'<button class="btn ghost" type="button" data-gnew="1">換一頁題目</button>'}${from()?`<button class="btn ghost" type="button" data-gx="1">${from()}</button>`:''}</div>
+     <div class="gmain"><div class="glist"><p class="gtip">填 x 的值，再按「對答案」。答案是分數就按「分數」，上下兩格分開填。<b>答對一題，圖形就長一格。</b>錯兩次可看答案，但不會長格子。${chOn()?'這一頁做完，就能換下一頁。':''}</p>
       <ol${S.qs.length<8?' class=few':''}>${S.qs.map((q,i)=>`<li class="gq ${q.st}${q.msg&&!q.st?' bad':''}" id="gq${i}"><span class="gn">${i+1}</span><span class="geq">${fracHtml(q.q)}</span><span class="gin"><i>x</i>＝<input type="text" inputmode="none" autocomplete="off" spellcheck="false" data-gi="${i}" aria-label="第 ${i+1} 題 x 等於" value="${esc(q.val||'')}" ${q.st?'disabled':''}><span class="gpv" aria-hidden="true">${pvw(q.val)}</span></span>${q.st==='ok'?'<span class="gres ok">✓ 答對</span>':q.st==='rev'?`<span class="gres rv">答案 ${tx(EQG.ansText(q.p,q.d))}</span><button class="btn ghost" type="button" data-ghow="${i}">怎麼算</button>`:`<button class="btn" type="button" data-gc="${i}">對答案</button>${q.tries>=2?`<button class="btn ghost" type="button" data-grev="${i}">看答案</button>`:''}`}</li>`).join('')}</ol></div>
       <div class="gside">${sideAll()}</div></div></div>`;
     GF.all();let f=(keepFocus||go!==undefined)&&fi!==undefined?$(`#game [data-gi="${fi}"]:not([disabled])`):null;f=f||$('#game [data-gi]:not([disabled])');if(f)setTimeout(()=>{if(!$('#dlg').classList.contains('on'))GF.focus(f)},20)}
@@ -1039,7 +1048,7 @@ const SNK=(()=>{
     if(b.dataset.glogin)return TRK.login();
     if(b.dataset.gx)return close(b.dataset.gx==='home');
     if(b.dataset.glvl){note='';return start(b.dataset.glvl)}
-    if(b.dataset.gnew){note='';return start(S.lv,1)}
+    if(b.dataset.gnew){if(chOn()&&!full())return;note='';return start(S.lv,1)}
     if(b.dataset.ghow){S.how=+b.dataset.ghow;return render()}
     if(b.dataset.gth){TH=b.dataset.gth;localStorage.setItem('eq7-gth',TH);nw=0;return render()}
     if(b.dataset.gc)return check(+b.dataset.gc);

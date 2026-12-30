@@ -618,17 +618,18 @@ const CHL=(()=>{
   function save(extra){if(DEMO||!CLS)return;const st=stats(),ch={...cfg,seq:st.seq,by:st.by,tot:st.tot,upd:now(),...extra},k=JSON.stringify([ch.on,ch.th,ch.goal,ch.t0,ch.tot]);if(k===last&&!extra)return;last=k;
     const {F,db}=FB;F.updateDoc(F.doc(db,COL,CLS.code),{ch}).catch(e=>{$('#chmsg').textContent='存不進班級資料：'+(e.code||e.message)})}
   function soonSave(){clearTimeout(wt);wt=setTimeout(()=>save(),2500)}
-  async function load(){cfg=null;if(DEMO||!CLS)return;try{const {F,db}=FB,d=await F.getDoc(F.doc(db,COL,CLS.code));const c=d.data()?.ch;if(c)cfg={on:!!c.on&&now()-Math.max(c.t0||0,c.upd||0)<10800,th:c.th||'tower',lv:c.lv||(c.on?'':'easy'),per:c.per||(c.on?0:10),goal:c.goal||100,own:true,t0:c.t0||now(),list:c.list!==false};if(cfg&&!cfg.on)auto()}catch(_){}}
+  async function load(){cfg=null;if(DEMO||!CLS)return;try{const {F,db}=FB,d=await F.getDoc(F.doc(db,COL,CLS.code));const c=d.data()?.ch;if(c)cfg={on:!!c.on&&now()-Math.max(c.t0||0,c.upd||0)<10800,th:c.th||'tower',lv:c.lv||(c.on?'':'easy'),per:c.per??(c.on?0:5),goal:c.goal||100,own:true,t0:c.t0||now(),list:c.list!==false};if(cfg&&!cfg.on)auto()}catch(_){}}
   const LV={easy:['簡單','ax＝b、ax＋b＝c'],mid:['中等','兩邊都有 x'],hard:['困難','括號與分數']},PER=[5,10,15,20];
   const ppl=()=>CLS&&CLS.size||LIST.length||30,why=()=>CLS&&CLS.size?`全班 ${CLS.size} 人`:LIST.length?`已加入 ${LIST.length} 人`:'先用 30 人算';
-  const num=(v,a,b,d)=>{const n=Math.round(+v);return n>=a&&n<=b?n:d};
-  function auto(){cfg.goal=Math.min(3000,Math.max(5,ppl()*cfg.per));cfg.own=false}
-  async function open(){on=true;$('#chl').classList.add('on');if(!cfg)await load();if(!cfg){cfg={on:false,th:'tower',lv:'easy',per:10,goal:0,t0:now()};auto()}prevN=stats().tot;draw()}
+  let lastPer=5;const num=(v,a,b,d)=>{const n=Math.round(+v);return n>=a&&n<=b?n:d};
+  function auto(){if(!cfg.per)return;   // 不限題數：全班目標由老師自己定
+    cfg.goal=Math.min(3000,Math.max(5,ppl()*cfg.per));cfg.own=false}
+  async function open(){on=true;$('#chl').classList.add('on');if(!cfg)await load();if(!cfg){cfg={on:false,th:'tower',lv:'easy',per:5,goal:0,t0:now()};auto()}prevN=stats().tot;draw()}
   function setup(){const seg=(l,k,L)=>`<div class="cs-r"><b>${l}</b><span class="chseg" role="group" aria-label="${l}">${L.map(([v,t,s])=>`<button type="button" data-cs="${k}" data-v="${v}" aria-pressed="${String(cfg[k])===String(v)}">${t}${s?`<small>${s}</small>`:''}</button>`).join('')}</span>`;
     const st=stats();$('#chl').innerHTML=`<div class="chw"><div class="chtop"><h2>開全班速解挑戰</h2><button class="btn ghost" type="button" id="chx">關閉 ×</button></div>
-     <div class="cset"><div class="cs-f">${seg('蓋哪一種','th',Object.entries(GFIG.TH).map(([k,v])=>[k,v.n]))}</div>${seg('難度','lv',Object.entries(LV).map(([k,v])=>[k,...v]))}</div>${seg('每人答對','per',PER.map(n=>[n,n]))}<label>其他 <input id="chper" type="number" min="1" max="50" value="${PER.includes(cfg.per)?'':cfg.per}" aria-label="每人題數"> 題</label></div>
-       <div class="cs-r"><b>全班目標</b><label><input id="chgoal" type="number" min="5" max="3000" value="${cfg.goal}" aria-label="全班目標題數"> 題</label><span id="chwhy">${cfg.own?`<button class="btn ghost" type="button" id="chauto">改回 ${ppl()*cfg.per} 題（${why()} × ${cfg.per} 題）</button>`:`${why()} × ${cfg.per} 題`}</span></div>
-       <button class="btn cs-go" type="button" id="chgo">開始挑戰</button><p class="chnote" id="chmsg">按下去之後，登入這一班的學生打開速解挑戰，就會換成這裡的設定，不能自己改；從那一刻開始累積。</p></div>
+     <div class="cset"><div class="cs-f">${seg('蓋哪一種','th',Object.entries(GFIG.TH).map(([k,v])=>[k,v.n]))}</div>${seg('難度','lv',Object.entries(LV).map(([k,v])=>[k,...v]))}</div><div class="cs-r cs-p"><b>每人</b><span class="chseg" role="group" aria-label="每人題數的算法"><button type="button" data-cp="1" aria-pressed="${!!cfg.per}">至少幾題</button><button type="button" data-cp="0" aria-pressed="${!cfg.per}">不限題數</button></span>${cfg.per?`<span class="chseg" role="group" aria-label="每人至少幾題">${PER.map(n=>`<button type="button" data-cs="per" data-v="${n}" aria-pressed="${cfg.per===n}">${n}</button>`).join('')}</span><label>其他 <input id="chper" type="number" min="1" max="50" value="${PER.includes(cfg.per)?'':cfg.per}" aria-label="每人至少幾題"> 題</label>`:'<span class="cs-n">大家一起做到全班目標，每人做幾題都可以。</span>'}</div>
+       <div class="cs-r"><b>全班目標</b><label><input id="chgoal" type="number" min="5" max="3000" value="${cfg.goal}" aria-label="全班目標題數"> 題</label><span id="chwhy">${!cfg.per?'':cfg.own?`<button class="btn ghost" type="button" id="chauto">改回 ${ppl()*cfg.per} 題（${why()} × ${cfg.per} 題）</button>`:`${why()} × ${cfg.per} 題`}</span></div>
+       <button class="btn cs-go" type="button" id="chgo">開始挑戰</button><p class="chnote" id="chmsg">按下去之後，加入這一班的學生打開速解挑戰，就會換成這裡的設定，不能自己改；一頁做完才能換下一頁；從那一刻開始累積。</p></div>
       <div class="chfig">${GFIG.svg(cfg.th,Array.from({length:Math.round(cfg.goal*.6)},(_,i)=>({s:i%ppl()+1})),cfg.goal,{})}<span>示意圖</span></div></div></div>`}
   function close(){on=false;$('#chl').classList.remove('on');clearInterval(demoT);demoT=null}
   async function update(){if(!cfg&&!boot){boot=true;await load()}if(!cfg)return;if(cfg.on){soonSave();if(on)drawBody()}else if(on&&!cfg.own&&document.activeElement?.tagName!=='INPUT'){const g=cfg.goal;auto();if(g!==cfg.goal)draw()}}
@@ -636,7 +637,7 @@ const CHL=(()=>{
     const nm=s=>{const x=LIST.find(v=>v.seat===s);return x?.where?.nick||''};
     const rows=[...LIST].sort((a,b)=>a.seat-b.seat).map(s=>({s:s.seat,n:st.by[s.seat]||0,nk:nm(s.seat)}));
     const mx=Math.max(1,...rows.map(r=>r.n));
-    $('#chl').innerHTML=`<div class="chw"><div class="chtop"><h2>全班速解挑戰<small>${cfg.lv?LV[cfg.lv][0]:'難度自選'}${cfg.per?`・每人 ${cfg.per} 題`:''}</small></h2>
+    $('#chl').innerHTML=`<div class="chw"><div class="chtop"><h2>全班速解挑戰<small>${cfg.lv?LV[cfg.lv][0]:'難度自選'}${cfg.per?`・每人至少 ${cfg.per} 題`:'・不限題數'}</small></h2>
       <span class="chseg" role="group" aria-label="圖形">${Object.entries(GFIG.TH).map(([k,v])=>`<button type="button" data-cth="${k}" aria-pressed="${th===k}">${v.n}</button>`).join('')}</span>
       <label class="chopt"><input type="checkbox" id="chlist" ${cfg.list!==false?'checked':''}> 列出每人顏色與貢獻</label>
       <label class="chgoal">全班目標 <input id="chgoal" type="number" min="5" max="3000" step="5" value="${cfg.goal}"> 題</label>
@@ -657,10 +658,11 @@ const CHL=(()=>{
     if(b.id==='chopen')return open();
     if(b.id==='chx')return close();
     if(b.dataset.cs){const k=b.dataset.cs,v=b.dataset.v;cfg[k]=k==='per'?+v:v;if(k==='per'&&!cfg.own)auto();draw();$(`#chl [data-cs="${k}"][data-v="${v}"]`)?.focus();return}
+    if(b.dataset.cp){if(cfg.per)lastPer=cfg.per;cfg.per=+b.dataset.cp?cfg.per||lastPer:0;if(!cfg.own)auto();draw();$(`#chl [data-cp="${b.dataset.cp}"]`)?.focus();return}
     if(b.id==='chauto'){auto();return draw()}
     if(b.id==='chqr')return openShare('game='+(cfg.lv||'easy')+'&');
     if(b.dataset.cth){cfg.th=b.dataset.cth;save({});return draw()}
-    if(b.id==='chgo'){const g=Math.max(5,Math.min(3000,+$('#chgoal').value||100));cfg={on:true,th:cfg.th,lv:cfg.lv||'easy',per:cfg.per||10,own:cfg.own,goal:g,t0:now(),list:cfg.list!==false};last='';prevN=0;save({});if(DEMO)demo();return draw()}
+    if(b.id==='chgo'){const g=Math.max(5,Math.min(3000,+$('#chgoal').value||100));cfg={on:true,th:cfg.th,lv:cfg.lv||'easy',per:cfg.per??5,own:cfg.own,goal:g,t0:now(),list:cfg.list!==false};last='';prevN=0;save({});if(DEMO)demo();return draw()}
     if(b.id==='chstop'){cfg.on=false;save({});clearInterval(demoT);const t=stats().tot,g=cfg.goal;auto();draw();$('#chmsg').textContent=`挑戰結束了，全班答對 ${t}／${g} 題。學生的畫面會恢復成自己選。`;return}});
   document.addEventListener('change',e=>{if(e.target.id==='chlist'){cfg.list=e.target.checked;save({});return drawBody()}if(e.target.id==='chper'){cfg.per=num(e.target.value,1,50,cfg.per);if(!cfg.own)auto();return draw()}if(e.target.id==='chgoal'){cfg.goal=Math.max(5,Math.min(3000,Math.round(+e.target.value)||100));cfg.own=true;if(!cfg.on)return draw();save({});drawBody()}});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&on)close()});
