@@ -621,6 +621,11 @@ html.fk-on:not(.mob) #stage #game .gside{max-height:var(--gsh,560px)}
 .lk1 a:hover,.lk1 button:hover,.tl:not(:disabled):hover{background:#E3F3EC}.tl:disabled{border-color:#A9B8B5}.lk1 :focus-visible,.tl:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 /* 首頁有派測驗時第二層有三個：電腦一排、手機兩個加一個整排 */
 html:not(.mob) .hero .ac .b2s:has(.b2:nth-child(3)){flex-wrap:nowrap;max-width:none;gap:10px}html:not(.mob) .hero .b2s:has(.b2:nth-child(3)) .b2{font-size:21px;padding:0 14px 0 12px;gap:7px}.mob .hero .b2:nth-child(3){grid-column:1/3}
+/* 加練直接寫答案、速解挑戰邀請 */
+.fin.won{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}.fin.won .f{font-family:var(--mf,serif)}.fin.won .fb{flex-basis:100%}
+.dare{display:flex;align-items:center;gap:26px;background:#CFE8DE;border-radius:22px;padding:24px 30px;margin:18px 0 8px;color:var(--ink)}.dare svg{width:104px;height:104px;flex:none}.dare h3{font-size:38px;line-height:1.25;margin:4px 0 8px}.dare p{font-size:21px;margin:0}.dare .d1{font-weight:700}.gbest{margin:4px 0 8px}
+.mob #dlg #dpad .acts .btn{white-space:nowrap;padding-left:8px;padding-right:8px;flex:1 0 auto;min-width:0}@media (max-width:400px){.mob #dlg #dpad .acts .btn{font-size:17px}}
+.mob .dare{gap:14px;padding:16px;border-radius:18px;align-items:flex-start}.mob .dare svg{width:58px;height:58px}.mob .dare h3{font-size:25px}.mob .dare p{font-size:18px}
 html:not(.mob) .b2[data-mix]{font-size:21px;min-height:54px;padding:0 13px 0 10px;gap:7px}html:not(.mob) .b2[data-mix] svg{width:28px;height:28px}.rmv{gap:8px 10px!important}.rmv .chip{border:1.5px solid var(--ink)!important;border-radius:12px;background:#fff;text-decoration:none!important;font-weight:700;padding:0 12px!important;min-height:44px}.rmv .chip:hover{background:#E3F3EC}
 .prob .tl{min-height:44px;padding:0 12px;border-width:1.5px;border-radius:12px}.mob .lk1{gap:10px;margin:10px 0 0}.mob .lk1 a,.mob .lk1 button{flex:1 1 auto;padding:0 10px;min-height:54px}
 /* v3.150 單元測驗 */
@@ -1051,11 +1056,14 @@ const SNK=(()=>{
   function keepS(){if(!S)return;document.querySelectorAll('#game [data-gi]:not([disabled])').forEach(e=>{if(S.at===S.rd)S.qs[+e.dataset.gi].val=e.value});const b=box(),{at,...o}=S;b[S.key||S.lv]=o;if(!S.key)b.last=S.lv;try{localStorage.setItem(SV,JSON.stringify(b))}catch(_){}}
   // v3.146（Ryan 2026-12-30）：全班挑戰時這一頁每題都做完（答對或看答案）才能換下一頁
   const full=()=>S.qs.every(q=>q.st);
+  const SB='eq7-spb',bests=()=>{try{return JSON.parse(localStorage.getItem(SB)||'{}')||{}}catch(_){return {}}},best=lv=>bests()[lv]||null;
+  function record(){if(chOn()||S.qs.length!==10||!full()||S.nb!==undefined||!S.ok)return;const n={ok:S.ok,s:Math.max(1,Math.round(S.qs.reduce((a,q)=>a+q.s,0)/1000))},b=best(S.lv);S.nb=!b||n.ok>b.ok||n.ok===b.ok&&n.s<b.s?(b?2:1):0;S.bs=n.s;if(S.nb){try{localStorage.setItem(SB,JSON.stringify({...bests(),[S.lv]:n}))}catch(_){}}}
+  const recTx=()=>{if(chOn()||S.bs===undefined)return '';const b=best(S.lv);return `<p class="gbest">${S.nb===2?'<b>破紀錄！</b>':S.nb?'<b>第一個紀錄！</b>':''}這頁 ${mmss(S.bs)}${!S.nb&&b?`，最佳紀錄是${b.ok===10?'全對':`對 ${b.ok} 題`}、${mmss(b.s)}`:''}。</p>`};
   function start(lv,fresh){if(S&&S.qs)keepS();on=null;const C=chOn();if(C&&C.lv)lv=C.lv;const key=C?'ch:'+lv:'',o=box()[key||lv],sz=C&&C.per?Math.min(10,leftN()||10):10;if(!fresh&&o&&o.rd&&Array.isArray(o.qs)&&(C?o.ch===C.t0&&o.qs.some(q=>!q.st):o.qs.length===10)){S=o;nw=0;return render()}S={lv,...(C?{key,ch:C.t0}:{}),rd:'sp'+Date.now().toString(36)+Math.random().toString(36).slice(2,8).padEnd(6,'0'),t0:0,qs:pick(EQG.page(lv),sz).map(r=>({...r,st:'',tries:0,msg:'',s:0,w:0,ev:[]})),ok:0};nw=0;render();keepS()}
   addEventListener('pagehide',()=>S&&$('#game').classList.contains('on')&&keepS());
   document.addEventListener('input',e=>{const i=e.target.dataset&&e.target.dataset.gi;if(i===undefined||!S)return;S.qs[+i].val=e.target.value;const p=e.target.closest('.gq').querySelector('.gpv');if(p)p.innerHTML=pvw(e.target.value);clearTimeout(SNK.kt);SNK.kt=setTimeout(keepS,400)});
   addEventListener('popstate',()=>{if(!ONLY()&&$('#game').classList.contains('on')&&!(history.state&&history.state.sp)){if($('#dlg').classList.contains('on'))closeDlg();close(0,1)}});
-  function open(lv){try{if(!ONLY()&&!(history.state&&history.state.sp))history.pushState({sp:1},'')}catch(_){}$('#game').classList.add('on');start(lv||S?.lv||'easy');const cy=sessionStorage.getItem('eq7-spcarry');sessionStorage.removeItem('eq7-spcarry');if(cy&&TRK.cls()){try{const o=JSON.parse(cy),n=box()[o.lv];if(!n||!n.qs||!n.qs.some(q=>q.ev.length||q.st)){S=o;nw=0;render();keepS();S.qs.forEach((q,i)=>{if(q.ev.length)send(i)})}}catch(_){}}unw&&unw();unw=TRK.watchClass(newCh)}
+  function open(lv,go){try{if(!ONLY()&&!(history.state&&history.state.sp))history.pushState({sp:1},'')}catch(_){}$('#game').classList.add('on');start(lv||S?.lv||'easy');if(go&&!chOn()&&full())start(S.lv,1);const cy=sessionStorage.getItem('eq7-spcarry');sessionStorage.removeItem('eq7-spcarry');if(cy&&TRK.cls()){try{const o=JSON.parse(cy),n=box()[o.lv];if(!n||!n.qs||!n.qs.some(q=>q.ev.length||q.st)){S=o;nw=0;render();keepS();S.qs.forEach((q,i)=>{if(q.ev.length)send(i)})}}catch(_){}}unw&&unw();unw=TRK.watchClass(newCh)}
   /* v3.148（Ryan 2026-12-30）：老師開著全班挑戰時，掃哪一個 QR Code、打開以前存的網址，停在第三章首頁的都直接進挑戰。
      同一次挑戰只帶進去一次：學生按「回第三章」之後就留在第三章 */
   let at=0;async function auto(){if(ONLY()||!atHome()||!TRK.cls()||Date.now()-at<4000)return;at=Date.now();const c=live(await TRK.chNow());if(!c||!atHome())return;try{if(sessionStorage.getItem('eq7-chin')===String(c.t0))return}catch(_){}seen(c);CH=c;open(c.lv||'easy')}
@@ -1076,7 +1084,7 @@ const SNK=(()=>{
     return `<div class="gths" role="group" aria-label="選圖形">${Object.entries(GFIG.TH).map(([k,v])=>`<button type="button" data-gth="${k}" aria-pressed="${TH===k}">${v.n}</button>`).join('')}</div>${GFIG.svg(TH,u,10,{newest:nw})}
       <div class="gsc"><b>${S.ok}</b>／10 題<span>自己練習，答對就往上蓋</span></div>`}
   function sideAll(){const done=S.qs.filter(q=>q.st).length,ok=S.ok,N=S.qs.length,lf=leftN(),i=S.qs.findIndex(q=>q.msg&&!q.st),hw=S.how!=null&&S.qs[S.how]&&S.qs[S.how].st==='rev'?S.how:-1;
-    return (note?`<div class="gmsg gnote" role="status">${esc(note)}</div>`:'')+side()+(i<0?'':`<div class="gmsg" role="status"><b>第 ${i+1} 題</b>　${tx(S.qs[i].msg)}</div>`)+(hw<0?'':`<div class="gmsg ghow" role="status"><b>第 ${hw+1} 題這樣算</b>${how(S.qs[hw])}</div>`)+(done===N?`<div class="gend">${lf?`${ok<N?'看答案的題不算，補做就好。':''}再答對 ${lf} 題，你的份就完成了。`:chOn()?'這頁做完了，還可以繼續幫全班。':ok===N?'🎉 這一頁全對！':`這頁答對 ${ok} 題，再挑戰一頁吧！`}<button class="btn" type="button" data-gnew="1">${lf?`再做 ${Math.min(10,lf)} 題`:chOn()?'繼續幫全班':'再來一頁'}</button></div>`:'')}
+    return (note?`<div class="gmsg gnote" role="status">${esc(note)}</div>`:'')+side()+(i<0?'':`<div class="gmsg" role="status"><b>第 ${i+1} 題</b>　${tx(S.qs[i].msg)}</div>`)+(hw<0?'':`<div class="gmsg ghow" role="status"><b>第 ${hw+1} 題這樣算</b>${how(S.qs[hw])}</div>`)+(done===N?`<div class="gend">${lf?`${ok<N?'看答案的題不算，補做就好。':''}再答對 ${lf} 題，你的份就完成了。`:chOn()?'這頁做完了，還可以繼續幫全班。':ok===N?'🎉 這一頁全對！':`這頁答對 ${ok} 題，再挑戰一頁吧！`}${recTx()}<button class="btn" type="button" data-gnew="1">${lf?`再做 ${Math.min(10,lf)} 題`:chOn()?'繼續幫全班':'再來一頁'}</button></div>`:'')}
   function render(keepFocus,go){
     document.querySelectorAll('#game [data-gi]:not([disabled])').forEach(e=>{if(S.at===S.rd)S.qs[+e.dataset.gi].val=e.value});S.at=S.rd;   // 還沒對答案的先留著，重畫不會不見
     const fe=document.activeElement,fi=go??(fe&&fe.dataset?fe.dataset.gi??fe.dataset.gf:undefined);
@@ -1093,7 +1101,7 @@ const SNK=(()=>{
     if(!String(el.value).trim()){q.msg='先填答案。';return render(1,i)}
     if(GF.half(el)){q.msg='分數的上下兩格都要填。';return render(1,i)}
     note='';clock();const good=!!v&&v[0]===q.p&&v[1]===q.d;q.last=ansOf(el.value,v);q.ev.push(`${sec(q)}|t|${q.last}|${good?1:0}`);if(v&&!good){q.w++;q.mn=q.mn||kind(q,v)}
-    if(good){q.st='ok';q.msg='';S.ok++;nw=1;TRK.gameOk();const nx=[...S.qs.keys()].map(k=>(i+1+k)%S.qs.length).find(k=>!S.qs[k].st);render(1,nx);setTimeout(()=>{nw=0},900)}
+    if(good){q.st='ok';q.msg='';S.ok++;nw=1;TRK.gameOk();record();const nx=[...S.qs.keys()].map(k=>(i+1+k)%S.qs.length).find(k=>!S.qs[k].st);render(1,nx);setTimeout(()=>{nw=0},900)}
     else{if(v)q.tries++;q.msg=hint(q,v);render(1,i)}
     keepS();send(i)}
   document.addEventListener('focusin',e=>{const i=e.target.dataset&&(e.target.dataset.gi??e.target.dataset.gf);if(i===undefined||!S)return;clock();on=S.qs[+i]});
@@ -1106,11 +1114,11 @@ const SNK=(()=>{
     if(b.dataset.ghow){S.how=+b.dataset.ghow;return render()}
     if(b.dataset.gth){TH=b.dataset.gth;localStorage.setItem('eq7-gth',TH);nw=0;return render()}
     if(b.dataset.gc)return check(+b.dataset.gc);
-    if(b.dataset.grev){const q=S.qs[+b.dataset.grev];clock();q.st='rev';q.msg='';S.how=+b.dataset.grev;q.ev.push(`${sec(q)}|v`);render();keepS();send(+b.dataset.grev)}});
+    if(b.dataset.grev){const q=S.qs[+b.dataset.grev];clock();q.st='rev';q.msg='';record();S.how=+b.dataset.grev;q.ev.push(`${sec(q)}|v`);render();keepS();send(+b.dataset.grev)}});
   document.addEventListener('keydown',e=>{if(!$('#game').classList.contains('on')||$('#dlg').classList.contains('on'))return;if(e.key==='Escape')return ONLY()?0:close();
     if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.gi!==undefined){e.preventDefault();check(+e.target.dataset.gi)}});
   document.addEventListener('click',e=>{const b=e.target.closest('[data-game]');if(b)open(b.dataset.game)});
-  return {auto,check,open,close,start,keep:keepS,state:()=>S,_ch:()=>CH};
+  return {best,auto,check,open,close,start,keep:keepS,state:()=>S,_ch:()=>CH};
 })();
 
 /* 速解挑戰的分數格：畫面是上下兩格，真正的值還是寫回原來的輸入格（−3/4），對答案、存檔、傳給老師都不變 */
@@ -1455,8 +1463,8 @@ function vrow(id){
 const lessonUrl=(S,beat)=>CONFIG.lessonsBase+S.course+'/'+(beat?`?beat=${beat}`:'');
 function probRows(S,L){
   const rq=REQ(L),ex=L.probs.filter(id=>!rq.includes(id)),nx=rq.find(id=>!DONE[id]);
-  const row=(id,n,opt)=>{const it=ITEMS[id],x=XTR[id],on=id===nx;return `<div class="prob${opt?' opt':''}${on?' nx':''}" id="p-${id}"><span class="no" aria-label="${opt?'加練第 '+(n+1)+' 題':'第 '+(n+1)+' 題'}${DONE[id]?'，完成':''}">${DONE[id]?blk('ok'):n+1}</span><div class="q">${rich(it.q)}${x&&x.n?` <span class="xn">多練 ${x.n} 題</span>`:''}</div><button class="tl" type="button" data-sol="${id}">詳解</button><button class="tl" type="button" data-more="${id}" title="同一種題型，再練一題">多練一題</button><button class="tl" type="button" data-prac="${id}">步驟練習</button></div>`};
-  return rq.map((id,n)=>row(id,n,0)).join('')+(ex.length?`<div class="phd opt"><b>加練</b>${ex.length} 題，選做</div>`+ex.map((id,n)=>row(id,n,1)).join(''):'')}
+  const row=(id,n,opt)=>{const it=ITEMS[id],x=XTR[id],on=id===nx;return `<div class="prob${opt?' opt':''}${on?' nx':''}" id="p-${id}"><span class="no" aria-label="${opt?'加練第 '+(n+1)+' 題':'第 '+(n+1)+' 題'}${DONE[id]?'，完成':''}">${DONE[id]?blk('ok'):n+1}</span><div class="q">${rich(it.q)}${x&&x.n?` <span class="xn">多練 ${x.n} 題</span>`:''}</div><button class="tl" type="button" data-sol="${id}">詳解</button>${DONE[id]?`<button class="tl" type="button" data-more="${id}" title="同一種題型，換數字再練一題">多練一題</button>`:`<button class="tl" type="button" data-prac="${id}">${opt?'寫答案':'步驟練習'}</button>`}</div>`};
+  return rq.map((id,n)=>row(id,n,0)).join('')+(ex.length?`<div class="phd opt"><b>加練</b>${ex.length} 題，選做，直接寫答案</div>`+ex.map((id,n)=>row(id,n,1)).join(''):'')}
 /* 題目太多放不下時分頁（不捲動） */
 function paginate(box,pager){
   const rows=[...box.children];if(!rows.length)return;
@@ -1643,7 +1651,7 @@ function renderTab0(stay){
 $('#panel').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.play){if(b.dataset.op){const a=JSON.parse(localStorage.getItem('eq7-op')||'[]');if(!a.includes(b.dataset.op))localStorage.setItem('eq7-op',JSON.stringify(a.concat(b.dataset.op)))}playVideo(b.dataset.play,b.dataset.title,b.dataset.kind)}
-  if(b.dataset.prac)openPractice(b.dataset.prac,false);
+  if(b.dataset.prac)openPractice(b.dataset.prac,false,cur.special||step!==2);  // ④ 補救的題目照舊一步一步來
   if(b.dataset.chk){const key=b.dataset.chk,c=CHK[key]||{};CHK[key]={...c,u:cur.unit,pd:c.done?1:0,n0:faHist(cur.unit).length,open:true,t:Date.now()};saveChk();chkOpened=1;
     openFrame(CONFIG.formativePractice+'?unit='+encodeURIComponent(cur.unit)+'&seg='+encodeURIComponent(cur.levels[tab-1].seg)+'&n=5&go=1&k='+encodeURIComponent(key)+(()=>{const c=new URLSearchParams(location.search).get('c');return c?'&c='+encodeURIComponent(c):''})(),cur.id+' 第 '+tab+' 關｜小檢核');return}
   if(b.dataset.sol)openPractice(b.dataset.sol,true);
@@ -2427,12 +2435,30 @@ const VOX=(()=>{
   return {btn,wait,play,stop,mark,MVD,mvOn,mvAt,mvOff,mv:()=>MV};
 })();
 /* ---------- 步驟練習／詳解 ---------- */
-function openPractice(id,full){
+/* v3.155（Ryan 2026-12-30）：「加練的部份應該不用有引導，讓學生直接回答，若不對，按詳解就有完整的步驟過程」
+   P.dir＝直接回答（加練、多練一題）；P.fs＝要學生寫的是哪幾步（大多只有最後一步），P.fi＝寫到第幾個；P.sol＝正在看詳解 */
+const FINS={'3-2-6':()=>[0],'3-1-10':()=>[1,2],'3-1-26':()=>[1,2],'3-1-27':()=>[1,2],'3-3-8':n=>[n-2,n-1],'3-3-23':()=>[2]};
+const finS=it=>(FINS[it.base||it.id]||(n=>[n-1]))(it.steps.length);
+const dirAsk=()=>{const s=P.it.steps[P.k],b=P.it.base||P.it.id;if(P.fs.length>1)return b==='3-3-8'?(P.fi?s.prompt:'先算出答案。'):P.fi?'再算出答案。':'先用代數式表示。';return s.type==='choice'?'選出答案。':s.type==='eq'?'列出方程式。':'直接寫出答案。'};
+const dirSoft=m=>/^這是解出來的答案/.test(m)?'這是解出來的答案。題目要你列出方程式。':m.replace('這一步只要填一個數','答案是一個數').replace('這一步要寫一個式子','答案是一個式子');
+const dqHtml=it=>`<span class="lab">題目</span>${rich(it.q)}${it.set&&!(P.dir&&!P.full&&!P.sol)?`<span class="set">${rich(it.set)}</span>`:''}`;
+function drawDir(fb){
+  const it=P.it,s=it.steps[P.k],pad=$('#dpad'),sol=P.wrong?'<button class="btn ghost" type="button" id="reveal">看詳解</button>':'';
+  $('#dq').innerHTML=dqHtml(it);
+  $('#dsteps').innerHTML=(P.fi?`<div class="step"><span class="n">1</span><div><div class="f">${fmt(it.steps[P.fs[0]].ans)}</div>${P.notes[P.fs[0]]?`<div class="fb ok">${P.notes[P.fs[0]]}</div>`:''}</div></div>`:'')+`<div class="step cur dirq"><span class="n" aria-hidden="true">${P.fs.length>1?P.fi+1:'？'}</span><div><div class="think">${tx(dirAsk())}</div>${fb?`<div class="fb ${fb.soft?'soft':'bad'}">${fb.soft?'💡 ':'✗ '}${tx(fb.msg)}</div>`:''}</div></div>`;
+  if(s.type==='choice')pad.innerHTML=P.lock?`<div class="left"><div class="acts"><button class="btn" type="button" id="reveal">看詳解</button><button class="btn ghost" type="button" id="more">換一題</button></div></div>`:`<div class="left"><div class="choices">${s.opts.map(o=>`<button class="btn ghost" type="button" data-ch="${esc(o)}">${tx(o)}</button>`).join('')}</div></div>`;
+  else{pad.innerHTML=`<div class="left"><label class="sr" for="ans">你的答案</label><div id="mi" data-ph="${s.type==='num'?'填一個數':s.type==='eq'?'寫出方程式，例如 2x+3=11':'寫出式子'}"></div><div class="acts"><button class="btn" type="button" id="chk">對答案</button>${sol}</div></div>`;MI.mount($('#mi'),keep||null);keep=null}
+}
+function dirOk(){P.wrong=0;P.fi++;P.k=P.fi<P.fs.length?P.fs[P.fi]:P.it.steps.length;drawSteps()}
+/* 這一關的必做和加練都做完：跳出速解挑戰（Ryan 2026-12-30「讓學生有一點勝負心出現」）。速解挑戰是解方程式，所以放在學過解方程式的 3-2 第 2、3 關 */
+const spLv=()=>tab===3?'hard':'easy',mmss=t=>t>=60?`${Math.floor(t/60)} 分 ${t%60} 秒`:`${t} 秒`;
+const dareHtml=()=>{const lv=spLv(),b=SNK.best(lv),n=ALL[P.it.id].L.probs.length;return `<div class="dare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4M12 2v3M18.6 6.4l1.6-1.6" stroke="#10292B" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="12" cy="13.5" r="8" fill="#F6C343" stroke="#10292B" stroke-width="2"/><path d="M12 9.5v4l2.8 1.8" stroke="#10292B" stroke-width="2" stroke-linecap="round" fill="none"/></svg><div><p class="d1">${n} 題全部做完！</p><h3>${b?b.ok===10?`${mmss(b.s)}全對，破得了嗎？`:`上次對 ${b.ok} 題，這次能 10 題全對嗎？`:'10 題全對，你要花多久？'}</h3><p>${b?`你的紀錄：${EQG.NAME[lv]}　${b.ok===10?'全對':`對 ${b.ok} 題`}　${mmss(b.s)}`:`速解挑戰「${EQG.NAME[lv]}」，一次 10 題，會記下你的最佳紀錄。`}</p></div></div>`};
+function openPractice(id,full,guided){
   const E=ALL[id]||XC[id],{it,S,g}=E;
   VARRE=it.v?new RegExp(it.v,'g'):null;VARX=it.v||'x';
-  P={it,k:0,wrong:0,full,notes:{},strict:S.id==='3-1'&&S.levels.indexOf(E.L)===0,extra:!!it.extra};TRK.where(it.extra?it.base:id,it.extra?'多練':full?'詳解':'步驟練習');
-  openDlg(`${S.id}　${g.label}｜${it.name}｜${it.extra?`多練第 ${it.xi+1} 題（${it.fixed?'精選題':'換數字'}）`:full?'詳解':'步驟練習'}`);
-  $('#dbody').innerHTML=`<div id="dq"><span class="lab">題目</span>${rich(it.q)}${it.set?`<span class="set">${rich(it.set)}</span>`:''}</div><div id="dsteps" aria-live="polite"></div><div id="dpad"></div>`;
+  const dir=!guided&&(!!it.extra||!REQ(E.L).includes(id)),fs=dir?finS(it):[];P={it,k:dir?fs[0]:0,dir,fs,fi:0,wrong:0,full,notes:{},strict:S.id==='3-1'&&S.levels.indexOf(E.L)===0,extra:!!it.extra};TRK.where(it.extra?it.base:id,it.extra?'多練':full?'詳解':dir?'加練':'步驟練習');
+  openDlg(`${S.id}　${g.label}｜${it.name}｜${it.extra?`多練第 ${it.xi+1} 題（${it.fixed?'精選題':'換數字'}）`:full?'詳解':dir?'加練':'步驟練習'}`);
+  $('#dbody').innerHTML=`<div id="dq">${dqHtml(it)}</div><div id="dsteps" aria-live="polite"></div><div id="dpad"></div>`;
   if(full){P.k=it.steps.length}
   drawSteps();
 }
@@ -2442,7 +2468,11 @@ function stepCard(s,j){
 function drawSteps(fb){
   VOX.stop();VOX.mvOff();
   const it=P.it,st=it.steps;
-  let h=(it.demo&&!P.full?`<div class="demo"><b>先看一個例子</b>${it.demo.map(x=>`<div>${rich(x)}</div>`).join('')}</div>`:'')+st.slice(0,P.k).map(stepCard).join('');
+  if(P.dir&&!P.full&&!P.sol&&P.fi<P.fs.length)return drawDir(fb);
+  if(P.dir)$('#dq').innerHTML=dqHtml(it);
+  const won=P.dir&&!P.full&&!P.sol,base=it.base||it.id;
+  if(!P.full&&!P.sol&&!it.extra&&P.k>=st.length&&!DONE[it.id]){const L=ALL[it.id].L;DONE[it.id]=1;saveDone();TRK.done(it.id);if(cur&&!cur.special&&cur.id==='3-2'&&tab>=2&&step===2&&L===cur.levels[tab-1]&&L.probs.every(x=>DONE[x]))P.dare=1}
+  let h=(it.demo&&!P.full&&!P.dir?`<div class="demo"><b>先看一個例子</b>${it.demo.map(x=>`<div>${rich(x)}</div>`).join('')}</div>`:'')+(won?'':st.slice(0,P.k).map(stepCard).join(''));
   const pad=$('#dpad');
   if(P.k<st.length){
     const s=st[P.k];
@@ -2454,24 +2484,29 @@ function drawSteps(fb){
       MI.mount($('#mi'),keep||null);keep=null;
     }
   }else{
-    h+=`<div class="fin">${it.answer?'答：'+tx(it.answer):'完成！'}${P.full?'':'　全部步驟都做完了。'}</div>`;
-    const more=GEN.has(it.base||it.id)?`<button class="btn${it.extra?'':' ghost'}" type="button" id="more">${it.extra?'再練一題 ›':'＋ 同類型多練一題'}</button>`:'';
-    pad.innerHTML=`<div class="left"><div class="acts"><button class="btn ghost" type="button" id="again">再做一次</button>${it.extra?more+'<button class="btn ghost" type="button" id="back2">回到題目列表</button>':more+nextBtn(it.id)}</div></div>`;
-    if(it.extra){if(!P.full&&!P.counted){P.counted=1;const x=XTR[it.base]||(XTR[it.base]={n:0,i:0});x.n++;x.i=Math.max(x.i,it.xi+1);saveX();TRK.done()}}
-    else if(!P.full){DONE[it.id]=1;saveDone();TRK.done(it.id)}
+    const lf=st[P.fs[P.fs.length-1]],nt=P.notes[P.fs[P.fs.length-1]];
+    h+=won?`<div class="fin won"><b>✓ 答對了！</b>${it.answer?'答：'+tx(it.answer):lf.type==='choice'?tx(lf.ans):`<span class="f">${fmt((lf.type==='num'&&base.startsWith('3-2')?'x=':'').replace('x',{'3-2-22':'a','3-2-19':'k','3-2-18':'a'}[base]||'x')+lf.ans)}</span>`}${nt?`<div class="fb ok">${nt}</div>`:''}</div>`:`<div class="fin">${it.answer?'答：'+tx(it.answer):'完成！'}${P.full||P.sol?'':'　全部步驟都做完了。'}</div>`;
+    if(P.dare&&!P.full&&!P.sol){h+=dareHtml();pad.innerHTML=`<div class="left"><div class="acts dacts"><button class="btn ghost" type="button" id="to3">先去 ③ 小檢核</button><button class="btn" type="button" id="togm">接受挑戰 ›</button></div></div>`}
+    else{
+      const more=GEN.has(base)?`<button class="btn${it.extra?'':' ghost'}" type="button" id="more">${it.extra?'再練一題 ›':'多練一題'}</button>`:'',ag=`<button class="btn ghost" type="button" id="again">${P.full&&!DONE[it.id]?'自己做一次':'再做一次'}</button>`,see='<button class="btn ghost" type="button" id="reveal">看詳解</button>',bk='<button class="btn ghost" type="button" id="back2">回到題目列表</button>';
+      pad.innerHTML=`<div class="left"><div class="acts">${won?see:ag}${it.extra?bk+more:won?nextBtn(it.id):more+nextBtn(it.id)}</div></div>`;
+    }
+    if(it.extra&&!P.full&&!P.sol&&!P.counted){P.counted=1;const x=XTR[it.base]||(XTR[it.base]={n:0,i:0});x.n++;x.i=Math.max(x.i,it.xi+1);saveX();TRK.done()}
   }
-  const box=$('#dsteps');box.innerHTML=h;box.scrollTop=P.full||(it.demo&&!P.k&&!fb)?0:box.scrollHeight;
+  const box=$('#dsteps');box.innerHTML=h;box.scrollTop=P.full||P.sol||(it.demo&&!P.k&&!fb)?0:box.scrollHeight;
 }
 // 做完一題：同一關還有沒做的必做題就接著做；必做題都做完就去 ③ 小檢核
-function nextOf(id){const L=ALL[id].L,ids=REQ(L),i=ids.indexOf(id);return ids.slice(i+1).concat(ids.slice(0,Math.max(0,i))).find(x=>x!==id&&!DONE[x])||null}
-const nextBtn=id=>!P.full&&!nextOf(id)&&REQ(ALL[id].L).every(x=>x===id||DONE[x])?'<button class="btn ghost" type="button" id="back2">回到題目列表</button><button class="btn" type="button" id="to3">必做題都完成了，去 ③ 小檢核 ›</button>':'<button class="btn" type="button" id="next">下一題 ›</button>';
+function nextOf(id){const L=ALL[id].L,rq=REQ(L),opt=!rq.includes(id),ids=opt?L.probs.filter(x=>!rq.includes(x)):rq,i=ids.indexOf(id);if(opt)return ids.slice(i+1).concat(ids.slice(0,i),rq).find(x=>!DONE[x])||null;return ids.slice(i+1).concat(ids.slice(0,Math.max(0,i))).find(x=>x!==id&&!DONE[x])||null}
+const nextBtn=id=>!P.full&&!nextOf(id)&&REQ(ALL[id].L).every(x=>x===id||DONE[x])?'<button class="btn ghost" type="button" id="back2">回到題目列表</button><button class="btn" type="button" id="to3">'+(ALL[id].L.probs.every(x=>x===id||DONE[x])?'全部做完了':'必做題都完成了')+'，去 ③ 小檢核 ›</button>':'<button class="btn" type="button" id="next">下一題 ›</button>';
 let keep=null;
 const ansTxt=()=>MI.model().map(m=>typeof m==='string'?m:'{'+m.n+'/'+m.d+'}').join('').trim();
 const T1=(ok,a)=>P.extra?TRK.log(ok,a):TRK.step(ok,a);
 function check(){
   const s=P.it.steps[P.k];
   if(P.it.v&&/x/i.test(ansTxt())){keep=MI.model();TRK.log('s',ansTxt());return drawSteps({ok:false,soft:true,msg:`這一題的文字符號是 ${P.it.v}，請用 ${P.it.v}，不要用 x。`})}
-  const r=MI.incomplete()?{soft:true,empty:true,msg:'分數的上下兩格都要填。'}:judge(s,MI.value(),P.it.steps,P.k);
+  const r=MI.incomplete()?{soft:true,empty:true,msg:'分數的上下兩格都要填。'}:P.dir?judge(s,String(MI.value()).replace(/^\s*[a-zA-Z]\s*[=＝]/,s.type==='eq'?'$&':''),null,P.k):judge(s,MI.value(),P.it.steps,P.k);
+  if(P.dir){if(r.ok&&/^3-1-(15|21)$/.test(P.it.base||P.it.id)&&(norm(MI.value()).match(/x/g)||[]).length>1){r.ok=false;r.soft=true;r.msg='式子是對的，還可以再化簡：通分後合併成一個分數。'}
+    if(r.msg)r.msg=r.soft?dirSoft(r.msg):'答案不對。再算一次，或按「看詳解」看完整步驟。'}
   if(r.soft){if(!r.empty){TRK.log('s',ansTxt());P.wrong++}keep=MI.model();return drawSteps({ok:false,soft:true,msg:r.msg})}  // 值對、寫法不是這一關要練的：不算答錯，請學生改寫
   if(r.ok&&MI.signInside()){
     // 值正確，只是負號寫在分子或分母：不算答錯。練「簡記」的關卡請學生改寫；其他關卡直接通過並顯示習慣寫法
@@ -2479,6 +2514,7 @@ function check(){
     if(P.strict){TRK.log('s',ansTxt());keep=MI.model();return drawSteps({ok:false,soft:true,msg:'答案的值正確，負號習慣寫在分數最前面。請把負號移到分數前面再按檢查。'})}
     P.notes[P.k]='✓ 答對了！習慣上負號寫在分數最前面：'+conv;
   }
+  if(r.ok&&P.dir){T1(1,ansTxt());return dirOk()}
   if(r.ok){T1(1,ansTxt());P.k++;P.wrong=0;drawSteps();}
   else{T1(0,ansTxt());P.wrong++;keep=MI.model();drawSteps({ok:false,msg:r.msg});}
 }
@@ -2486,13 +2522,15 @@ $('#dbody').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!P)return;
   if(b.dataset.vo)return VOX.play(b);
   if(b.id==='chk')return check();
+  if(b.id==='reveal'&&P.dir){if(P.fi<P.fs.length){if(P.extra)TRK.log('v','');else TRK.reveal()}P.sol=1;P.lock=0;P.k=P.it.steps.length;return drawSteps()}
+  if(b.id==='togm'){const lv=spLv();closeDlg();SNK.open(lv,1);return}
   if(b.id==='reveal'){if(P.extra)TRK.log('v','');else TRK.reveal();P.k++;P.wrong=0;return drawSteps()}
   if(b.id==='more'){const base=P.it.base||P.it.id;if(P.it.extra){const x=XTR[base]||(XTR[base]={n:0,i:0});x.i=Math.max(x.i,P.it.xi+1);saveX()}openExtra(base);return}
   if(b.id==='back2')return closeDlg();
-  if(b.id==='again'){P.rd=null;P.xr=null;P.k=0;P.wrong=0;P.notes={};P.full=false;$('#dtitle').textContent=$('#dtitle').textContent.replace('詳解','步驟練習');return drawSteps()}
+  if(b.id==='again'){P.rd=null;P.xr=null;P.wrong=0;P.notes={};P.full=false;P.sol=P.fi=P.lock=0;P.dare=0;P.k=P.dir?P.fs[0]:0;$('#dtitle').textContent=$('#dtitle').textContent.replace('詳解',P.dir?'加練':'步驟練習');return drawSteps()}
   if(b.id==='next'){const nx=P.full?(p=>p[p.indexOf(P.it.id)+1])(ALL[P.it.id].L.probs):nextOf(P.it.id);if(nx)openPractice(nx,false);else closeDlg();return}
   if(b.id==='to3'){const E=ALL[P.it.id],si=D.sections.indexOf(E.S),lv=E.S.levels.indexOf(E.L)+1;closeDlg();if(cur!==E.S)openSec(si,lv);else if(tab!==lv)setTab(lv);setStep(3);return}
-  if(b.dataset.ch!==undefined){const s=P.it.steps[P.k];if(b.dataset.ch===s.ans){T1(1,b.dataset.ch);P.k++;P.wrong=0;drawSteps()}else{T1(0,b.dataset.ch);P.wrong++;drawSteps({ok:false,msg:s.hint})}return}
+  if(b.dataset.ch!==undefined){const s=P.it.steps[P.k];if(P.dir){const y=b.dataset.ch===s.ans;T1(y?1:0,b.dataset.ch);if(y)return dirOk();P.wrong++;P.lock=1;return drawSteps({msg:'答案不對。看詳解，找出錯在哪一步。'})}if(b.dataset.ch===s.ans){T1(1,b.dataset.ch);P.k++;P.wrong=0;drawSteps()}else{T1(0,b.dataset.ch);P.wrong++;drawSteps({ok:false,msg:s.hint})}return}
   if(b.dataset.k)MI.key(b.dataset.k);
 });
 
@@ -2628,8 +2666,8 @@ const TRK=(()=>{
     hold=true;clearTimeout(timer);clearInterval(hb);setTimeout(()=>{if(!$('#dlg').classList.contains('on'))moved()},100)});
   ui();if(C){startHB();soon(500)}if(urlC()&&C?.code!==urlC())setTimeout(openJoin,300);
   function log(r,ans){
-    if(P&&P.it&&P.extra&&!P.full){const b=P.it.base;if(!P.xr){P.xr={no:P.it.xi+1,q:P.it.q,s:P.it.steps.map(x=>x.title+'|'+x.ans),t:Date.now(),a:[]};(XL[b]=XL[b]||[]).push(P.xr)}
-      if(P.xr.a.length<40)P.xr.a.push([1,P.k+1,r,Math.round(Date.now()/1000),String(ans||'').slice(0,80)].join('|'));xlTrim();try{localStorage.setItem('eq7-xlog',JSON.stringify(XL))}catch(_){}soon();return}
+    if(P&&P.it&&P.extra&&!P.full){const b=P.it.base;if(!P.xr){P.xr={no:P.it.xi+1,q:P.it.q,s:(P.dir?P.fs.map(i=>P.it.steps[i]):P.it.steps).map(x=>(P.dir?'直接回答：':'')+x.title+'|'+x.ans),t:Date.now(),a:[]};(XL[b]=XL[b]||[]).push(P.xr)}
+      if(P.xr.a.length<40)P.xr.a.push([1,P.dir?P.fi+1:P.k+1,r,Math.round(Date.now()/1000),String(ans||'').slice(0,80)].join('|'));xlTrim();try{localStorage.setItem('eq7-xlog',JSON.stringify(XL))}catch(_){}soon();return}
     if(!P||!P.it||P.extra||P.full||!ITEMS[P.it.id])return;const id=P.it.id,a=LG[id]||(LG[id]=[]);
     if(P.rd==null){const l=a[a.length-1];P.rd=l?(+l.split('|')[0]||0)+1:1}
     a.push([P.rd,P.k+1,r,Math.round(Date.now()/1000),String(ans||'').slice(0,80)].join('|'));if(a.length>LG_PER)a.splice(0,a.length-LG_PER);

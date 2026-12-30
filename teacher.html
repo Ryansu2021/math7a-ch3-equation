@@ -416,9 +416,9 @@ function chip(e){const R={'1':['ok','✓'],'0':['ng','✗'],'s':['sf','寫法提
 function roundsHTML(id,L,S0){ // 一題的所有作答：每一回一列，每一步依序列出每一次輸入
   const st=S0||M.steps[id]||[],rds={};L.forEach(e=>{(rds[e.rd]=rds[e.rd]||[]).push(e)});
   return Object.keys(rds).map(Number).sort((a,b)=>a-b).map((rd,i,arr)=>{const es=rds[rd],ks=[...new Set(es.map(e=>e.k))].sort((a,b)=>a-b);
-    const fin=es.some(e=>e.k===st.length&&(e.r==='1'||e.r==='v'));
+    const dir=ks[0]>1||/^直接回答/.test((st[0]||[])[0]||''),fin=es.some(e=>e.k===st.length&&(e.r==='1'||!dir&&e.r==='v'));
     return `<div class="rd"><div class="rl">第 ${i+1} 次${arr.length>1&&i===arr.length-1?'':''}<small>${tstr(es[0].t)}</small><small>${fin?'做完':'沒做完'}</small></div><div>${ks.map(k=>{const s=st[k-1]||['',''];
-      return `<div class="sr"><span class="sl">${CN[k-1]||k+'.'} ${tx(s[0])} <small>（答案 ${fmtAns(s[1])}）</small></span>${es.filter(e=>e.k===k).map(chip).join('<span class="ar">→</span>')}</div>`}).join('')}</div></div>`}).join('')}
+      return `<div class="sr"><span class="sl">${CN[k-1]||k+'.'} ${tx(s[0])} <small>（答案 ${fmtAns(s[1])}）</small></span>${ks[0]>1&&k===ks[0]?'<small>直接回答，沒有逐步引導　</small>':''}${es.filter(e=>e.k===k).map(e=>dir&&e.r==='v'?chip(e).replace('看了這一步的答案','看了詳解'):chip(e)).join('<span class="ar">→</span>')}</div>`}).join('')}</div></div>`}).join('')}
 function lvItems(S,lv){const req=new Set((S.req||S.probs)[lv]);let a=0,b=0;return S.probs[lv].map(id=>({id,req:req.has(id),no:req.has(id)?++a:++b}))}
 const noTag=x=>`<span class="no${x.req?'':' x'}" title="${x.req?'必做':'加練'}">${x.no}</span>`;
 function itemStat(s,id,L){const w=L.filter(e=>e.r==='0').length,v=L.filter(e=>e.r==='v').length,done=!!(s.done||{})[id];
